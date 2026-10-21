@@ -33,5 +33,5 @@ def compute_metrics(y_true: np.ndarray, y_score: np.ndarray, threshold: float = 
             "true_negative": int(tn),
             "false_negative": int(fn),
         },
-        "n_examples": int(len(y_true)),
+        "n_examples": len(y_true),
     }

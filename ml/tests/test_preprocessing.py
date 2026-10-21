@@ -1,7 +1,6 @@
 from pathlib import Path
 
 import numpy as np
-import pytest
 
 from preprocessing.build_dataset import _assign_splits, _load_edges, _sample_negatives
 from preprocessing.config import DataConfig

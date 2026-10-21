@@ -17,7 +17,7 @@ class DataConfig:
     raw: dict
 
     @classmethod
-    def load(cls, path: Path = DEFAULT_CONFIG_PATH) -> "DataConfig":
+    def load(cls, path: Path = DEFAULT_CONFIG_PATH) -> DataConfig:
         with open(path, encoding="utf-8") as f:
             return cls(raw=yaml.safe_load(f))
 
