@@ -1,0 +1,34 @@
+# Local development/demo deployment. The ml data pipeline and training
+# script must be run on the host first (see README) -- this compose file
+# does not train a model, it only serves whatever artifacts already exist
+# under ml/data and ml/models/artifacts.
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      NEXUSDDI_CORS_ORIGINS: "http://localhost:5173"
+    volumes:
+      - ./ml/data:/srv/ml/data:ro
+      - ./ml/models/artifacts:/srv/ml/models/artifacts:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_BASE_URL: "http://localhost:8000"
+    ports:
+      - "5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
