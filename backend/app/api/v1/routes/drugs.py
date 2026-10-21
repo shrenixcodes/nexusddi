@@ -1,0 +1,38 @@
+from __future__ import annotations
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+
+from app.api.deps import get_repository
+from app.repositories.drug_repository import DrugRepository
+from app.schemas.drug import DrugDetail, DrugSearchResponse, DrugSummary
+
+router = APIRouter()
+
+
+@router.get("/drugs/search", response_model=DrugSearchResponse)
+def search_drugs(
+    q: str = Query(..., min_length=1, max_length=200),
+    limit: int = Query(20, ge=1, le=100),
+    repository: DrugRepository = Depends(get_repository),
+) -> DrugSearchResponse:
+    matches = repository.search(q, limit)
+    return DrugSearchResponse(
+        query=q,
+        total_matches=len(matches),
+        results=[DrugSummary(drug_id=r.drug_id, name=r.name, formula=r.formula) for r in matches],
+    )
+
+
+@router.get("/drugs/{drug_id}", response_model=DrugDetail)
+def get_drug(drug_id: str, repository: DrugRepository = Depends(get_repository)) -> DrugDetail:
+    record = repository.get(drug_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail=f"Unknown drug id: {drug_id}")
+    return DrugDetail(
+        drug_id=record.drug_id,
+        name=record.name,
+        formula=record.formula,
+        has_structure=record.formula is not None,
+        has_features=record.feature_index is not None,
+        known_interaction_count=repository.known_interaction_count(drug_id),
+    )
