@@ -1,32 +1,24 @@
-# React + TypeScript + Vite
+# NexusDDI frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React + TypeScript + Vite dashboard for the NexusDDI API. See the
+[repository root README](../README.md) for full setup, and [docs/api-guide.md](../docs/api-guide.md)
+for the API this talks to.
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build     # type-check + production build
+npx oxlint        # lint
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Set `VITE_API_BASE_URL` (see `../.env.example`) if the backend isn't at
+`http://localhost:8000`.
+
+## Structure
+
+- `src/pages/` -- one file per route (Dashboard, Interaction Analysis, Polypharmacy, Graph,
+  Model Evaluation).
+- `src/components/` -- shared UI: drug search/selection, risk badges, evidence lists, the SVG
+  graph view, loading/error/empty states.
+- `src/services/api.ts` -- typed fetch wrapper for every backend endpoint.
+- `src/types/api.ts` -- TypeScript types mirroring the backend's Pydantic schemas.
