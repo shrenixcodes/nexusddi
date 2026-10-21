@@ -21,6 +21,11 @@ def test_get_unknown_drug_returns_404(client: TestClient) -> None:
     assert resp.status_code == 404
 
 
+def test_get_neighbors_of_unknown_drug_returns_404(client: TestClient) -> None:
+    resp = client.get("/api/v1/drugs/NOT_A_REAL_DRUG_ID/neighbors")
+    assert resp.status_code == 404
+
+
 @requires_data
 def test_search_and_get_known_drug(client: TestClient) -> None:
     repository = get_repository()
@@ -37,3 +42,8 @@ def test_search_and_get_known_drug(client: TestClient) -> None:
     detail = detail_resp.json()
     assert detail["drug_id"] == known_id
     assert detail["known_interaction_count"] >= 0
+
+    neighbors_resp = client.get(f"/api/v1/drugs/{known_id}/neighbors")
+    assert neighbors_resp.status_code == 200
+    neighbors_body = neighbors_resp.json()
+    assert neighbors_body["total_matches"] == detail["known_interaction_count"]

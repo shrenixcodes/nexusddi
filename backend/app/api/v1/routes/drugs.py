@@ -36,3 +36,24 @@ def get_drug(drug_id: str, repository: DrugRepository = Depends(get_repository))
         has_features=record.feature_index is not None,
         known_interaction_count=repository.known_interaction_count(drug_id),
     )
+
+
+@router.get("/drugs/{drug_id}/neighbors", response_model=DrugSearchResponse)
+def get_drug_neighbors(
+    drug_id: str,
+    limit: int = Query(50, ge=1, le=200),
+    repository: DrugRepository = Depends(get_repository),
+) -> DrugSearchResponse:
+    if repository.get(drug_id) is None:
+        raise HTTPException(status_code=404, detail=f"Unknown drug id: {drug_id}")
+
+    neighbor_ids = sorted(repository.neighbors(drug_id))
+    results = []
+    for neighbor_id in neighbor_ids[:limit]:
+        neighbor = repository.get(neighbor_id)
+        if neighbor is not None:
+            results.append(
+                DrugSummary(drug_id=neighbor.drug_id, name=neighbor.name, formula=neighbor.formula)
+            )
+
+    return DrugSearchResponse(query=drug_id, total_matches=len(neighbor_ids), results=results)
