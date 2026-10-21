@@ -5,10 +5,10 @@ description = "NexusDDI machine learning pipeline: data ingestion, graph constru
 requires-python = ">=3.11"
 dependencies = [
     "torch>=2.3,<3.0",
-    "numpy>=1.26,<2.1",
+    "numpy>=2.1,<3.0",
     "pandas>=2.2,<3.0",
     "scikit-learn>=1.5,<2.0",
-    "rdkit>=2024.3,<2025.0",
+    "rdkit>=2024.3",
     "requests>=2.32,<3.0",
     "pyyaml>=6.0,<7.0",
     "matplotlib>=3.9,<4.0",
@@ -26,3 +26,6 @@ target-version = "py311"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.setuptools]
+packages = ["preprocessing", "graphs", "models", "training", "evaluation", "explainability"]
