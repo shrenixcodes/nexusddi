@@ -15,10 +15,9 @@ from __future__ import annotations
 import json
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
-import numpy as np
 import torch
 import yaml
 from torch import nn
@@ -27,7 +26,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from evaluation.metrics import compute_metrics
 from explainability.coverage import build_neighbor_map, coverage_report
-from graphs.build_graph import build_normalized_adjacency, load_feature_matrix, load_id_index, load_pairs
+from graphs.build_graph import (
+    build_normalized_adjacency,
+    load_feature_matrix,
+    load_id_index,
+    load_pairs,
+)
 from models.baseline import make_pair_features, train_baseline
 from models.graph_model import GCNLinkPredictor
 from preprocessing.config import DataConfig
@@ -53,7 +57,9 @@ def _read_all_positive_pairs(cfg: DataConfig) -> list[tuple[str, str]]:
     return pairs
 
 
-def _read_split_pairs_and_labels(cfg: DataConfig, split: str) -> tuple[list[tuple[str, str]], list[int]]:
+def _read_split_pairs_and_labels(
+    cfg: DataConfig, split: str
+) -> tuple[list[tuple[str, str]], list[int]]:
     import csv
 
     pairs, labels = [], []
@@ -102,7 +108,11 @@ def train_graph_model(
                 val_logits = model(features, norm_adj, val_a, val_b)
                 val_score = torch.sigmoid(val_logits).numpy()
             val_metrics = compute_metrics(val_y.numpy(), val_score)
-            history.append({"epoch": epoch, "train_loss": float(loss.item()), "val_auroc": val_metrics["auroc"]})
+            history.append({
+                "epoch": epoch,
+                "train_loss": float(loss.item()),
+                "val_auroc": val_metrics["auroc"],
+            })
             print(f"[train_graph_model] epoch {epoch} train_loss={loss.item():.4f} "
                   f"val_auroc={val_metrics['auroc']}")
 
@@ -144,10 +154,16 @@ def main() -> None:
     X_test = make_pair_features(feature_matrix, test_a.numpy(), test_b.numpy())
 
     baseline_clf = train_baseline(
-        X_train, train_y.numpy(), C=baseline_cfg["C"], max_iter=baseline_cfg["max_iter"], seed=model_cfg_all["seed"]
+        X_train,
+        train_y.numpy(),
+        C=baseline_cfg["C"],
+        max_iter=baseline_cfg["max_iter"],
+        seed=model_cfg_all["seed"],
     )
-    baseline_val_metrics = compute_metrics(val_y.numpy(), baseline_clf.predict_proba(X_val)[:, 1])
-    baseline_test_metrics = compute_metrics(test_y.numpy(), baseline_clf.predict_proba(X_test)[:, 1])
+    baseline_val_proba = baseline_clf.predict_proba(X_val)[:, 1]
+    baseline_test_proba = baseline_clf.predict_proba(X_test)[:, 1]
+    baseline_val_metrics = compute_metrics(val_y.numpy(), baseline_val_proba)
+    baseline_test_metrics = compute_metrics(test_y.numpy(), baseline_test_proba)
     print(f"[train] baseline test AUROC={baseline_test_metrics['auroc']}")
 
     # --- graph model ---
@@ -172,8 +188,9 @@ def main() -> None:
 
     # --- explainability coverage on test positives, using train-graph-only evidence ---
     train_pairs, _ = _read_split_pairs_and_labels(data_cfg, "train")
+    train_labels = [int(x) for x in train_y.tolist()]
     train_positive_pairs = [
-        (a, b) for (a, b), label in zip(train_pairs, [int(x) for x in train_y.tolist()]) if label == 1
+        (a, b) for (a, b), label in zip(train_pairs, train_labels, strict=True) if label == 1
     ]
     neighbor_map = build_neighbor_map(train_positive_pairs)
     test_pairs, test_labels = _read_split_pairs_and_labels(data_cfg, "test")
@@ -195,7 +212,7 @@ def main() -> None:
         "embed_dim": graph_cfg["embed_dim"],
         "dropout": graph_cfg["dropout"],
         "n_drugs_known": len(id_index),
-        "trained_at_utc": datetime.now(timezone.utc).isoformat(),
+        "trained_at_utc": datetime.now(UTC).isoformat(),
         "seed": model_cfg_all["seed"],
     }
     (artifacts_dir / artifacts_cfg["config_file"]).write_text(

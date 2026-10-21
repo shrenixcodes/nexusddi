@@ -11,7 +11,7 @@ import gzip
 import hashlib
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import requests
@@ -27,7 +27,7 @@ def download_ddi_edges(cfg: DataConfig, force: bool = False) -> Path:
     provenance_path = cfg.raw_dir / "chch_miner.provenance.json"
 
     if dest_tsv.exists() and provenance_path.exists() and not force:
-        print(f"[download_ddi] already present at {dest_tsv}, skipping (use force=True to redownload)")
+        print(f"[download_ddi] already present at {dest_tsv}, skipping (use force=True to redo)")
         return dest_tsv
 
     print(f"[download_ddi] fetching {src['url']}")
@@ -37,7 +37,10 @@ def download_ddi_edges(cfg: DataConfig, force: bool = False) -> Path:
 
     sha256 = hashlib.sha256(resp.content).hexdigest()
 
-    with gzip.open(dest_gz, "rt", encoding="utf-8") as fin, open(dest_tsv, "w", encoding="utf-8") as fout:
+    with (
+        gzip.open(dest_gz, "rt", encoding="utf-8") as fin,
+        open(dest_tsv, "w", encoding="utf-8") as fout,
+    ):
         n_rows = 0
         for line in fin:
             fout.write(line)
@@ -49,7 +52,7 @@ def download_ddi_edges(cfg: DataConfig, force: bool = False) -> Path:
         "license": src["license"],
         "id_scheme": src["id_scheme"],
         "format": src["format"],
-        "accessed_at_utc": datetime.now(timezone.utc).isoformat(),
+        "accessed_at_utc": datetime.now(UTC).isoformat(),
         "sha256_gz": sha256,
         "row_count": n_rows,
     }

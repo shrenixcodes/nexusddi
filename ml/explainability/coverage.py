@@ -29,7 +29,7 @@ def coverage_report(
 ) -> dict:
     covered = 0
     total_positive = 0
-    for (a, b), label in zip(pairs, labels):
+    for (a, b), label in zip(pairs, labels, strict=True):
         if label != 1:
             continue
         total_positive += 1

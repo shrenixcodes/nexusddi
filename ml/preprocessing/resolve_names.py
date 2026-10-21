@@ -69,11 +69,9 @@ def resolve_names(cfg: DataConfig, structures_path, force: bool = False):
             pool.submit(_fetch_name, key, 3, delay): drugbank_id
             for drugbank_id, key in keys.items()
         }
-        done = 0
-        for fut in as_completed(futures):
+        for done, fut in enumerate(as_completed(futures), start=1):
             drugbank_id = futures[fut]
             name = fut.result()
-            done += 1
             if name:
                 names[drugbank_id] = name
             if done % 50 == 0 or done == len(keys):

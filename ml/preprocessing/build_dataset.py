@@ -101,12 +101,16 @@ def build_dataset(cfg: DataConfig, ddi_tsv: Path, force: bool = False) -> Path:
     negatives = _sample_negatives(positive_set, drug_ids_list, n_negatives, split_cfg["seed"])
 
     rows = [(a, b, 1) for a, b in positives] + [(a, b, 0) for a, b in negatives]
-    splits = _assign_splits(len(rows), split_cfg["train_fraction"], split_cfg["val_fraction"], split_cfg["seed"])
+    splits = _assign_splits(
+        len(rows), split_cfg["train_fraction"], split_cfg["val_fraction"], split_cfg["seed"]
+    )
 
     with open(out_path, "w", encoding="utf-8") as f:
         f.write("drug_a,drug_b,label,split\n")
-        for (a, b, label), split in zip(rows, splits):
-            f.write(f"{a},{b},{label},{split}\n")
+        f.writelines(
+            f"{a},{b},{label},{split}\n"
+            for (a, b, label), split in zip(rows, splits, strict=True)
+        )
 
     provenance = {
         "n_drugs_in_graph": len(drug_ids_list),

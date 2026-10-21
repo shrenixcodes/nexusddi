@@ -14,7 +14,7 @@ import json
 import random
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import requests
@@ -72,7 +72,7 @@ def resolve_structures(cfg: DataConfig, ddi_tsv: Path, force: bool = False) -> P
     cfg.ensure_dirs()
     out_path = cfg.raw_dir / "structures.json"
     if out_path.exists() and not force:
-        print(f"[resolve_structures] already present at {out_path}, skipping (use force=True to redo)")
+        print(f"[resolve_structures] already present at {out_path}, skipping (force=True to redo)")
         return out_path
 
     src = cfg.raw["structure_source"]
@@ -90,11 +90,9 @@ def resolve_structures(cfg: DataConfig, ddi_tsv: Path, force: bool = False) -> P
             pool.submit(_fetch_one, dbid, src["drugbank_source_id"], src["max_retries"]): dbid
             for dbid in candidate_ids
         }
-        done = 0
-        for fut in as_completed(futures):
+        for done, fut in enumerate(as_completed(futures), start=1):
             dbid = futures[fut]
             result = fut.result()
-            done += 1
             if result is None:
                 failures += 1
             else:
@@ -107,7 +105,7 @@ def resolve_structures(cfg: DataConfig, ddi_tsv: Path, force: bool = False) -> P
         "source_name": src["name"],
         "api_base": src["api_base"],
         "license": src["license"],
-        "accessed_at_utc": datetime.now(timezone.utc).isoformat(),
+        "accessed_at_utc": datetime.now(UTC).isoformat(),
         "candidates_attempted": len(candidate_ids),
         "resolved_count": len(resolved),
         "unresolved_count": failures,

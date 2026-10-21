@@ -17,7 +17,9 @@ from torch import nn
 
 
 class GCNLinkPredictor(nn.Module):
-    def __init__(self, in_dim: int, hidden_dim: int = 128, embed_dim: int = 64, dropout: float = 0.3):
+    def __init__(
+        self, in_dim: int, hidden_dim: int = 128, embed_dim: int = 64, dropout: float = 0.3
+    ):
         super().__init__()
         self.lin1 = nn.Linear(in_dim, hidden_dim)
         self.lin2 = nn.Linear(hidden_dim, embed_dim)
@@ -32,7 +34,9 @@ class GCNLinkPredictor(nn.Module):
         h = self.lin2(h)
         return h
 
-    def decode_pair(self, h: torch.Tensor, idx_a: torch.Tensor, idx_b: torch.Tensor) -> torch.Tensor:
+    def decode_pair(
+        self, h: torch.Tensor, idx_a: torch.Tensor, idx_b: torch.Tensor
+    ) -> torch.Tensor:
         return self.decoder(h[idx_a], h[idx_b]).squeeze(-1)
 
     def forward(
