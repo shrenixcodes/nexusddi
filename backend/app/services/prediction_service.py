@@ -33,7 +33,9 @@ def predict_interaction(
             disclaimer=RESEARCH_PROTOTYPE_NOTICE,
         )
 
-    predicted_label = "likely_interaction" if risk_score >= RISK_THRESHOLD else "no_recorded_interaction"
+    predicted_label = (
+        "likely_interaction" if risk_score >= RISK_THRESHOLD else "no_recorded_interaction"
+    )
     evidence = build_evidence(drug_a, drug_b, repository)
 
     return InteractionPredictResponse(

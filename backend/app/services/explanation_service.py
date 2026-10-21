@@ -78,6 +78,6 @@ def nearest_structural_neighbor_evidence(
 
 
 def build_evidence(drug_a: str, drug_b: str, repository: DrugRepository) -> list[EvidenceItem]:
-    return shared_neighbor_evidence(drug_a, drug_b, repository) + nearest_structural_neighbor_evidence(
-        drug_a, drug_b, repository
-    )
+    shared = shared_neighbor_evidence(drug_a, drug_b, repository)
+    structural = nearest_structural_neighbor_evidence(drug_a, drug_b, repository)
+    return shared + structural

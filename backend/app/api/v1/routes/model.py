@@ -17,7 +17,11 @@ def model_info(
 ) -> ModelInfoResponse:
     cfg = model_service.config
     capabilities = (
-        ["pairwise_interaction_prediction", "polypharmacy_pairwise_summary", "shared_neighbor_explanation"]
+        [
+            "pairwise_interaction_prediction",
+            "polypharmacy_pairwise_summary",
+            "shared_neighbor_explanation",
+        ]
         if model_service.is_available
         else []
     )
@@ -60,8 +64,12 @@ def model_metrics(model_service: ModelService = Depends(get_model_service)) -> M
     return ModelMetricsResponse(
         model_available=model_service.is_available,
         model_version=metrics.get("model_version"),
-        baseline_metrics=[_to_split_metrics(s, baseline.get(s)) for s in ("val", "test") if s in baseline],
-        graph_model_metrics=[_to_split_metrics(s, graph.get(s)) for s in ("val", "test") if s in graph],
+        baseline_metrics=[
+            _to_split_metrics(s, baseline.get(s)) for s in ("val", "test") if s in baseline
+        ],
+        graph_model_metrics=[
+            _to_split_metrics(s, graph.get(s)) for s in ("val", "test") if s in graph
+        ],
         split_strategy=metrics.get("split_strategy"),
         notes=metrics.get("notes"),
     )

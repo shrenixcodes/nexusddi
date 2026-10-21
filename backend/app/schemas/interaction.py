@@ -24,7 +24,8 @@ class InteractionPredictResponse(BaseModel):
     status: PredictionStatus
     predicted_label: PredictedLabel | None = None
     risk_score: float | None = Field(
-        None, description="Raw model output in [0,1]; an uncalibrated relevance score, not a clinical probability"
+        None,
+        description="Raw model output in [0,1]; an uncalibrated score, not a clinical probability",
     )
     evidence: list[EvidenceItem] = Field(default_factory=list)
     model_version: str | None = None

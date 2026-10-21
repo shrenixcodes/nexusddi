@@ -43,7 +43,8 @@ class ModelService:
         required = [config_path, weights_path, id_index_path, features_path]
         if not all(p.exists() for p in required):
             logger.warning(
-                "graph model artifacts not found under %s; predictions will report model_unavailable",
+                "graph model artifacts not found under %s; predictions will report "
+                "model_unavailable",
                 self._settings.model_dir,
             )
             return

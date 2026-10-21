@@ -13,7 +13,7 @@ class DrugDetail(DrugSummary):
     has_structure: bool
     has_features: bool
     known_interaction_count: int = Field(
-        ..., description="Number of drugs this one has a recorded interaction with in the training graph"
+        ..., description="Drugs this one has a recorded interaction with, in the training graph"
     )
 
 

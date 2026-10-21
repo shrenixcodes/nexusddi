@@ -51,9 +51,9 @@ class DrugRepository:
             return
 
         id_index: dict[str, int] = json.loads(id_index_path.read_text(encoding="utf-8"))
-        structures: dict[str, dict] = (
-            json.loads(structures_path.read_text(encoding="utf-8")) if structures_path.exists() else {}
-        )
+        structures: dict[str, dict] = {}
+        if structures_path.exists():
+            structures = json.loads(structures_path.read_text(encoding="utf-8"))
         names: dict[str, str] = (
             json.loads(names_path.read_text(encoding="utf-8")) if names_path.exists() else {}
         )
