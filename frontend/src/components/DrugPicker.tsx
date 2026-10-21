@@ -82,7 +82,11 @@ export function DrugPicker({ selected, onAdd, onRemove, max, label = "Search dru
                   type="button"
                   className="drug-picker__result"
                   disabled={alreadySelected || atMax}
-                  onClick={() => onAdd(drug)}
+                  onClick={() => {
+                    onAdd(drug);
+                    setQuery("");
+                    setResults([]);
+                  }}
                 >
                   <span className="drug-picker__result-name">{drug.name ?? drug.drug_id}</span>
                   <span className="drug-picker__result-id">{drug.drug_id}</span>
