@@ -14,7 +14,7 @@ import json
 import random
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import requests
@@ -22,6 +22,7 @@ import requests
 from preprocessing.config import DataConfig
 
 UNICHEM_URL = "https://www.ebi.ac.uk/unichem/api/v1/compounds"
+UTC = timezone.utc
 
 
 def _read_drugbank_ids(ddi_tsv: Path) -> list[str]:

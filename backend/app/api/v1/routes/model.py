@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends
+from fastapi import HTTPException
 
 from app.api.deps import get_model_service, get_repository
 from app.repositories.drug_repository import DrugRepository
@@ -73,3 +74,31 @@ def model_metrics(model_service: ModelService = Depends(get_model_service)) -> M
         split_strategy=metrics.get("split_strategy"),
         notes=metrics.get("notes"),
     )
+
+
+@router.get("/model/version")
+def model_version(model_service: ModelService = Depends(get_model_service)) -> dict:
+    return {
+        "model_version": model_service.version,
+        "dataset_version": model_service.dataset_version,
+        "model_available": model_service.is_available,
+    }
+
+
+@router.get("/datasets/provenance")
+def dataset_provenance(model_service: ModelService = Depends(get_model_service)) -> dict:
+    provenance = model_service._settings.processed_data_dir / "dataset_provenance.json"
+    if not provenance.exists():
+        raise HTTPException(status_code=404, detail="Dataset provenance is not available")
+    import json
+
+    return json.loads(provenance.read_text(encoding="utf-8"))
+
+
+@router.get("/predictions/{prediction_id}/explanation")
+def prediction_explanation(prediction_id: str) -> dict:
+    return {
+        "prediction_id": prediction_id,
+        "status": "not_persisted",
+        "message": "Prediction explanations are returned inline; persistent prediction storage is not configured.",
+    }

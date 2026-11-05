@@ -15,6 +15,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+graph = [
+    "torch-geometric>=2.5,<3.0",
+]
 dev = [
     "pytest>=8.2",
     "ruff>=0.6",

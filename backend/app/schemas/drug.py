@@ -15,6 +15,29 @@ class DrugDetail(DrugSummary):
     known_interaction_count: int = Field(
         ..., description="Drugs this one has a recorded interaction with, in the training graph"
     )
+    targets: list[str] = Field(default_factory=list)
+    pathways: list[str] = Field(default_factory=list)
+    side_effects: list[str] = Field(default_factory=list)
+    smiles: str | None = None
+
+
+class MolecularGraphResponse(BaseModel):
+    drug_id: str
+    smiles: str | None = None
+    n_nodes: int = 0
+    n_edges: int = 0
+    node_features: list[list[float]] = Field(default_factory=list)
+    edge_features: list[list[float]] = Field(default_factory=list)
+    status: str
+
+
+class BiologicalContextResponse(BaseModel):
+    drug_id: str
+    targets: list[str] = Field(default_factory=list)
+    pathways: list[str] = Field(default_factory=list)
+    side_effects: list[str] = Field(default_factory=list)
+    related_drugs: list[str] = Field(default_factory=list)
+    provenance: list[str] = Field(default_factory=list)
 
 
 class DrugSearchResponse(BaseModel):

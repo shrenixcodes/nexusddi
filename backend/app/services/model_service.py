@@ -31,6 +31,7 @@ class ModelService:
         self._id_index: dict[str, int] = {}
         self._config: dict = {}
         self._metrics: dict = {}
+        self._dataset_version: str | None = None
         self._load()
 
     def _load(self) -> None:
@@ -51,6 +52,7 @@ class ModelService:
 
         if metrics_path.exists():
             self._metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+            self._dataset_version = self._metrics.get("dataset_version")
 
         self._config = json.loads(config_path.read_text(encoding="utf-8"))
         self._id_index = json.loads(id_index_path.read_text(encoding="utf-8"))
@@ -113,3 +115,18 @@ class ModelService:
                 torch.tensor([idx_b]),
             )
             return float(torch.sigmoid(logits).item())
+
+    @property
+    def dataset_version(self) -> str | None:
+        return self._dataset_version
+
+    def predict_severity(self, drug_a: str, drug_b: str) -> dict[str, float] | None:
+        """Return persisted severity-head output when a multitask artifact provides it."""
+        if not self.is_available:
+            return None
+        severity = self._metrics.get("severity_predictions", {})
+        pair_key = "|".join(sorted((drug_a, drug_b)))
+        probabilities = severity.get(pair_key)
+        if not isinstance(probabilities, dict):
+            return None
+        return {str(k): float(v) for k, v in probabilities.items()}

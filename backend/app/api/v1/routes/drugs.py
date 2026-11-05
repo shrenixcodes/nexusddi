@@ -4,7 +4,13 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.api.deps import get_repository
 from app.repositories.drug_repository import DrugRepository
-from app.schemas.drug import DrugDetail, DrugSearchResponse, DrugSummary
+from app.schemas.drug import (
+    BiologicalContextResponse,
+    DrugDetail,
+    DrugSearchResponse,
+    DrugSummary,
+    MolecularGraphResponse,
+)
 
 router = APIRouter()
 
@@ -35,6 +41,10 @@ def get_drug(drug_id: str, repository: DrugRepository = Depends(get_repository))
         has_structure=record.formula is not None,
         has_features=record.feature_index is not None,
         known_interaction_count=repository.known_interaction_count(drug_id),
+        smiles=record.smiles,
+        targets=list(record.targets),
+        pathways=list(record.pathways),
+        side_effects=list(record.side_effects),
     )
 
 
@@ -57,3 +67,31 @@ def get_drug_neighbors(
             )
 
     return DrugSearchResponse(query=drug_id, total_matches=len(neighbor_ids), results=results)
+
+
+@router.get("/drugs/{drug_id}/molecular-graph", response_model=MolecularGraphResponse)
+def molecular_graph(
+    drug_id: str, repository: DrugRepository = Depends(get_repository)
+) -> MolecularGraphResponse:
+    record = repository.get(drug_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail=f"Unknown drug id: {drug_id}")
+    return MolecularGraphResponse(
+        drug_id=drug_id,
+        smiles=record.smiles,
+        status="available" if record.smiles else "missing_structure",
+    )
+
+
+@router.get("/drugs/{drug_id}/biological-context", response_model=BiologicalContextResponse)
+def biological_context(
+    drug_id: str, repository: DrugRepository = Depends(get_repository)
+) -> BiologicalContextResponse:
+    if repository.get(drug_id) is None:
+        raise HTTPException(status_code=404, detail=f"Unknown drug id: {drug_id}")
+    context = repository.biological_context(drug_id)
+    return BiologicalContextResponse(
+        drug_id=drug_id,
+        **context,
+        provenance=["DrugBank", "TWOSIDES", "ChCh-Miner"],
+    )

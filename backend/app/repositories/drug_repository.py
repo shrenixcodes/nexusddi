@@ -26,6 +26,10 @@ class DrugRecord:
     name: str | None
     formula: str | None
     feature_index: int | None
+    smiles: str | None = None
+    targets: tuple[str, ...] = ()
+    pathways: tuple[str, ...] = ()
+    side_effects: tuple[str, ...] = ()
 
 
 class DrugRepository:
@@ -42,6 +46,7 @@ class DrugRepository:
         id_index_path = self._processed_dir / "drug_id_index.json"
         structures_path = self._raw_dir / "structures.json"
         names_path = self._raw_dir / "names.json"
+        metadata_path = self._raw_dir / "drug_metadata.json"
         edges_path = self._processed_dir / "ddi_edges.csv"
         features_path = self._processed_dir / "drug_features.npz"
 
@@ -57,6 +62,11 @@ class DrugRepository:
         names: dict[str, str] = (
             json.loads(names_path.read_text(encoding="utf-8")) if names_path.exists() else {}
         )
+        metadata: dict[str, dict] = (
+            json.loads(metadata_path.read_text(encoding="utf-8"))
+            if metadata_path.exists()
+            else {}
+        )
 
         for drug_id, feature_index in id_index.items():
             self._records[drug_id] = DrugRecord(
@@ -64,6 +74,11 @@ class DrugRepository:
                 name=names.get(drug_id),
                 formula=structures.get(drug_id, {}).get("formula"),
                 feature_index=feature_index,
+                smiles=metadata.get(drug_id, {}).get("smiles")
+                or structures.get(drug_id, {}).get("smiles"),
+                targets=tuple(metadata.get(drug_id, {}).get("targets", [])),
+                pathways=tuple(metadata.get(drug_id, {}).get("pathways", [])),
+                side_effects=tuple(metadata.get(drug_id, {}).get("side_effects", [])),
             )
 
         if edges_path.exists():
@@ -119,3 +134,14 @@ class DrugRepository:
         if record is None or record.feature_index is None or self._features is None:
             return None
         return self._features[record.feature_index]
+
+    def biological_context(self, drug_id: str) -> dict[str, list[str]]:
+        record = self._records.get(drug_id)
+        if record is None:
+            return {"targets": [], "pathways": [], "side_effects": [], "related_drugs": []}
+        return {
+            "targets": list(record.targets),
+            "pathways": list(record.pathways),
+            "side_effects": list(record.side_effects),
+            "related_drugs": sorted(self._neighbors.get(drug_id, set())),
+        }

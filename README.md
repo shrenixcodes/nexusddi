@@ -103,6 +103,12 @@ dependency. Full provenance, access dates, and exact fields used are in
 [docs/dataset.md](docs/dataset.md); every ingestion run also writes a `*.provenance.json` file
 next to the data it describes.
 
+The preprocessing layer now includes canonical source adapters in
+`ml/preprocessing/sources/` for PubChem, ChEMBL, Open Targets, TWOSIDES, SIDER, ChCh-Miner,
+and authorized DrugBank local exports. DrugBank adapters are disabled by default and require
+user-provided local files under a private path (for example `private-data/drugbank`), which is
+gitignored by default.
+
 ## Installation
 
 Requires Python 3.11+ (tested on 3.13), Node.js 20+, and optionally Docker.
@@ -150,6 +156,28 @@ RDKit, and writes a train/val/test edge split to `ml/data/processed/` (gitignore
 not committed). Re-running is incremental; pass `--force` to redo a step. Full details,
 including exactly what "negative" examples mean here, are in
 [docs/dataset.md](docs/dataset.md).
+
+The canonical local-file adapters can be run independently without downloading ChCh-Miner:
+
+```bash
+cd ml
+.venv/Scripts/python scripts/prepare_data.py --source pubchem --input path/to/pubchem.csv
+.venv/Scripts/python scripts/prepare_data.py --source chembl --input path/to/chembl.csv
+.venv/Scripts/python scripts/prepare_data.py --source twosides --input path/to/twosides.csv
+.venv/Scripts/python scripts/prepare_data.py --source sider --input path/to/sider.csv
+.venv/Scripts/python scripts/prepare_data.py --source open_targets --input path/to/open_targets.csv
+```
+
+For an authorized DrugBank export, provide both the input path and an allowed private root:
+
+```bash
+.venv/Scripts/python scripts/prepare_data.py --source drugbank \
+  --input private-data/drugbank/drugs.csv \
+  --data-root private-data/drugbank
+```
+
+Adapter outputs are written under `ml/data/processed/sources/<source>/` as canonical
+`records.json` and `provenance.json` files. DrugBank is never downloaded automatically.
 
 ## Model training
 

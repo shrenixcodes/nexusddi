@@ -1,6 +1,57 @@
 # Data source configuration for the NexusDDI ingestion pipeline.
 # Every field here is documented in docs/dataset.md.
 
+sources:
+  drugbank:
+    enabled: false
+    format: "csv/tsv exports (local authorized files)"
+    identifier_scheme: "drugbank"
+    local_path: "private-data/drugbank"
+    license: "Licensed access required"
+    source_version: null
+  pubchem:
+    enabled: true
+    format: "csv/tsv export or PUG-derived dump"
+    identifier_scheme: "pubchem_cid/inchikey"
+    local_path: "ml/data/raw/pubchem"
+    license: "Public domain / NCBI terms"
+    source_version: null
+  chembl:
+    enabled: true
+    format: "csv/tsv export"
+    identifier_scheme: "chembl_id"
+    local_path: "ml/data/raw/chembl"
+    license: "CC BY-SA"
+    source_version: null
+  open_targets:
+    enabled: true
+    format: "csv/tsv export"
+    identifier_scheme: "mixed"
+    local_path: "ml/data/raw/open_targets"
+    license: "CC0"
+    source_version: null
+  twosides:
+    enabled: true
+    format: "csv/tsv export"
+    identifier_scheme: "drugbank"
+    local_path: "ml/data/raw/twosides"
+    license: "See TWOSIDES distribution terms"
+    source_version: null
+  sider:
+    enabled: true
+    format: "csv/tsv export"
+    identifier_scheme: "drugbank"
+    local_path: "ml/data/raw/sider"
+    license: "See SIDER terms"
+    source_version: null
+  chch_miner:
+    enabled: true
+    format: "tsv.gz, two columns, no header"
+    identifier_scheme: "drugbank"
+    local_path: "ml/data/raw/chch_miner.tsv"
+    license: "Free for research/educational use"
+    source_version: null
+
 ddi_source:
   name: "SNAP ChCh-Miner"
   url: "https://snap.stanford.edu/biodata/datasets/10001/files/ChCh-Miner_durgbank-chem-chem.tsv.gz"

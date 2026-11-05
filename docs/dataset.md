@@ -1,5 +1,61 @@
 # Dataset
 
+## Canonical schema layer (new)
+
+The preprocessing package now defines a source-independent canonical data contract in
+`ml/preprocessing/schemas.py`:
+
+- `DrugRecord`
+- `TargetRecord`
+- `PathwayRecord`
+- `SideEffectRecord`
+- `DrugTargetRecord`
+- `DrugPathwayRecord`
+- `DrugSideEffectRecord`
+- `InteractionRecord`
+- `ProvenanceRecord`
+
+These schemas are used by source adapters under `ml/preprocessing/sources/` to normalize
+heterogeneous inputs into one internal representation before graph/model steps.
+
+Run a local adapter with:
+
+```text
+python scripts/prepare_data.py --source <source> --input <local-file>
+```
+
+The adapter writes canonical records and a provenance manifest under
+`ml/data/processed/sources/<source>/`. The default command without `--source` remains the
+existing ChCh-Miner download, structure-resolution, featurization, and split pipeline.
+
+## Identifier normalization policy (new)
+
+Identifier normalization functions live in `ml/preprocessing/identifiers.py`.
+
+For drug canonicalization, the resolver uses deterministic priority:
+
+1. InChIKey
+2. PubChem CID
+3. ChEMBL ID
+4. DrugBank ID
+
+Drug names are never promoted to canonical IDs.
+
+## Source adapters and licensing (new)
+
+Local-file adapters are available for:
+
+- SNAP ChCh-Miner
+- PubChem
+- ChEMBL
+- Open Targets
+- TWOSIDES
+- SIDER
+- DrugBank (authorized local files only)
+
+DrugBank ingestion is intentionally local-path only and must point to user-authorized files.
+Private DrugBank exports must never be committed to Git.
+
 ## Pipeline
 
 ```mermaid

@@ -18,6 +18,8 @@ frontend/.vite/
 npm-debug.log*
 
 # ML artifacts and data (never commit large/generated files)
+private-data/
+ml/data/raw/drugbank/
 ml/data/raw/
 ml/data/processed/
 ml/data/cache/

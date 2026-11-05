@@ -11,12 +11,14 @@ import gzip
 import hashlib
 import json
 import sys
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import requests
 
 from preprocessing.config import DataConfig
+
+UTC = timezone.utc
 
 
 def download_ddi_edges(cfg: DataConfig, force: bool = False) -> Path:
