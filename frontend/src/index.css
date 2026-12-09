@@ -16,6 +16,8 @@
   --color-chart-graph: #4d3df7;
   --radius: 10px;
   --shadow: 0 1px 2px rgba(20, 20, 40, 0.06), 0 4px 12px rgba(20, 20, 40, 0.06);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   color-scheme: light dark;
 }
 
@@ -96,13 +98,6 @@ code {
   outline-offset: 2px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
 /* --- app shell --- */
 
 .app-shell {
@@ -149,10 +144,18 @@ code {
   color: var(--color-text-muted);
   text-decoration: none;
   font-size: 0.9rem;
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out),
+    transform 150ms var(--ease-out);
 }
 
-.app-nav__link:hover {
-  background: var(--color-border);
+@media (hover: hover) and (pointer: fine) {
+  .app-nav__link:hover {
+    background: var(--color-border);
+  }
+}
+
+.app-nav__link:active {
+  transform: scale(0.97);
 }
 
 .app-nav__link--active {
@@ -276,6 +279,18 @@ code {
   color: var(--color-text);
   cursor: pointer;
   margin: 0.75rem 0;
+  transition: transform 160ms var(--ease-out), border-color 160ms var(--ease-out),
+    opacity 160ms var(--ease-out);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover:not(:disabled) {
+    border-color: var(--color-accent);
+  }
 }
 
 .button:disabled {
@@ -309,6 +324,14 @@ code {
 .status-state--error {
   background: var(--color-danger-bg);
   color: var(--color-danger);
+  transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+}
+
+@starting-style {
+  .status-state--error {
+    opacity: 0;
+    transform: translateY(4px);
+  }
 }
 
 .status-state--empty {
@@ -322,12 +345,19 @@ code {
   border: 2px solid var(--color-border);
   border-top-color: var(--color-accent);
   border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+  animation: spin 0.62s linear infinite;
 }
 
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* Motion-free stand-in for the spinner, used under prefers-reduced-motion. */
+@keyframes spinner-pulse {
+  50% {
+    opacity: 0.35;
   }
 }
 
@@ -352,6 +382,13 @@ code {
   background: var(--color-surface);
   color: var(--color-text);
   font-size: 0.95rem;
+  transition: border-color 150ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .drug-picker__input:hover:not(:disabled) {
+    border-color: var(--color-text-muted);
+  }
 }
 
 .drug-picker__help {
@@ -391,14 +428,21 @@ code {
   text-align: left;
   cursor: pointer;
   color: var(--color-text);
+  transition: background-color 120ms var(--ease-out), transform 120ms var(--ease-out);
 }
 
 .drug-picker__result:last-child {
   border-bottom: none;
 }
 
-.drug-picker__result:hover:not(:disabled) {
-  background: var(--color-border);
+@media (hover: hover) and (pointer: fine) {
+  .drug-picker__result:hover:not(:disabled) {
+    background: var(--color-border);
+  }
+}
+
+.drug-picker__result:active:not(:disabled) {
+  transform: scale(0.99);
 }
 
 .drug-picker__result:disabled {
@@ -433,15 +477,42 @@ code {
   padding: 0.3rem 0.6rem;
   border-radius: 999px;
   font-size: 0.85rem;
+  transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+
+@starting-style {
+  .drug-picker__chip {
+    opacity: 0;
+    transform: scale(0.96);
+  }
 }
 
 .drug-picker__chip button {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-right: -0.25rem;
   border: none;
+  border-radius: 999px;
   background: none;
   cursor: pointer;
   font-size: 1rem;
   color: var(--color-text-muted);
   line-height: 1;
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out),
+    transform 140ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .drug-picker__chip button:hover {
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+}
+
+.drug-picker__chip button:active {
+  transform: scale(0.9);
 }
 
 /* --- risk badge --- */
@@ -509,6 +580,14 @@ code {
   border-radius: var(--radius);
   padding: 1.25rem;
   box-shadow: var(--shadow);
+  transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out);
+}
+
+@starting-style {
+  .result-panel {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
 .result-panel__header {
@@ -622,10 +701,16 @@ code {
 .graph-view__node--neighbor circle {
   fill: var(--color-chart-baseline);
   cursor: pointer;
+  transition: fill 150ms var(--ease-out);
 }
 
-.graph-view__node--neighbor:hover circle,
-.graph-view__node--neighbor:focus circle {
+@media (hover: hover) and (pointer: fine) {
+  .graph-view__node--neighbor:hover circle {
+    fill: var(--color-accent);
+  }
+}
+
+.graph-view__node--neighbor:focus-visible circle {
   fill: var(--color-accent);
 }
 
@@ -697,5 +782,38 @@ code {
   .result-panel__header {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* --- reduced motion --- */
+
+/* Reduced motion means less movement, not no feedback. Opacity and colour
+   changes still explain what happened, so only travel, scaling, and rotation
+   are dropped here. Must stay last: these rules override the defaults above. */
+@media (prefers-reduced-motion: reduce) {
+  .app-nav__link:active,
+  .button:active:not(:disabled),
+  .drug-picker__result:active:not(:disabled),
+  .drug-picker__chip button:active {
+    transform: none;
+  }
+
+  .result-panel,
+  .status-state--error,
+  .drug-picker__chip {
+    transform: none;
+    transition: opacity 200ms ease;
+  }
+
+  @starting-style {
+    .result-panel,
+    .status-state--error,
+    .drug-picker__chip {
+      transform: none;
+    }
+  }
+
+  .spinner {
+    animation: spinner-pulse 1.4s var(--ease-in-out) infinite;
   }
 }
