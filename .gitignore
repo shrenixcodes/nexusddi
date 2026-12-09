@@ -9,3 +9,10 @@ data/processed/*
 *.pt
 *.ckpt
 .ipynb_checkpoints/
+.venv-1/
+__pycache__/
+*.pyc
+*.pt
+*.zip
+*.tar.gz
+data/

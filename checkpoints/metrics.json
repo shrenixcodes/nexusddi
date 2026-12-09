@@ -1,0 +1,26 @@
+{
+  "best_epoch": 7,
+  "epochs_run": 7,
+  "val_cold_auc": 0.8337025624134387,
+  "val_selected_threshold": 0.36,
+  "test_cold_auc": 0.817611441436846,
+  "test_cold_auprc": 0.8217377574778935,
+  "test_cold_acc_0.5": 0.7368791697553744,
+  "test_cold_acc_at_val_t": 0.7406968124536694,
+  "test_slices": {
+    "1_cold": {
+      "n": 24263,
+      "auc": 0.8328151322203904,
+      "auprc": 0.8362302001082648,
+      "acc_0.5": 0.7500721262828175
+    },
+    "2_cold": {
+      "n": 2717,
+      "auc": 0.6633334417308923,
+      "auprc": 0.6608476732178091,
+      "acc_0.5": 0.6190651453809348
+    }
+  },
+  "test_severity_accuracy": 0.3188101613953825,
+  "test_severity_macro_f1": 0.30883386597137535
+}
