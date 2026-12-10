@@ -109,9 +109,11 @@ def severity_metrics_dict(sev_true: np.ndarray, sev_logits: np.ndarray) -> dict:
     }
 
 
-def load_models_from_checkpoint(ckpt_path: Path, kg: dict, n_drugs: int, chem_dim: int, device: torch.device):
+def load_models_from_checkpoint(
+    ckpt_path: Path, kg: dict, n_drugs: int, chem_dim: int, device: torch.device
+):
     ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
-    cfg = ckpt.get("config", {})
+    cfg = ckpt.get("config") or {}
     drug_dim = int(cfg.get("drug_dim", DRUG_DIM))
     extra_dim = int(cfg.get("extra_pair_dim", EXTRA_PAIR_DIM))
     enc_dim = drug_dim // 2
@@ -231,7 +233,7 @@ def build_warm_val_test(pos_warm: list[tuple[int, int]], neg_warm: list[tuple[in
     _, p_va, p_te = split_80_10_10(p_copy)
     _, n_va, n_te = split_80_10_10(n_copy)
     va_pairs, va_y, _ = make_xy(p_va, n_va)
-    te_pairs, te_y, p_te_t = make_xy(p_te, n_te)
+    te_pairs, te_y, _ = make_xy(p_te, n_te)
     return va_pairs, va_y.numpy(), te_pairs, te_y.numpy(), p_te
 
 
@@ -261,7 +263,9 @@ def main():
     test_cold = set(cold_shuffled[n_val_cold:])
     all_cold = val_cold | test_cold
     warm_set = set(range(n_drugs)) - all_cold
-    all_cold_mask = torch.tensor([i in all_cold for i in range(n_drugs)], dtype=torch.bool, device=device)
+    all_cold_mask = torch.tensor(
+        [i in all_cold for i in range(n_drugs)], dtype=torch.bool, device=device
+    )
 
     chem_feats_cpu, tanimoto_cpu, max_warm_cpu, top5_warm_cpu, chem_dim = build_chem_and_sim(
         graph_list, warm_set
@@ -277,7 +281,6 @@ def main():
     pos_warm, pos_va_cold, pos_te_cold = split_3way(pairs["pos"])
     neg_warm, neg_va_cold, neg_te_cold = split_3way(pairs["neg"])
 
-    _, _, val_cold_pairs, val_cold_y = make_xy(pos_va_cold, neg_va_cold), None, None
     val_cold_pairs, val_cold_y, _ = make_xy(pos_va_cold, neg_va_cold)
     test_cold_pairs, test_cold_y, p_te_cold = make_xy(pos_te_cold, neg_te_cold)
     val_cold_y_np = val_cold_y.numpy()
@@ -307,7 +310,8 @@ def main():
     kg_edge_index = kg["edge_index"].to(device)
     kg_edge_type = kg["edge_type"].to(device)
 
-    ckpt_threshold = ckpt.get("config", {}).get("threshold", None)
+    ckpt_cfg = ckpt.get("config") or {}
+    ckpt_threshold = ckpt_cfg.get("threshold", None)
     cold_counts = np.array(
         [int(int(a) in all_cold) + int(int(b) in all_cold) for a, b in test_cold_pairs.tolist()]
     )
