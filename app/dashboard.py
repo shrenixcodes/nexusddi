@@ -10,6 +10,9 @@ import numpy as np
 import pandas as pd
 import requests
 import streamlit as st
+from PIL import Image
+from rdkit import Chem
+from rdkit.Chem import Draw, rdFingerprintGenerator
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS_PATH = ROOT / "results" / "ablation.json"
@@ -93,6 +96,58 @@ def build_probability_matrix(drugs: list[dict[str, Any]], interactions: list[dic
     return pd.DataFrame(mat, index=labels, columns=labels)
 
 
+@st.cache_data(show_spinner=False)
+def render_pair_structure_images(
+    smiles_a: str | None,
+    smiles_b: str | None,
+    size: tuple[int, int] = (340, 240),
+) -> tuple[Image.Image | None, Image.Image | None, int]:
+    """Return (img_a, img_b, shared_r2_bit_count) highlighting shared radius-2 bits."""
+    mol_a = Chem.MolFromSmiles(smiles_a) if smiles_a else None
+    mol_b = Chem.MolFromSmiles(smiles_b) if smiles_b else None
+    if mol_a is None or mol_b is None:
+        img_a = Draw.MolToImage(mol_a, size=size) if mol_a is not None else None
+        img_b = Draw.MolToImage(mol_b, size=size) if mol_b is not None else None
+        return img_a, img_b, 0
+
+    gen2 = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=1024)
+    ao_a = rdFingerprintGenerator.AdditionalOutput()
+    ao_b = rdFingerprintGenerator.AdditionalOutput()
+    ao_a.CollectBitInfoMap()
+    ao_b.CollectBitInfoMap()
+
+    gen2.GetFingerprint(mol_a, additionalOutput=ao_a)
+    gen2.GetFingerprint(mol_b, additionalOutput=ao_b)
+
+    bit_info_a = ao_a.GetBitInfoMap()
+    bit_info_b = ao_b.GetBitInfoMap()
+    shared_bits = set(bit_info_a.keys()) & set(bit_info_b.keys())
+
+    atoms_a: set[int] = set()
+    for bit_id in shared_bits:
+        for center_atom, radius in bit_info_a.get(bit_id, []):
+            env = Chem.FindAtomEnvironmentOfRadiusN(mol_a, radius, center_atom)
+            atoms_a.add(center_atom)
+            for b_idx in env:
+                bond = mol_a.GetBondWithIdx(b_idx)
+                atoms_a.add(bond.GetBeginAtomIdx())
+                atoms_a.add(bond.GetEndAtomIdx())
+
+    atoms_b: set[int] = set()
+    for bit_id in shared_bits:
+        for center_atom, radius in bit_info_b.get(bit_id, []):
+            env = Chem.FindAtomEnvironmentOfRadiusN(mol_b, radius, center_atom)
+            atoms_b.add(center_atom)
+            for b_idx in env:
+                bond = mol_b.GetBondWithIdx(b_idx)
+                atoms_b.add(bond.GetBeginAtomIdx())
+                atoms_b.add(bond.GetEndAtomIdx())
+
+    img_a = Draw.MolToImage(mol_a, size=size, highlightAtoms=sorted(atoms_a))
+    img_b = Draw.MolToImage(mol_b, size=size, highlightAtoms=sorted(atoms_b))
+    return img_a, img_b, len(shared_bits)
+
+
 def main() -> None:
     st.set_page_config(
         page_title="NEXUSDDI — Multi-Drug Regimen & DDI Screening",
@@ -142,11 +197,11 @@ def main() -> None:
 
         preset_cols = st.columns(len(PRESETS) + 1)
         for idx, (preset_name, preset_drugs) in enumerate(PRESETS.items()):
-            if preset_cols[idx].button(preset_name, use_container_width=True):
+            if preset_cols[idx].button(preset_name, width="stretch"):
                 st.session_state.regimen_items = [dict(d) for d in preset_drugs]
                 st.rerun()
 
-        if preset_cols[-1].button("Clear Regimen", use_container_width=True):
+        if preset_cols[-1].button("Clear Regimen", width="stretch"):
             st.session_state.regimen_items = []
             st.rerun()
 
@@ -203,8 +258,8 @@ def main() -> None:
         if not current_items:
             st.info("Add at least 2 drugs or SMILES molecules above to evaluate pairwise interactions.")
         else:
-            st.dataframe(pd.DataFrame(current_items), use_container_width=True, hide_index=True)
-            rem_col1, rem_col2 = st.columns([1, 4])
+            st.dataframe(pd.DataFrame(current_items), width="stretch", hide_index=True)
+            rem_col1, _ = st.columns([1, 4])
             if rem_col1.button("Remove Last Item"):
                 st.session_state.regimen_items.pop()
                 st.rerun()
@@ -246,7 +301,7 @@ def main() -> None:
                 prob_df = build_probability_matrix(drugs_resolved, interactions)
                 st.dataframe(
                     prob_df.style.background_gradient(cmap="YlOrRd", vmin=0.0, vmax=1.0).format("{:.4f}"),
-                    use_container_width=True,
+                    width="stretch",
                 )
 
             st.markdown("**Ranked Pairwise Interactions & Explainability**")
@@ -275,10 +330,25 @@ def main() -> None:
                             f"{sev_probs[0]:.4f}, {sev_probs[1]:.4f}, {sev_probs[2]:.4f}"
                         )
 
+                    smi_a = row.get("drug_a", {}).get("smiles")
+                    smi_b = row.get("drug_b", {}).get("smiles")
+                    img_a, img_b, n_shared_bits = render_pair_structure_images(smi_a, smi_b)
+                    if img_a is not None or img_b is not None:
+                        st.markdown("**2D Structures & Shared Radius-2 Substructure Highlight**")
+                        st.caption(
+                            f"Shared radius-2 Morgan bits: **{n_shared_bits}** "
+                            "(structural motif overlap heuristic—not a proven biological binding site)."
+                        )
+                        sc1, sc2 = st.columns(2)
+                        if img_a is not None:
+                            sc1.image(img_a, caption=f"{da} ({smi_a})", width="stretch")
+                        if img_b is not None:
+                            sc2.image(img_b, caption=f"{db} ({smi_b})", width="stretch")
+
                     top_dims = expl.get("top_embedding_dims", [])
                     if top_dims:
                         st.markdown("**Top Gated Embedding Dimensions (`explain_gate`)**")
-                        st.dataframe(pd.DataFrame(top_dims), use_container_width=True, hide_index=True)
+                        st.dataframe(pd.DataFrame(top_dims), width="stretch", hide_index=True)
 
                     st.caption(
                         f"Sources: `{row['drug_a'].get('source')}` (cold={row['drug_a'].get('is_cold_drug')}) "
@@ -312,7 +382,7 @@ def main() -> None:
                     }
                 )
             if summary_rows:
-                st.dataframe(pd.DataFrame(summary_rows), use_container_width=True, hide_index=True)
+                st.dataframe(pd.DataFrame(summary_rows), width="stretch", hide_index=True)
 
 
 if __name__ == "__main__":
