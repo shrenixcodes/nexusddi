@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -10,9 +11,10 @@ import numpy as np
 import pandas as pd
 import requests
 import streamlit as st
+import streamlit.components.v1 as components
 from PIL import Image
 from rdkit import Chem
-from rdkit.Chem import Draw, rdFingerprintGenerator
+from rdkit.Chem import AllChem, Draw, rdFingerprintGenerator
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS_PATH = ROOT / "results" / "ablation.json"
@@ -33,6 +35,10 @@ PRESETS: dict[str, list[dict[str, Any]]] = {
         {"smiles": "CC(=O)Nc1ccc(O)cc1", "label": "Acetaminophen (SMILES)"},
     ],
 }
+
+
+def _escape_caption(text: str) -> str:
+    return text.replace("$", r"\$").replace("*", r"\*").replace("_", r"\_")
 
 
 @st.cache_data(ttl=30)
@@ -96,6 +102,34 @@ def build_probability_matrix(drugs: list[dict[str, Any]], interactions: list[dic
     return pd.DataFrame(mat, index=labels, columns=labels)
 
 
+def _get_shared_r2_atoms(mol_a: Chem.Mol, mol_b: Chem.Mol) -> tuple[list[int], list[int], int]:
+    gen2 = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=1024)
+    ao_a, ao_b = rdFingerprintGenerator.AdditionalOutput(), rdFingerprintGenerator.AdditionalOutput()
+    ao_a.CollectBitInfoMap()
+    ao_b.CollectBitInfoMap()
+
+    gen2.GetFingerprint(mol_a, additionalOutput=ao_a)
+    gen2.GetFingerprint(mol_b, additionalOutput=ao_b)
+
+    shared_bits = set(ao_a.GetBitInfoMap().keys()) & set(ao_b.GetBitInfoMap().keys())
+
+    def collect_atoms(mol: Chem.Mol, bit_map: dict) -> set[int]:
+        idxs: set[int] = set()
+        for b_id in shared_bits:
+            for center_atom, radius in bit_map.get(b_id, []):
+                env = Chem.FindAtomEnvironmentOfRadiusN(mol, radius, center_atom)
+                idxs.add(center_atom)
+                for b_idx in env:
+                    bond = mol.GetBondWithIdx(b_idx)
+                    idxs.add(bond.GetBeginAtomIdx())
+                    idxs.add(bond.GetEndAtomIdx())
+        return idxs
+
+    atoms_a = sorted(collect_atoms(mol_a, ao_a.GetBitInfoMap()))
+    atoms_b = sorted(collect_atoms(mol_b, ao_b.GetBitInfoMap()))
+    return atoms_a, atoms_b, len(shared_bits)
+
+
 @st.cache_data(show_spinner=False)
 def render_pair_structure_images(
     smiles_a: str | None,
@@ -110,42 +144,90 @@ def render_pair_structure_images(
         img_b = Draw.MolToImage(mol_b, size=size) if mol_b is not None else None
         return img_a, img_b, 0
 
-    gen2 = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=1024)
-    ao_a = rdFingerprintGenerator.AdditionalOutput()
-    ao_b = rdFingerprintGenerator.AdditionalOutput()
-    ao_a.CollectBitInfoMap()
-    ao_b.CollectBitInfoMap()
+    atoms_a, atoms_b, n_shared = _get_shared_r2_atoms(mol_a, mol_b)
+    img_a = Draw.MolToImage(mol_a, size=size, highlightAtoms=atoms_a)
+    img_b = Draw.MolToImage(mol_b, size=size, highlightAtoms=atoms_b)
+    return img_a, img_b, n_shared
 
-    gen2.GetFingerprint(mol_a, additionalOutput=ao_a)
-    gen2.GetFingerprint(mol_b, additionalOutput=ao_b)
 
-    bit_info_a = ao_a.GetBitInfoMap()
-    bit_info_b = ao_b.GetBitInfoMap()
-    shared_bits = set(bit_info_a.keys()) & set(bit_info_b.keys())
+@st.cache_data(show_spinner=False)
+def _mol_to_3d_molblock(smiles: str | None) -> str | None:
+    """Generate an RDKit 3D conformer MOL block aligned to heavy-atom indices."""
+    if not smiles:
+        return None
+    mol = Chem.MolFromSmiles(smiles)
+    if mol is None:
+        return None
 
-    atoms_a: set[int] = set()
-    for bit_id in shared_bits:
-        for center_atom, radius in bit_info_a.get(bit_id, []):
-            env = Chem.FindAtomEnvironmentOfRadiusN(mol_a, radius, center_atom)
-            atoms_a.add(center_atom)
-            for b_idx in env:
-                bond = mol_a.GetBondWithIdx(b_idx)
-                atoms_a.add(bond.GetBeginAtomIdx())
-                atoms_a.add(bond.GetEndAtomIdx())
+    mol_3d = Chem.AddHs(mol)
+    status = AllChem.EmbedMolecule(mol_3d, randomSeed=42)
+    if status != 0:
+        params = AllChem.ETKDGv3()
+        params.randomSeed = 42
+        params.useRandomCoords = True
+        if AllChem.EmbedMolecule(mol_3d, params) != 0:
+            return None
 
-    atoms_b: set[int] = set()
-    for bit_id in shared_bits:
-        for center_atom, radius in bit_info_b.get(bit_id, []):
-            env = Chem.FindAtomEnvironmentOfRadiusN(mol_b, radius, center_atom)
-            atoms_b.add(center_atom)
-            for b_idx in env:
-                bond = mol_b.GetBondWithIdx(b_idx)
-                atoms_b.add(bond.GetBeginAtomIdx())
-                atoms_b.add(bond.GetEndAtomIdx())
+    try:
+        AllChem.MMFFOptimizeMolecule(mol_3d, maxIters=200)
+    except Exception:
+        pass
 
-    img_a = Draw.MolToImage(mol_a, size=size, highlightAtoms=sorted(atoms_a))
-    img_b = Draw.MolToImage(mol_b, size=size, highlightAtoms=sorted(atoms_b))
-    return img_a, img_b, len(shared_bits)
+    mol_heavy = Chem.RemoveHs(mol_3d)
+    return Chem.MolToMolBlock(mol_heavy)
+
+
+def render_3d_viewer_component(
+    title: str,
+    smiles: str | None,
+    highlight_heavy_atoms: list[int],
+    height: int = 330,
+) -> None:
+    """Render an interactive 3Dmol.js molecule viewer controlled via cursor drag/scroll."""
+    mol_block = _mol_to_3d_molblock(smiles)
+    if not mol_block:
+        st.info(f"3D conformer unavailable for {_escape_caption(title)}.")
+        return
+
+    digest = hashlib.md5(f"{title}:{smiles}:{len(highlight_heavy_atoms)}".encode("utf-8")).hexdigest()[:10]
+    container_id = f"mol3d_{digest}"
+    serials_json = json.dumps([int(i) for i in highlight_heavy_atoms])
+    block_json = json.dumps(mol_block)
+
+    html = f"""
+    <div style="border:1px solid #2d3748;border-radius:8px;padding:8px;background:#0e1117;">
+      <div style="color:#cbd5e1;font-size:12px;margin-bottom:6px;">
+        <strong>{title}</strong> · Drag left-click to spin front/back/360°, scroll to zoom, right-click to pan
+      </div>
+      <div id="{container_id}" style="width:100%;height:{height - 42}px;position:relative;"></div>
+    </div>
+    <script src="https://3Dmol.org/build/3Dmol-min.js"></script>
+    <script>
+      (function() {{
+        const el = document.getElementById("{container_id}");
+        if (!el || typeof $3Dmol === "undefined") return;
+        const viewer = $3Dmol.createViewer(el, {{ backgroundColor: "#0e1117" }});
+        viewer.addModel({block_json}, "sdf");
+        viewer.setStyle({{}}, {{
+          stick: {{ radius: 0.16, colorscheme: "Jmol" }},
+          sphere: {{ scale: 0.28, colorscheme: "Jmol" }}
+        }});
+        const hlAtoms = {serials_json};
+        if (hlAtoms.length > 0) {{
+          viewer.setStyle(
+            {{ serial: hlAtoms }},
+            {{
+              stick: {{ radius: 0.23, color: "#ff4d4f" }},
+              sphere: {{ scale: 0.44, color: "#ff4d4f" }}
+            }}
+          );
+        }}
+        viewer.zoomTo();
+        viewer.render();
+      }})();
+    </script>
+    """
+    components.html(html, height=height)
 
 
 def main() -> None:
@@ -315,7 +397,8 @@ def main() -> None:
                 status_badge = "ALERT" if is_alert else "Below Threshold"
 
                 with st.expander(
-                    f"{status_badge} · {da} + {db} — p = {prob:.4f} (Tanimoto: {row.get('tanimoto_similarity', 0.0):.4f})",
+                    f"{status_badge} · {_escape_caption(da)} + {_escape_caption(db)} — "
+                    f"p = {prob:.4f} (Tanimoto: {row.get('tanimoto_similarity', 0.0):.4f})",
                     expanded=is_alert,
                 ):
                     c1, c2, c3 = st.columns(3)
@@ -341,9 +424,32 @@ def main() -> None:
                         )
                         sc1, sc2 = st.columns(2)
                         if img_a is not None:
-                            sc1.image(img_a, caption=f"{da} ({smi_a})", width="stretch")
+                            sc1.image(
+                                img_a,
+                                caption=f"{_escape_caption(da)} (`{smi_a or ''}`)",
+                                width="stretch",
+                            )
                         if img_b is not None:
-                            sc2.image(img_b, caption=f"{db} ({smi_b})", width="stretch")
+                            sc2.image(
+                                img_b,
+                                caption=f"{_escape_caption(db)} (`{smi_b or ''}`)",
+                                width="stretch",
+                            )
+
+                    mol_a_obj = Chem.MolFromSmiles(smi_a) if smi_a else None
+                    mol_b_obj = Chem.MolFromSmiles(smi_b) if smi_b else None
+                    if mol_a_obj is not None and mol_b_obj is not None:
+                        hl_a, hl_b, n_shared_3d = _get_shared_r2_atoms(mol_a_obj, mol_b_obj)
+                        st.markdown("**Interactive 3D Conformers (Cursor Rotation)**")
+                        st.caption(
+                            f"Red atoms = {n_shared_3d} shared radius-2 Morgan motif bit(s) on RDKit MMFF 3D "
+                            "conformers (structural overlap heuristic; PairDecoder does not run 3D reaction/docking simulation)."
+                        )
+                        c3d_1, c3d_2 = st.columns(2)
+                        with c3d_1:
+                            render_3d_viewer_component(da, smi_a, hl_a)
+                        with c3d_2:
+                            render_3d_viewer_component(db, smi_b, hl_b)
 
                     top_dims = expl.get("top_embedding_dims", [])
                     if top_dims:
