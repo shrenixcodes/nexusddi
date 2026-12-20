@@ -1,0 +1,30 @@
+[
+  {
+    "line": 21,
+    "color": "yellow"
+  },
+  {
+    "line": "23-29",
+    "color": "green"
+  },
+  {
+    "line": "31-32",
+    "color": "red"
+  },
+  {
+    "line": "36-45",
+    "color": "blue"
+  },
+  {
+    "line": "47-49",
+    "color": "green"
+  },
+  {
+    "line": "47-49",
+    "color": "purple"
+  },
+  {
+    "line": "51-53",
+    "color": "green"
+  }
+]

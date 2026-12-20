@@ -52,22 +52,506 @@ FUNCTIONAL_GROUP_PATTERNS: list[tuple[str, str]] = [
     ("Halogen (F/Cl/Br/I)", "[F,Cl,Br,I]"),
 ]
 
+# Small static offline reference dictionary for general educational side-effect cues.
+# These are structural/class heuristics only — not verified BioSNAP/DrugBank pair labels.
+SIDE_EFFECT_REFERENCE_BY_GROUP: dict[str, list[str]] = {
+    "Carboxylic acid (-COOH)": [
+        "Stomach irritation, heartburn, or GI bleeding cues are more likely with acidic/NSAID-like medicines.",
+        "Watch for unusual bruising or black/tarry stools, which can be a bleeding signal.",
+    ],
+    "Ester (C(=O)O)": [
+        "Possible GI upset or sensitivity reactions; ester-containing medicines include aspirin-like and prodrug structures.",
+    ],
+    "Amide (C(=O)N)": [
+        "Possible GI upset or liver-enzyme changes depending on the specific medicine; monitor as clinically appropriate.",
+    ],
+    "Phenol (-OH)": [
+        "Possible GI irritation or skin sensitivity reactions depending on the specific medicine.",
+    ],
+    "Alcohol (-OH)": [
+        "May contribute to drowsiness or GI irritation depending on the medicine class.",
+    ],
+    "Primary/sec. amine": [
+        "Possible dizziness, sedation, or blood-pressure effects depending on the medicine class.",
+    ],
+    "Tertiary amine": [
+        "Possible drowsiness, dizziness, or anticholinergic-like effects (dry mouth, constipation) depending on the medicine class.",
+    ],
+    "Quaternary ammonium (N+)": [
+        "Possible GI or neuromuscular effects depending on the specific compound.",
+    ],
+    "Sulfonamide (-SO2N-)": [
+        "Possible rash or hypersensitivity reactions; a new rash should prompt medical advice.",
+    ],
+    "Halogen (F/Cl/Br/I)": [
+        "Class-dependent liver-enzyme or heart-rhythm monitoring may apply; check the specific medicine's label.",
+    ],
+}
+
+DRUG_CLASS_SIDE_EFFECT_CUES: list[tuple[tuple[str, ...], str, list[str]]] = [
+    (
+        (
+            "aspirin",
+            "ibuprofen",
+            "naproxen",
+            "diclofenac",
+            "ketoprofen",
+            "indomethacin",
+            "celecoxib",
+            "meloxicam",
+            "nsaid",
+        ),
+        "NSAID-like drug-class cue",
+        [
+            "Stomach irritation, heartburn, or GI bleeding risk — especially when combined with another NSAID/acidic medicine or an anticoagulant.",
+            "Kidney-function or blood-pressure changes with regular use; watch for swelling or reduced urine output.",
+        ],
+    ),
+    (
+        ("acetaminophen", "paracetamol"),
+        "Acetaminophen drug-class cue",
+        [
+            "Liver-stress cue — stay within labeled daily limits and avoid duplicate acetaminophen in combination products.",
+        ],
+    ),
+    (
+        (
+            "benzodiazep",
+            "diazepam",
+            "lorazepam",
+            "alprazolam",
+            "clonazepam",
+            "zolpidem",
+            "opioid",
+            "morphine",
+            "oxycodone",
+            "tramadol",
+            "diphenhydramine",
+            "sedative",
+            "sleep",
+        ),
+        "CNS/sedation drug-class cue",
+        [
+            "Drowsiness, dizziness, or slowed reaction time — avoid driving or alcohol until effects are known.",
+            "Additive sedation or slowed breathing risk when combined with other sedating medicines.",
+        ],
+    ),
+    (
+        (
+            "warfarin",
+            "apixaban",
+            "rivaroxaban",
+            "dabigatran",
+            "heparin",
+            "clopidogrel",
+            "anticoagulant",
+            "antiplatelet",
+        ),
+        "Anticoagulant/antiplatelet drug-class cue",
+        [
+            "Bleeding or bruising cues — watch for black stools, nosebleeds, or unusual bruising, and monitor as prescribed.",
+        ],
+    ),
+    (
+        ("metformin",),
+        "Metformin drug-class cue",
+        [
+            "GI upset (nausea, diarrhea) is common; kidney function and vitamin B12 are checked periodically.",
+        ],
+    ),
+    (
+        ("statin", "atorvastatin", "simvastatin", "rosuvastatin", "pravastatin"),
+        "Statin drug-class cue",
+        [
+            "Muscle aches or weakness cues — report severe muscle pain or dark urine promptly.",
+        ],
+    ),
+    (
+        (
+            "sertraline",
+            "fluoxetine",
+            "paroxetine",
+            "citalopram",
+            "escitalopram",
+            "venlafaxine",
+            "duloxetine",
+            "ssri",
+        ),
+        "Serotonergic drug-class cue",
+        [
+            "Serotonin-excess cues (agitation, tremor, fast heartbeat, fever) if combined with other serotonergic medicines.",
+        ],
+    ),
+]
+
+
+def collect_side_effect_cues(
+    name_a: str,
+    name_b: str,
+    shared_groups: list[str],
+) -> list[tuple[str, str]]:
+    """Return general-reference (cue, source) pairs from shared functional groups and class names."""
+    cues: list[tuple[str, str]] = []
+    seen: set[str] = set()
+
+    for group in shared_groups:
+        for cue in SIDE_EFFECT_REFERENCE_BY_GROUP.get(group, []):
+            if cue not in seen:
+                cues.append((cue, f"shared functional group: {group}"))
+                seen.add(cue)
+
+    combined_names = f"{name_a} {name_b}".lower()
+    for keywords, class_label, class_cues in DRUG_CLASS_SIDE_EFFECT_CUES:
+        if any(keyword in combined_names for keyword in keywords):
+            for cue in class_cues:
+                if cue not in seen:
+                    cues.append((cue, class_label))
+                    seen.add(cue)
+
+    return cues
+
+
+def _probability_band(prob: float, threshold: float) -> str:
+    if prob >= threshold:
+        if prob >= 0.75:
+            return "well above"
+        if prob >= 0.5:
+            return "clearly above"
+        return "just above"
+    if prob >= max(threshold - 0.10, 0.0):
+        return "slightly below"
+    if prob >= 0.2:
+        return "moderately below"
+    return "well below"
+
+
+def describe_tanimoto_similarity(value: float) -> str:
+    if value >= 0.7:
+        return "very similar structures sharing most fingerprint motifs"
+    if value >= 0.4:
+        return "moderately similar structures sharing a notable set of motifs"
+    if value >= 0.15:
+        return "mildly similar structures sharing a modest set of motifs"
+    return "structurally dissimilar by this fingerprint, sharing few or no detected motifs"
+
+
+def build_plain_english_summary_html(
+    prob: float,
+    threshold_used: float,
+    is_alert: bool,
+    tanimoto: float,
+    severity: dict[str, Any],
+) -> str:
+    """Translate model numbers into plain-language explanation for a single interaction pair."""
+    band = _probability_band(prob, threshold_used)
+    if is_alert:
+        alert_sentence = (
+            f"<strong>Alert status:</strong> Flagged — the score is at or above the {threshold_used:.2f} cutoff, "
+            "so this pair is marked for clinician review."
+        )
+    else:
+        alert_sentence = (
+            f"<strong>Alert status:</strong> Not flagged — the score is below the {threshold_used:.2f} cutoff, "
+            "so this pair is not marked as an alert."
+        )
+
+    tanimoto_sentence = (
+        f"<strong>Chemical similarity (Tanimoto):</strong> {tanimoto:.2f} out of 1.00 "
+        "(0 = no shared chemical fingerprints, 1 = identical), meaning these two molecules are "
+        f"{describe_tanimoto_similarity(tanimoto)}. Shared structure can reflect similar chemical motifs, "
+        "but it does not by itself prove the same biological effect."
+    )
+
+    sev_label = str(severity.get("label", "Exploratory"))
+    sev_probs = severity.get("probabilities", [])
+    if isinstance(sev_probs, list) and len(sev_probs) == 3:
+        try:
+            sev_dist = (
+                f" Probabilities by tier: Low/Mild {float(sev_probs[0]):.2f}, "
+                f"Moderate {float(sev_probs[1]):.2f}, Severe {float(sev_probs[2]):.2f}."
+            )
+        except (TypeError, ValueError):
+            sev_dist = ""
+    else:
+        sev_dist = ""
+
+    severity_sentence = (
+        f"<strong>Severity estimate ({html.escape(sev_label)}):</strong> This 3-tier severity head is "
+        "<strong>exploratory and non-clinical (~0.32 accuracy)</strong> — treat the tier as a rough research hint only, "
+        f"not a validated risk grade or diagnosis.{sev_dist}"
+    )
+
+    return f"""
+    <div class="explain-card plain-english-card">
+      <div class="explain-card-title">Plain-English Summary — What Happens in Everyday Terms</div>
+      <ul class="plain-list">
+        <li><strong>Risk score:</strong> {prob:.2f} out of 1.00 — {band} the screening cutoff of {threshold_used:.2f}. In everyday terms, higher numbers mean the model sees a stronger interaction signal; this is a screening score, not a diagnosis.</li>
+        <li>{alert_sentence}</li>
+        <li>{tanimoto_sentence}</li>
+        <li>{severity_sentence}</li>
+      </ul>
+    </div>
+    """
+
+
+def build_mechanism_explanation_html(
+    slot_a: int,
+    name_a: str,
+    slot_b: int,
+    name_b: str,
+    prof_a: dict[str, Any],
+    prof_b: dict[str, Any],
+    ctx_a: dict[str, Any],
+    ctx_b: dict[str, Any],
+    shared_groups: list[str],
+    expl: dict[str, Any],
+) -> str:
+    """Explain possible interaction routes from verified fields, RDKit groups, and gate weights."""
+    groups_a = prof_a.get("groups", []) or []
+    groups_b = prof_b.get("groups", []) or []
+    only_a = sorted(set(groups_a) - set(groups_b))
+    only_b = sorted(set(groups_b) - set(groups_a))
+
+    if shared_groups:
+        fg_sentence = (
+            f"Both molecules match the same RDKit functional-group patterns: {html.escape(', '.join(shared_groups))}. "
+            f"Drug {slot_a} only: {html.escape(', '.join(only_a) if only_a else 'none of the other listed patterns')}; "
+            f"Drug {slot_b} only: {html.escape(', '.join(only_b) if only_b else 'none of the other listed patterns')}. "
+            "These are structural rule matches describing local chemistry — not proof of a shared enzyme, receptor, or pathway."
+        )
+    else:
+        fg_sentence = (
+            "No overlapping functional groups from the dashboard's RDKit pattern list were detected. "
+            f"Drug {slot_a} matched: {html.escape(', '.join(groups_a) if groups_a else 'none')}; "
+            f"Drug {slot_b} matched: {html.escape(', '.join(groups_b) if groups_b else 'none')}. "
+            "Functional groups describe local chemistry only and do not establish a biological mechanism."
+        )
+
+    targets_a = ctx_a.get("known_targets", [])
+    targets_b = ctx_b.get("known_targets", [])
+    shared_targets = sorted(set(targets_a) & set(targets_b))
+    if shared_targets:
+        kg_sentence = (
+            "Verified shared KG/target/enzyme field(s) present in the payload or catalog: "
+            f"{html.escape(', '.join(shared_targets))}."
+        )
+    else:
+        per_drug_bits: list[str] = []
+        for slot, name, ctx, targets in (
+            (slot_a, name_a, ctx_a, targets_a),
+            (slot_b, name_b, ctx_b, targets_b),
+        ):
+            if targets:
+                per_drug_bits.append(
+                    f"Drug {slot} ({html.escape(name)}) lists: {html.escape(', '.join(targets))}"
+                )
+            elif ctx.get("is_cold"):
+                per_drug_bits.append(
+                    f"Drug {slot} ({html.escape(name)}) is a cold/SMILES molecule, so no pre-indexed KG "
+                    "target/enzyme neighborhood is exposed in this prototype"
+                )
+            else:
+                per_drug_bits.append(
+                    f"Drug {slot} ({html.escape(name)}) is a catalog entry, but the current payload/catalog exposes "
+                    "no KG target/enzyme fields for it"
+                )
+        kg_sentence = "No shared KG/target/enzyme fields are exposed for this pair. " + "; ".join(per_drug_bits) + "."
+
+    top_dims = expl.get("top_embedding_dims", [])
+    if isinstance(top_dims, list) and top_dims:
+        dim_parts: list[str] = []
+        for item in top_dims:
+            if not isinstance(item, dict):
+                continue
+            dim = item.get("dim", "?")
+            weight = item.get("gate_weight", item.get("weight", 0.0))
+            try:
+                weight_txt = f"{float(weight):.4f}"
+            except (TypeError, ValueError):
+                weight_txt = str(weight)
+            dim_parts.append(f"dim {dim} (weight {weight_txt})")
+        dims_txt = ", ".join(dim_parts[:8]) if dim_parts else "none returned"
+        mean_gate = expl.get("mean_gate_activation")
+        mean_txt = ""
+        try:
+            if mean_gate is not None:
+                mean_txt = (
+                    f" Average gate activation across the model's latent dimensions was {float(mean_gate):.4f}, "
+                    "so the weights above show where the decoder focused most rather than a single on/off switch."
+                )
+        except (TypeError, ValueError):
+            mean_txt = ""
+        gate_sentence = (
+            f"The model's <code>explain_gate</code> gave the largest weights to these internal latent dimensions: "
+            f"{html.escape(dims_txt)}. Think of them as internal 'attention dials' the pair decoder turned up when "
+            "comparing these two drugs — they are learned numerical features, not named proteins, enzymes, or pathways."
+            f"{mean_txt}"
+        )
+    else:
+        gate_sentence = (
+            "No <code>explain_gate</code> top latent dimensions were returned for this pair, so the model's internal "
+            "feature weighting cannot be described beyond the overall score."
+        )
+
+    return f"""
+    <div class="explain-card">
+      <div class="explain-card-title">How This Interaction Can Happen</div>
+      <ul class="plain-list">
+        <li><strong>Verified KG / target / enzyme fields:</strong> {kg_sentence}</li>
+        <li><strong>RDKit functional-group overlap:</strong> {fg_sentence}</li>
+        <li><strong>Model latent-feature weighting:</strong> {gate_sentence}</li>
+      </ul>
+    </div>
+    """
+
+
+def build_side_effects_html(
+    name_a: str,
+    name_b: str,
+    shared_groups: list[str],
+) -> str:
+    """Render a guardrailed general-reference side-effect block for a single pair."""
+    cues = collect_side_effect_cues(name_a, name_b, shared_groups)
+    if cues:
+        items_html = "".join(
+            f"<li>{html.escape(cue)} "
+            f'<span class="cue-source">(matched from: {html.escape(source)})</span></li>'
+            for cue, source in cues
+        )
+    else:
+        items_html = (
+            "<li>No specific side-effect cues matched this pair in the small offline dictionary. "
+            "Continue routine clinical monitoring and check standard references.</li>"
+        )
+
+    return f"""
+    <div class="explain-card side-effects-card">
+      <div class="explain-card-title">Possible Side Effects to Watch For (General Reference Only)</div>
+      <ul class="plain-list">{items_html}</ul>
+      <div class="side-effects-guardrail">
+        These are general educational notes from a small offline dictionary keyed by structural/class heuristics —
+        <strong>not verified BioSNAP/DrugBank pair labels, not a model prediction, and not patient-specific medical advice</strong>.
+        Always confirm with a pharmacist or current prescribing information.
+      </div>
+    </div>
+    """
+
+
+def build_regimen_side_effect_checklist(
+    alerts: list[dict[str, Any]],
+) -> list[str]:
+    """Build compact HTML bullet strings for the active regimen's flagged pairs only."""
+    items: list[str] = []
+    for row in alerts:
+        da = row.get("drug_a", {}) or {}
+        db = row.get("drug_b", {}) or {}
+        slot_a = int(da.get("slot", 0)) + 1
+        slot_b = int(db.get("slot", 0)) + 1
+        name_a = str(da.get("name") or f"Drug {slot_a}")
+        name_b = str(db.get("name") or f"Drug {slot_b}")
+        prof_a = profile_molecule_chemistry(da.get("smiles"))
+        prof_b = profile_molecule_chemistry(db.get("smiles"))
+        shared_groups = sorted(set(prof_a.get("groups", [])) & set(prof_b.get("groups", [])))
+        cues = collect_side_effect_cues(name_a, name_b, shared_groups)
+        pair_label = html.escape(f"Drug {slot_a} ({name_a}) + Drug {slot_b} ({name_b})")
+        if cues:
+            cue_html = "; ".join(
+                f"{html.escape(cue)} "
+                f'<span class="cue-source">[source: {html.escape(source)}]</span>'
+                for cue, source in cues[:2]
+            )
+            items.append(f"<strong>{pair_label}</strong> — {cue_html}")
+        else:
+            items.append(
+                f"<strong>{pair_label}</strong> — no specific cue matched in the offline dictionary; "
+                "continue routine monitoring and check standard references."
+            )
+    return items
+
 
 def inject_clinical_theme() -> None:
     """Inject high-contrast light-mode clinical SaaS styling."""
     st.markdown(
         """
         <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
 
         html, body, [class*="css"] {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: system-ui, -apple-system, "Segoe UI", "IBM Plex Sans", sans-serif;
+            font-size: 15px;
+            line-height: 1.55;
             color: #0F172A !important;
         }
 
+        /* Force the sans-serif stack over Streamlit's emotion-class & markdown font rules,
+           while preserving Material icon fonts and monospace code/model identifiers. */
+        .stApp,
+        .stApp *:not(code):not(pre):not(kbd):not(samp):not(.drug-slot-meta):not([data-testid="stIconMaterial"]):not([class*="material-symbols"]):not(.material-icons),
+        section[data-testid="stSidebar"] *:not(code):not(pre):not(kbd):not(samp):not(.drug-slot-meta):not([data-testid="stIconMaterial"]):not([class*="material-symbols"]):not(.material-icons),
+        [data-testid="stMarkdownContainer"],
+        [data-testid="stWidgetLabel"],
+        [data-testid="stTab"] {
+            font-family: system-ui, -apple-system, "Segoe UI", "IBM Plex Sans", sans-serif !important;
+        }
+
         .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
+            font-size: 15px;
+            line-height: 1.55;
             background-color: #F4F7FB !important;
             color: #0F172A !important;
+        }
+        [data-testid="stMarkdownContainer"],
+        [data-testid="stMarkdownContainer"] p,
+        [data-testid="stWidgetLabel"],
+        label, button, input, textarea, select {
+            line-height: 1.55;
+        }
+
+        code {
+            font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+            background-color: #EFF6FF !important;
+            color: #1D4ED8 !important;
+            border: 1px solid #BFDBFE !important;
+            border-radius: 6px !important;
+            padding: 0.08rem 0.35rem !important;
+        }
+        .stMarkdown code,
+        [data-testid="stMarkdownContainer"] code,
+        [data-testid="stWidgetLabel"] code {
+            font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+            background-color: #EFF6FF !important;
+            color: #1D4ED8 !important;
+            border: 1px solid #BFDBFE !important;
+            border-radius: 6px !important;
+        }
+        pre code,
+        .stMarkdown pre code,
+        [data-testid="stMarkdownContainer"] pre code {
+            background-color: transparent !important;
+            border: none !important;
+            padding: 0 !important;
+        }
+
+        /* Streamlit tabs: support both legacy button[data-baseweb="tab"] and newer stTab roles. */
+        button[data-baseweb="tab"],
+        div[data-testid="stTab"][role="tab"] {
+            color: #334155 !important;
+            font-family: system-ui, -apple-system, "Segoe UI", "IBM Plex Sans", sans-serif !important;
+            font-weight: 600 !important;
+        }
+        button[data-baseweb="tab"] *,
+        div[data-testid="stTab"][role="tab"] * {
+            color: #334155 !important;
+        }
+        button[data-baseweb="tab"][aria-selected="true"],
+        button[data-baseweb="tab"][aria-selected="true"] *,
+        div[data-testid="stTab"][role="tab"][aria-selected="true"],
+        div[data-testid="stTab"][role="tab"][aria-selected="true"] * {
+            color: #DC2626 !important;
+        }
+        div[data-baseweb="tab-highlight"],
+        .react-aria-SelectionIndicator {
+            background-color: #DC2626 !important;
         }
 
         section[data-testid="stSidebar"], section[data-testid="stSidebar"] > div {
@@ -147,7 +631,7 @@ def inject_clinical_theme() -> None:
             margin: 0;
         }
         .clinical-subtitle {
-            font-size: 0.86rem;
+            font-size: 0.88rem;
             color: #475569;
             margin: 0.2rem 0 0 0;
         }
@@ -166,7 +650,7 @@ def inject_clinical_theme() -> None:
             border-left: 4px solid #F59E0B;
             border-radius: 12px;
             padding: 0.75rem 1rem;
-            font-size: 0.84rem;
+            font-size: 0.86rem;
             color: #78350F;
             margin-bottom: 1.2rem;
         }
@@ -242,9 +726,9 @@ def inject_clinical_theme() -> None:
             word-break: break-word;
         }
         .drug-slot-meta {
-            font-size: 0.76rem;
+            font-size: 0.75rem;
             color: #475569;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
             word-break: break-all;
         }
 
@@ -262,7 +746,7 @@ def inject_clinical_theme() -> None:
             margin-bottom: 0.35rem;
         }
         .chem-line {
-            font-size: 0.82rem;
+            font-size: 0.84rem;
             color: #334155;
             margin-bottom: 0.28rem;
         }
@@ -289,12 +773,12 @@ def inject_clinical_theme() -> None:
             margin-bottom: 0.45rem;
         }
         .doctor-conclusion-body {
-            font-size: 0.9rem;
-            line-height: 1.55;
+            font-size: 0.92rem;
+            line-height: 1.58;
             color: #1E293B;
         }
         .doctor-conclusion-note {
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             color: #475569;
             margin-top: 0.65rem;
             padding-top: 0.6rem;
@@ -302,7 +786,7 @@ def inject_clinical_theme() -> None:
         }
 
         .section-card-title {
-            font-size: 1.05rem;
+            font-size: 1.08rem;
             font-weight: 700;
             color: #0F172A;
             margin: 0.35rem 0 0.7rem 0;
@@ -314,6 +798,7 @@ def inject_clinical_theme() -> None:
             border: 1px solid #CBD5E1 !important;
             border-radius: 10px !important;
             font-weight: 600 !important;
+            font-family: system-ui, -apple-system, "Segoe UI", "IBM Plex Sans", sans-serif !important;
         }
         div.stButton > button:hover {
             border-color: #1D63ED !important;
@@ -346,6 +831,77 @@ def inject_clinical_theme() -> None:
         div[data-testid="stExpander"] summary p {
             color: #0F172A !important;
             font-weight: 600 !important;
+        }
+
+        .explain-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 0.85rem 1rem;
+            margin-bottom: 0.75rem;
+        }
+        .explain-card-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #0F172A;
+            margin-bottom: 0.4rem;
+        }
+        .plain-english-card {
+            background: #F8FAFC;
+            border-color: #CBD5E1;
+        }
+        .side-effects-card {
+            background: #FFFBEB;
+            border-color: #FDE68A;
+        }
+        .side-effects-card .explain-card-title {
+            color: #78350F;
+        }
+        .plain-list {
+            margin: 0.2rem 0 0.35rem 1.1rem;
+            padding: 0;
+            color: #1E293B;
+            font-size: 0.88rem;
+            line-height: 1.55;
+        }
+        .plain-list li {
+            margin-bottom: 0.3rem;
+        }
+        .cue-source {
+            color: #92400E;
+            font-size: 0.78rem;
+        }
+        .side-effects-guardrail {
+            font-size: 0.78rem;
+            color: #78350F;
+            border-top: 1px dashed #FCD34D;
+            padding-top: 0.45rem;
+            margin-top: 0.35rem;
+        }
+        .structure-legend {
+            font-size: 0.84rem;
+            color: #334155;
+            background: #F8FAFC;
+            border-left: 3px solid #DC2626;
+            padding: 0.45rem 0.65rem;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+        }
+        .doctor-conclusion-checklist {
+            margin-top: 0.85rem;
+            padding-top: 0.7rem;
+            border-top: 1px solid #E2E8F0;
+        }
+        .doctor-conclusion-checklist-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #0F172A;
+            margin-bottom: 0.3rem;
+        }
+        .checklist-scope {
+            font-size: 0.76rem;
+            color: #475569;
+            margin-top: 0.3rem;
         }
         </style>
         """,
@@ -471,6 +1027,8 @@ def extract_context_metadata(drug_info: dict[str, Any], catalog_lookup: dict[int
     """Surface only genuine catalog/KG/API metadata present for a drug without fabricating facts."""
     merged: dict[str, Any] = dict(drug_info)
     raw_idx = drug_info.get("index")
+    if not isinstance(raw_idx, int):
+        raw_idx = drug_info.get("drug_index")
     if isinstance(raw_idx, int) and raw_idx in catalog_lookup:
         for k, v in catalog_lookup[raw_idx].items():
             merged.setdefault(k, v)
@@ -658,7 +1216,7 @@ def render_3d_viewer_component(
 
     viewer_html = f"""
     <div style="border:1px solid #CBD5E1;border-radius:12px;padding:10px;background:#FFFFFF;">
-      <div style="color:#0F172A;font-size:12px;margin-bottom:6px;font-family:Inter,sans-serif;">
+      <div style="color:#0F172A;font-size:12px;margin-bottom:6px;font-family:system-ui,-apple-system,'Segoe UI','IBM Plex Sans',sans-serif;">
         <strong>{safe_title}</strong> · <span style="color:#475569;">Drag to rotate 360°, scroll to zoom</span>
       </div>
       <div id="{container_id}" style="width:100%;height:{height - 46}px;position:relative;border-radius:8px;overflow:hidden;"></div>
@@ -767,11 +1325,31 @@ def render_doctor_conclusion(prediction: dict[str, Any], threshold_used: float) 
             f"patterns, this combination did not trigger a high-risk interaction flag in our screening model."
         )
 
+    checklist_items = build_regimen_side_effect_checklist(alerts)
+    if checklist_items:
+        checklist_html = (
+            '<ul class="plain-list">'
+            + "".join(f"<li>{item}</li>" for item in checklist_items)
+            + "</ul>"
+            '<div class="checklist-scope">Scope: only pairs flagged above the alert cutoff are listed. '
+            "Cues are general educational notes from an offline structural/class dictionary — not verified "
+            "BioSNAP/DrugBank pair labels or patient-specific medical advice.</div>"
+        )
+    else:
+        checklist_html = (
+            '<ul class="plain-list"><li>No regimen pairs were flagged above the alert cutoff, so there are no '
+            "flagged-pair side-effect cues to list. Continue routine medication review and monitoring.</li></ul>"
+        )
+
     st.markdown(
         f"""
         <div class="{card_cls}">
           <div class="doctor-conclusion-title">{title_txt}</div>
           <div class="doctor-conclusion-body">{body_html}</div>
+          <div class="doctor-conclusion-checklist">
+            <div class="doctor-conclusion-checklist-title">Plain-English Side Effects &amp; Monitoring Checklist</div>
+            {checklist_html}
+          </div>
           <div class="doctor-conclusion-note">
             <strong>Reminder:</strong> NEXUSDDI is an early-stage research screening tool (TRL 4), not a substitute for
             clinical judgment. Always verify dosing, kidney/liver function, and established clinical drug-interaction databases
@@ -1078,7 +1656,23 @@ def main() -> None:
                         width="stretch",
                     )
 
-            st.markdown('<div class="section-card-title">Pairwise Clinical Review &amp; Molecular View</div>', unsafe_allow_html=True)
+            pair_title_col, pair_toggle_col = st.columns([4, 1.2])
+            with pair_title_col:
+                st.markdown(
+                    '<div class="section-card-title">Pairwise Clinical Review &amp; Molecular View</div>',
+                    unsafe_allow_html=True,
+                )
+            with pair_toggle_col:
+                expand_all_pairs = st.toggle(
+                    "Expand all pairs",
+                    value=False,
+                    key="expand_all_pairs",
+                    help="Open every C(n,2) interaction at once; alert pairs are expanded by default.",
+                )
+            st.caption(
+                f"All {len(interactions)} pairwise interaction(s) are listed below. Alert pairs open by default; "
+                "use the toggle to inspect every pair at once."
+            )
             for row in interactions:
                 slot_a = int(row["drug_a"]["slot"]) + 1
                 slot_b = int(row["drug_b"]["slot"]) + 1
@@ -1086,6 +1680,8 @@ def main() -> None:
                 db = row["drug_b"]["name"]
                 prob = float(row["probability"])
                 is_alert = bool(row["alert"])
+                threshold_used = float(row.get("threshold_used", thresh_used))
+                tanimoto = float(row.get("tanimoto_similarity", 0.0))
                 sev = row.get("severity", {})
                 expl = row.get("explanation", {})
                 status_tag = "🔴 HIGH RISK ALERT" if is_alert else "🟢 BELOW THRESHOLD"
@@ -1093,11 +1689,11 @@ def main() -> None:
                 with st.expander(
                     f"{status_tag} · Drug {slot_a} ({_escape_caption(da)}) + Drug {slot_b} ({_escape_caption(db)}) — "
                     f"Risk Score: {prob:.4f}",
-                    expanded=is_alert,
+                    expanded=bool(is_alert or expand_all_pairs),
                 ):
                     m1, m2, m3 = st.columns(3)
                     m1.metric("Interaction Probability", f"{prob:.4f}")
-                    m2.metric("Structural Tanimoto", f"{float(row.get('tanimoto_similarity', 0.0)):.4f}")
+                    m2.metric("Structural Tanimoto", f"{tanimoto:.4f}")
                     m3.metric("Severity Estimate", sev.get("label", "Exploratory"))
 
                     sev_probs = sev.get("probabilities", [])
@@ -1123,6 +1719,33 @@ def main() -> None:
                     shared_target_txt = ", ".join(shared_targets) if shared_targets else "None exposed in current records"
 
                     st.markdown(
+                        build_plain_english_summary_html(
+                            prob=prob,
+                            threshold_used=threshold_used,
+                            is_alert=is_alert,
+                            tanimoto=tanimoto,
+                            severity=sev,
+                        ),
+                        unsafe_allow_html=True,
+                    )
+
+                    st.markdown(
+                        build_mechanism_explanation_html(
+                            slot_a=slot_a,
+                            name_a=da,
+                            slot_b=slot_b,
+                            name_b=db,
+                            prof_a=prof_a,
+                            prof_b=prof_b,
+                            ctx_a=ctx_a,
+                            ctx_b=ctx_b,
+                            shared_groups=shared_groups,
+                            expl=expl,
+                        ),
+                        unsafe_allow_html=True,
+                    )
+
+                    st.markdown(
                         f"""
                         <div class="chem-box">
                           <div class="chem-box-title">Bonds, Functional Groups &amp; Structural Alert Profile (RDKit Rule Heuristic)</div>
@@ -1139,41 +1762,64 @@ def main() -> None:
                         unsafe_allow_html=True,
                     )
 
+                    st.markdown(
+                        build_side_effects_html(da, db, shared_groups),
+                        unsafe_allow_html=True,
+                    )
+
                     img_a, img_b, n_shared_bits = render_pair_structure_images(smi_a, smi_b)
-                    if img_a is not None or img_b is not None:
-                        st.markdown("**2D Molecular Diagrams & Shared Substructure Overlap**")
-                        st.caption(
-                            f"Shared radius-2 Morgan motifs: **{n_shared_bits}** "
-                            "(chemical motif overlap heuristic—not a proven biological binding site)."
-                        )
-                        sc1, sc2 = st.columns(2)
+                    st.markdown("**2D Molecular Diagrams & Shared Substructure Overlap**")
+                    st.markdown(
+                        '<div class="structure-legend">Red highlights mark atoms in shared structural motifs '
+                        "(Morgan radius-2 fingerprint overlap) — this is a visual similarity cue, not a chemical bond, "
+                        "reaction, or confirmed binding site.</div>",
+                        unsafe_allow_html=True,
+                    )
+                    st.caption(
+                        f"Shared radius-2 Morgan motifs detected: **{n_shared_bits}**. "
+                        "Both diagrams are shown for every pair so structure overlap is visible even when similarity is low."
+                    )
+                    sc1, sc2 = st.columns(2)
+                    with sc1:
                         if img_a is not None:
-                            sc1.image(
+                            st.image(
                                 img_a,
                                 caption=f"Drug {slot_a}: {_escape_caption(da)} (`{smi_a or ''}`)",
                                 width="stretch",
                             )
+                        else:
+                            st.info(f"2D structure unavailable for Drug {slot_a}: {_escape_caption(da)}.")
+                    with sc2:
                         if img_b is not None:
-                            sc2.image(
+                            st.image(
                                 img_b,
                                 caption=f"Drug {slot_b}: {_escape_caption(db)} (`{smi_b or ''}`)",
                                 width="stretch",
                             )
+                        else:
+                            st.info(f"2D structure unavailable for Drug {slot_b}: {_escape_caption(db)}.")
 
                     mol_a_obj = Chem.MolFromSmiles(smi_a) if smi_a else None
                     mol_b_obj = Chem.MolFromSmiles(smi_b) if smi_b else None
                     if mol_a_obj is not None and mol_b_obj is not None:
                         hl_a, hl_b, n_shared_3d = _get_shared_r2_atoms(mol_a_obj, mol_b_obj)
-                        st.markdown("**Pairwise 3D Conformers With Shared Motif Highlight**")
-                        st.caption(
-                            f"Red atoms = {n_shared_3d} shared radius-2 Morgan motif bit(s) on RDKit MMFF 3D "
-                            "conformers (structural overlap heuristic; PairDecoder does not run 3D reaction simulation)."
-                        )
-                        c3d_1, c3d_2 = st.columns(2)
-                        with c3d_1:
-                            render_3d_viewer_component(f"Drug {slot_a} · {da}", smi_a, hl_a)
-                        with c3d_2:
-                            render_3d_viewer_component(f"Drug {slot_b} · {db}", smi_b, hl_b)
+                    else:
+                        hl_a, hl_b, n_shared_3d = [], [], 0
+                    st.markdown("**Pairwise 3D Conformers With Shared Motif Highlight**")
+                    st.markdown(
+                        '<div class="structure-legend">Red-highlighted atoms on the RDKit MMFF 3D conformers show '
+                        "shared structural motif overlap, not a chemical bond, reaction, or confirmed binding site.</div>",
+                        unsafe_allow_html=True,
+                    )
+                    st.caption(
+                        f"Shared radius-2 Morgan motifs highlighted: **{n_shared_3d}** · "
+                        "Drag each viewer to rotate 360° and scroll to zoom."
+                    )
+                    c3d_1, c3d_2 = st.columns(2)
+                    with c3d_1:
+                        render_3d_viewer_component(f"Drug {slot_a} · {da}", smi_a, hl_a)
+                    with c3d_2:
+                        render_3d_viewer_component(f"Drug {slot_b} · {db}", smi_b, hl_b)
 
                     top_dims = expl.get("top_embedding_dims", [])
                     if top_dims:
