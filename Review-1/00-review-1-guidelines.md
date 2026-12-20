@@ -40,7 +40,7 @@ c) Submit all documents specified in the relevant project-type submission checkl
 | System architecture document | Done | Architecture_Document.docx |
 | Functional document | Pending | |
 | MVP / implementation demo | Pending | |
-| Test cases and results | Done | Functional_Test_Cases.xlsx |
+| Test cases and results | Pending | |
 | Sprint retrospective | Pending | |
 | TRL declaration with supporting evidence | Pending | |
 | Project Validation Form (guide-signed) | Pending | |
