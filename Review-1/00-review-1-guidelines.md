@@ -40,7 +40,7 @@ c) Submit all documents specified in the relevant project-type submission checkl
 | System architecture document | Done | Architecture_Document.docx |
 | Functional document | Pending | |
 | MVP / implementation demo | Pending | |
-| Test cases and results | Pending | |
-| Sprint retrospective | Pending | |
+| Test cases and results | Done (yours, not yet content-reviewed) | NEXUSDDI_Functional_Test_Cases.xlsx |
+| Sprint retrospective | Done (reviewed, no errors found) | NEXUSDDI_Sprint_1_Retrospective (1).xlsx |
 | TRL declaration with supporting evidence | Pending | |
 | Project Validation Form (guide-signed) | Pending | |
