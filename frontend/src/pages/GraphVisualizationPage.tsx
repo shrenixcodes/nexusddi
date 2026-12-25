@@ -10,7 +10,7 @@ import { usePageTitle } from "../hooks/usePageTitle";
 import type { Drug, NetworkModel } from "../network/model";
 import { busierThan, partnersByGroup, similarDrugs } from "../network/model";
 import { useNetwork } from "../state/network";
-import { useStageFocus, WHOLE_NETWORK } from "../state/stage";
+import { pointsAt, useStageFocus, WHOLE_NETWORK } from "../state/stage";
 
 const SHOWN_PARTNERS = 12;
 const SIMILAR = 6;
@@ -61,7 +61,7 @@ function Partners({ model, drug }: { model: NetworkModel; drug: Drug }) {
       )}
       <ul className="rows">
         {shown.map((partner) => (
-          <li key={partner.id} className="partner-row">
+          <li key={partner.id} className="partner-row" {...pointsAt(partner)}>
             <DrugBall drug={partner} maxDegree={model.maxDegree} />
             <Link className="partner-row__name" to={storyPath(partner)} title={partner.name}>
               {partner.name}
@@ -188,7 +188,7 @@ function Overview({ model }: { model: NetworkModel }) {
         <h2>Groups</h2>
         <ul className="rows">
           {model.groups.map(({ hub, size }) => (
-            <li key={hub.id} className="partner-row">
+            <li key={hub.id} className="partner-row" {...pointsAt(hub)}>
               <DrugBall drug={hub} maxDegree={model.maxDegree} />
               <Link className="partner-row__name" to={storyPath(hub)} title={hub.name}>
                 Around {hub.name}

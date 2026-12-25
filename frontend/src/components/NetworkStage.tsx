@@ -7,7 +7,7 @@ import type { Drug, NetworkModel } from "../network/model";
 import type { NetworkScene } from "../network/scene/NetworkScene";
 import { storyPath } from "../paths";
 import { useNetwork } from "../state/network";
-import { useStage } from "../state/stage";
+import { pointAt, usePointed, useStage } from "../state/stage";
 import {
   ExpandIcon,
   MinusIcon,
@@ -118,6 +118,12 @@ function LiveNetwork({ model, active }: { model: NetworkModel; active: boolean }
   useEffect(() => scene?.show(focus, composition), [scene, focus, composition]);
 
   useEffect(() => scene?.setActive(active), [scene, active]);
+
+  // Something on the page points at a drug: lift it here too.
+  const pointed = usePointed();
+  useEffect(() => scene?.point(pointed), [scene, pointed]);
+  // A new view starts with nothing pointed at.
+  useEffect(() => pointAt(null), [focus]);
 
   if (failed) {
     return (

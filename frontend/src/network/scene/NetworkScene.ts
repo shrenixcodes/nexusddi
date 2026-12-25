@@ -218,6 +218,12 @@ export class NetworkScene {
     this.wake();
   }
 
+  /** Lifts a drug and draws its arcs, as if the pointer were on it. Null lets go. */
+  point(drug: Drug | null) {
+    if (this.pressed) return;
+    this.setHovered(drug);
+  }
+
   setMovement(movement: Movement) {
     this.movement = movement;
     this.wake();

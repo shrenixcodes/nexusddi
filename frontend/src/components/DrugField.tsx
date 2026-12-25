@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import type { Drug, NetworkModel } from "../network/model";
 import { findDrugs } from "../network/model";
+import { pointAt } from "../state/stage";
 import { DrugBall } from "./DrugBall";
 
 const RESULTS = 7;
@@ -47,6 +48,12 @@ export function DrugField({
   function close() {
     setOpen(false);
     setQuery(null);
+    pointAt(null);
+  }
+
+  function highlight(index: number) {
+    setActive(index);
+    pointAt(matches[index] ?? null);
   }
 
   function choose(drug: Drug) {
@@ -62,7 +69,7 @@ export function DrugField({
         setOpen(true);
         setActive(0);
       } else if (matches.length > 0) {
-        setActive((active + step + matches.length) % matches.length);
+        highlight((active + step + matches.length) % matches.length);
       }
     } else if (event.key === "Enter" && open) {
       event.preventDefault();
@@ -131,7 +138,7 @@ export function DrugField({
                 aria-selected={index === active}
                 className="drug-menu__option"
                 title={drug.name}
-                onPointerMove={() => setActive(index)}
+                onPointerMove={() => index !== active && highlight(index)}
                 // Keeps focus in the field, so choosing is not cut short by the blur.
                 onPointerDown={(event) => event.preventDefault()}
                 onClick={() => choose(drug)}

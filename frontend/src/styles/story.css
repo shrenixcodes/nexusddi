@@ -120,3 +120,26 @@
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
+
+/* A row lights up with its drug in the network. */
+.partner-row {
+  margin: 0 -10px;
+  padding: 0 10px;
+  border-radius: 12px;
+  transition: background-color 140ms;
+}
+
+.partner-row:hover,
+.partner-row:focus-within {
+  background: var(--lagoon-50);
+}
+
+.rows > .partner-row + .partner-row {
+  border-top-color: transparent;
+  box-shadow: 0 -1px 0 var(--line);
+}
+
+.rows > .partner-row:hover,
+.rows > .partner-row:hover + .partner-row {
+  box-shadow: none;
+}
