@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
-from fastapi import HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
 from app.api.deps import get_model_service, get_repository
 from app.repositories.drug_repository import DrugRepository
@@ -100,5 +99,8 @@ def prediction_explanation(prediction_id: str) -> dict:
     return {
         "prediction_id": prediction_id,
         "status": "not_persisted",
-        "message": "Prediction explanations are returned inline; persistent prediction storage is not configured.",
+        "message": (
+            "Prediction explanations are returned inline; "
+            "persistent prediction storage is not configured."
+        ),
     }
