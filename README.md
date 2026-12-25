@@ -72,7 +72,7 @@ flowchart LR
     end
 
     subgraph UI["frontend/ (React)"]
-        L --> M[Dashboard / Analysis / Graph / Evaluation]
+        L --> M[Home / Pair / Regimen / Network / Model]
     end
 ```
 
@@ -86,7 +86,7 @@ See [docs/architecture.md](docs/architecture.md) for the detailed component diag
   small hand-written PyTorch module instead (see [docs/methodology.md](docs/methodology.md)).
 - **Backend:** FastAPI, Pydantic, Uvicorn. No database -- all state is derived from files the
   ml pipeline produces; there was nothing left to persist that justified SQLAlchemy.
-- **Frontend:** React, TypeScript, Vite, React Router, Recharts.
+- **Frontend:** React, TypeScript, Vite, React Router, three.js.
 - **Tooling:** Ruff (Python), oxlint (frontend), pytest, Vitest, GitHub Actions, Docker Compose.
 
 ## Data sources and licensing
