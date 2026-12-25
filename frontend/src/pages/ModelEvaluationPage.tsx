@@ -1,152 +1,166 @@
-import { useEffect, useState } from "react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Legend,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import { ErrorState, LoadingState } from "../components/StatusStates";
-import { ApiError, getModelMetrics } from "../services/api";
-import type { ModelMetricsResponse, SplitMetrics } from "../types/api";
+import { useState } from "react";
+import { MetricDumbbell, MetricTable } from "../components/MetricDumbbell";
+import { ErrorNotice, NoModelNotice, Pending } from "../components/Notice";
+import { OutcomeBars } from "../components/OutcomeBars";
+import { usePageTitle } from "../hooks/usePageTitle";
+import { useRequest } from "../hooks/useRequest";
+import { getModelInfo, getModelMetrics } from "../services/api";
+import type { ModelInfoResponse, ModelMetricsResponse } from "../types/api";
 
-function MetricsTable({ title, metrics }: { title: string; metrics: SplitMetrics[] }) {
-  if (metrics.length === 0) return null;
+const SPLITS = [
+  { key: "test", label: "Test pairs" },
+  { key: "val", label: "Validation pairs" },
+];
+
+const loadModel = () => Promise.all([getModelMetrics(), getModelInfo()]);
+
+function Facts({ info }: { info: ModelInfoResponse }) {
+  const trained = info.trained_at_utc
+    ? new Date(info.trained_at_utc).toLocaleDateString(undefined, { dateStyle: "long" })
+    : null;
   return (
-    <div className="table-scroll">
-      <h3>{title}</h3>
-      <table className="data-table">
-        <thead>
-          <tr>
-            <th>Split</th>
-            <th>AUROC</th>
-            <th>AUPRC</th>
-            <th>Precision</th>
-            <th>Recall</th>
-            <th>F1</th>
-            <th>n</th>
-          </tr>
-        </thead>
-        <tbody>
-          {metrics.map((m) => (
-            <tr key={m.split}>
-              <td>{m.split}</td>
-              <td>{m.auroc?.toFixed(3) ?? "-"}</td>
-              <td>{m.auprc?.toFixed(3) ?? "-"}</td>
-              <td>{m.precision?.toFixed(3) ?? "-"}</td>
-              <td>{m.recall?.toFixed(3) ?? "-"}</td>
-              <td>{m.f1?.toFixed(3) ?? "-"}</td>
-              <td>{m.n_examples}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <dl className="facts">
+      <div>
+        <dt>Version</dt>
+        <dd>{info.model_version}</dd>
+      </div>
+      <div>
+        <dt>Kind</dt>
+        <dd>Graph convolutional network that scores pairs ({info.architecture})</dd>
+      </div>
+      <div>
+        <dt>Drugs it knows</dt>
+        <dd>{info.n_drugs_known}</dd>
+      </div>
+      {info.feature_dim && (
+        <div>
+          <dt>Numbers per drug</dt>
+          <dd>{info.feature_dim}</dd>
+        </div>
+      )}
+      {trained && (
+        <div>
+          <dt>Trained</dt>
+          <dd>{trained}</dd>
+        </div>
+      )}
+    </dl>
   );
 }
 
-function ConfusionMatrixTable({ metrics }: { metrics: SplitMetrics | undefined }) {
-  const cm = metrics?.confusion_matrix;
-  if (!cm) return null;
+function Evaluation({ metrics, info }: { metrics: ModelMetricsResponse; info: ModelInfoResponse }) {
+  const [split, setSplit] = useState("test");
+  const [asTable, setAsTable] = useState(false);
+  const graph = metrics.graph_model_metrics.find((m) => m.split === split);
+  const baseline = metrics.baseline_metrics.find((m) => m.split === split);
+  const graphTest = metrics.graph_model_metrics.find((m) => m.split === "test");
+  const baselineTest = metrics.baseline_metrics.find((m) => m.split === "test");
+
   return (
-    <div className="confusion-matrix">
-      <h3>Confusion matrix ({metrics.split} split)</h3>
-      <table className="data-table data-table--confusion">
-        <tbody>
-          <tr>
-            <th scope="row">Predicted interaction</th>
-            <td>TP {cm.true_positive}</td>
-            <td>FP {cm.false_positive}</td>
-          </tr>
-          <tr>
-            <th scope="row">Predicted no interaction</th>
-            <td>FN {cm.false_negative}</td>
-            <td>TN {cm.true_negative}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <>
+      <h1>How the model was tested</h1>
+      {graphTest?.auroc && baselineTest?.auroc && (
+        <p className="lead">
+          Shown one recorded pair and one random pair it never trained on, the graph model scores
+          the recorded pair higher {Math.round(graphTest.auroc * 100)}% of the time. A simpler
+          baseline does so {Math.round(baselineTest.auroc * 100)}% of the time.
+        </p>
+      )}
+
+      <section className="section">
+        <div className="section__head">
+          <h2>Graph model against the baseline</h2>
+          <div className="segmented" role="radiogroup" aria-label="Which pairs">
+            {SPLITS.map(({ key, label }) => (
+              <button
+                key={key}
+                type="button"
+                role="radio"
+                aria-checked={split === key}
+                onClick={() => setSplit(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        {graph && baseline ? (
+          <>
+            <p>
+              {graph.n_examples.toLocaleString()} pairs held back from training. Higher is better
+              for every metric.
+            </p>
+            {asTable ? (
+              <MetricTable baseline={baseline} graph={graph} />
+            ) : (
+              <MetricDumbbell baseline={baseline} graph={graph} />
+            )}
+            <button type="button" className="text-button" onClick={() => setAsTable(!asTable)}>
+              {asTable ? "Show as a chart" : "Show as a table"}
+            </button>
+          </>
+        ) : (
+          <p>There are no results for these pairs.</p>
+        )}
+      </section>
+
+      {graph?.confusion_matrix && (
+        <section className="section">
+          <h2>What it did with each pair</h2>
+          <OutcomeBars matrix={graph.confusion_matrix} />
+          <p>
+            The graph model leans toward flagging. It catches almost every recorded pair, but about
+            three in ten of the pairs it flags are not on record. Some of those may be real
+            interactions nobody recorded, so they are not all mistakes.
+          </p>
+        </section>
+      )}
+
+      <section className="section">
+        <h2>About this model</h2>
+        <Facts info={info} />
+        {metrics.split_strategy && (
+          <>
+            <h3>How the pairs were split</h3>
+            <p>{metrics.split_strategy}</p>
+          </>
+        )}
+        {metrics.notes && (
+          <>
+            <h3>Keep in mind</h3>
+            <p>{metrics.notes}</p>
+          </>
+        )}
+      </section>
+    </>
   );
 }
 
 export function ModelEvaluationPage() {
-  const [metrics, setMetrics] = useState<ModelMetricsResponse | null>(null);
-  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
-  const [errorMessage, setErrorMessage] = useState("");
-
-  useEffect(() => {
-    getModelMetrics()
-      .then((response) => {
-        setMetrics(response);
-        setStatus("ready");
-      })
-      .catch((err: unknown) => {
-        setErrorMessage(err instanceof ApiError ? err.message : "Failed to load metrics");
-        setStatus("error");
-      });
-  }, []);
-
-  const graphTest = metrics?.graph_model_metrics.find((m) => m.split === "test");
-  const baselineTest = metrics?.baseline_metrics.find((m) => m.split === "test");
-
-  const chartData =
-    graphTest && baselineTest
-      ? [
-          { metric: "AUROC", baseline: baselineTest.auroc, graph_model: graphTest.auroc },
-          { metric: "AUPRC", baseline: baselineTest.auprc, graph_model: graphTest.auprc },
-          { metric: "F1", baseline: baselineTest.f1, graph_model: graphTest.f1 },
-        ]
-      : [];
-
-  return (
-    <div className="page page--evaluation">
-      <h1>Model evaluation</h1>
-      <p className="page__lede">
-        Real metrics computed on held-out validation and test splits, comparing the logistic
-        regression baseline against the graph convolutional model.
-      </p>
-
-      {status === "loading" && <LoadingState label="Loading evaluation results..." />}
-      {status === "error" && <ErrorState message={errorMessage} />}
-
-      {status === "ready" && metrics && !metrics.model_available && (
-        <ErrorState message="No saved evaluation metrics. Run ml/training/train.py to produce them." />
-      )}
-
-      {status === "ready" && metrics && metrics.model_available && (
-        <>
-          {metrics.split_strategy && (
-            <p className="page__note">
-              <strong>Split strategy:</strong> {metrics.split_strategy}
-            </p>
-          )}
-
-          {chartData.length > 0 && (
-            <div className="chart-container">
-              <ResponsiveContainer width="100%" height={280}>
-                <BarChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="metric" />
-                  <YAxis domain={[0, 1]} />
-                  <Tooltip />
-                  <Legend />
-                  <Bar dataKey="baseline" fill="var(--color-chart-baseline)" name="Baseline" />
-                  <Bar dataKey="graph_model" fill="var(--color-chart-graph)" name="Graph model" />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-
-          <MetricsTable title="Baseline (logistic regression)" metrics={metrics.baseline_metrics} />
-          <MetricsTable title="Graph model (GCN)" metrics={metrics.graph_model_metrics} />
-          <ConfusionMatrixTable metrics={graphTest} />
-
-          {metrics.notes && <p className="page__note">{metrics.notes}</p>}
-        </>
-      )}
-    </div>
-  );
+  usePageTitle("The model");
+  const request = useRequest(loadModel);
+  if (request.status !== "ready") return <Pending request={request} what="the model's results" />;
+  const [metrics, info] = request.data;
+  if (!metrics.model_available || !info.model_available) {
+    return (
+      <>
+        <h1>How the model was tested</h1>
+        <NoModelNotice />
+      </>
+    );
+  }
+  if (metrics.graph_model_metrics.length === 0) {
+    return (
+      <>
+        <h1>How the model was tested</h1>
+        <ErrorNotice title="No test results yet">
+          <p>
+            The model is loaded, but nothing was saved from its tests. Run{" "}
+            <code>ml/training/train.py</code> again to produce them.
+          </p>
+        </ErrorNotice>
+      </>
+    );
+  }
+  return <Evaluation metrics={metrics} info={info} />;
 }
