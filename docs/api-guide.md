@@ -60,8 +60,7 @@ Unknown ID returns `404` with `{"detail": "Unknown drug id: ..."}`.
 
 ## `GET /api/v1/drugs/{drug_id}/neighbors`
 
-Known interaction partners for a drug, used by the frontend's graph visualization. `limit` is
-optional, bounded 1-200 (default 50).
+Known interaction partners for a drug. `limit` is optional, bounded 1-200 (default 50).
 
 ```bash
 curl http://localhost:8000/api/v1/drugs/DB00080/neighbors
@@ -70,6 +69,32 @@ curl http://localhost:8000/api/v1/drugs/DB00080/neighbors
 ```json
 {"query": "DB00080", "total_matches": 3, "results": [{"drug_id": "DB00006", "name": "Bivalirudin", ...}, ...]}
 ```
+
+## `GET /api/v1/network`
+
+Every loaded drug and recorded interaction in one response. The frontend draws its network from
+this and never has to request neighbors one drug at a time.
+
+```bash
+curl http://localhost:8000/api/v1/network
+```
+
+```json
+{
+  "drugs": [
+    {"drug_id": "DB00006", "name": "Bivalirudin", "formula": "C98H138N24O33", "known_interaction_count": 13, "group": 2},
+    ...
+  ],
+  "interactions": [[0, 45], [0, 84], ...],
+  "groups": [{"hub_drug_id": "DB00252", "size": 167}, ...]
+}
+```
+
+- `interactions` holds each recorded pair once, as two positions in `drugs`.
+- `groups` come from Louvain community detection on the recorded interactions, with a fixed seed.
+  They show which drugs interact mostly with each other in the source data. They are not
+  pharmacological classes, so each is identified by its best-connected member (`hub_drug_id`).
+- `group` is a position in `groups`, or `null` for drugs with too few interactions to place.
 
 ## `POST /api/v1/interactions/predict`
 

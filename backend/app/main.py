@@ -3,9 +3,10 @@ from __future__ import annotations
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.v1.routes import drugs, health, interactions, model, polypharmacy
+from app.api.v1.routes import drugs, health, interactions, model, network, polypharmacy
 from app.core.config import get_settings
 from app.core.logging import configure_logging
 
@@ -28,6 +29,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(GZipMiddleware, minimum_size=1024)
 
 
 @app.exception_handler(RequestValidationError)
@@ -39,6 +41,7 @@ async def validation_exception_handler(
 
 app.include_router(health.router)
 app.include_router(drugs.router, prefix="/api/v1")
+app.include_router(network.router, prefix="/api/v1")
 app.include_router(interactions.router, prefix="/api/v1")
 app.include_router(polypharmacy.router, prefix="/api/v1")
 app.include_router(model.router, prefix="/api/v1")
