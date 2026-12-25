@@ -13,15 +13,26 @@ import { useStageFocus, WHOLE_NETWORK } from "../state/stage";
 import type { DrugSummary, PolypharmacyAnalyzeResponse } from "../types/api";
 
 /** Drugs passed in the link, such as /polypharmacy?drugs=DB00682,DB00252. */
-function drugsFromLink(model: NetworkModel | null, param: string | null): DrugSummary[] {
-  if (!model || !param) return [];
-  return [...new Set(param.split(","))]
-    .flatMap((id) => {
-      const drug = model.byId.get(id);
-      return drug ? [{ drug_id: drug.id, name: drug.name, formula: drug.formula }] : [];
-    })
-    .slice(0, MAX_POLYPHARMACY_DRUGS);
+function drugsFromLink(model: NetworkModel | null, param: string | null) {
+  const ids = param ? [...new Set(param.split(",").filter(Boolean))] : [];
+  const drugs: DrugSummary[] = [];
+  const unknown: string[] = [];
+  let overLimit = 0;
+  for (const id of ids) {
+    const drug = model?.byId.get(id);
+    // Without the network the names are unknown, but the IDs still work.
+    if (model && !drug) unknown.push(id);
+    else if (drugs.length >= MAX_POLYPHARMACY_DRUGS) overLimit += 1;
+    else drugs.push({ drug_id: id, name: drug?.name ?? null, formula: drug?.formula ?? null });
+  }
+  return { drugs, unknown, overLimit };
 }
+
+/** An answer, kept with the list of drugs it was asked for. */
+type Run =
+  | { param: string; state: "loading" }
+  | { param: string; state: "done"; response: PolypharmacyAnalyzeResponse }
+  | { param: string; state: "error"; message: string };
 
 /** Shows the chosen drugs on a ring in the network, joined once their pairs are scored. */
 function useRegimenFocus(
@@ -49,45 +60,51 @@ function useRegimenFocus(
 export function PolypharmacyAnalysisPage() {
   const network = useNetwork();
   const model = network.status === "ready" ? network.data : null;
-  const param = useSearchParams()[0].get("drugs");
-  const [chosen, setSelected] = useState<DrugSummary[] | null>(null);
-  const fromLink = useMemo(() => drugsFromLink(model, param), [model, param]);
-  // Until someone changes the list, it is the one from the link.
-  const selected = chosen ?? fromLink;
-  const [result, setResult] = useState<PolypharmacyAnalyzeResponse | null>(null);
-  const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
-  const [errorMessage, setErrorMessage] = useState("");
+  // The link holds the list, so it can be shared and the back button works.
+  const [params, setParams] = useSearchParams();
+  const param = params.get("drugs") ?? "";
+  const { drugs: selected, unknown, overLimit } = useMemo(() => drugsFromLink(model, param), [model, param]);
+  const [run, setRun] = useState<Run | null>(null);
+  // An answer only counts for the list it was asked for.
+  const current = run?.param === param ? run : null;
+  const result = current?.state === "done" ? current.response : null;
+  const status = current?.state === "loading" ? "loading" : current?.state === "error" ? "error" : "idle";
+  const errorMessage = current?.state === "error" ? current.message : "";
+
+  const setSelected = (drugs: DrugSummary[]) =>
+    setParams(drugs.length ? { drugs: drugs.map((d) => d.drug_id).join(",") } : {}, { replace: true });
 
   const nameFor = (drugId: string) =>
     selected.find((d) => d.drug_id === drugId)?.name ?? drugId;
 
   function handleAdd(drug: DrugSummary) {
+    if (selected.some((d) => d.drug_id === drug.drug_id)) return;
     setSelected(selected.length >= MAX_POLYPHARMACY_DRUGS ? selected : [...selected, drug]);
-    setResult(null);
   }
 
   function handleRemove(drugId: string) {
     setSelected(selected.filter((d) => d.drug_id !== drugId));
-    setResult(null);
   }
 
   async function handleAnalyze() {
     if (selected.length < MIN_POLYPHARMACY_DRUGS) return;
-    setStatus("loading");
-    setResult(null);
+    const asked = param;
+    setRun({ param: asked, state: "loading" });
     try {
       const response = await analyzePolypharmacy(selected.map((d) => d.drug_id));
-      setResult(response);
-      setStatus("idle");
-      rememberCheck({
-        kind: "regimen",
-        drugIds: response.drug_ids,
-        pairs: response.n_pairs_evaluated,
-        flaggedPairs: response.n_likely_interactions,
-      });
+      setRun((latest) => (latest?.param === asked ? { param: asked, state: "done", response } : latest));
+      // Only a fully scored regimen is worth listing; unscored pairs are not "not flagged".
+      if (response.pairwise_results.every((pair) => pair.status === "ok")) {
+        rememberCheck({
+          kind: "regimen",
+          drugIds: response.drug_ids,
+          pairs: response.n_pairs_evaluated,
+          flaggedPairs: response.n_likely_interactions,
+        });
+      }
     } catch (err) {
-      setErrorMessage(err instanceof ApiError ? err.message : "Analysis failed");
-      setStatus("error");
+      const message = err instanceof ApiError ? err.message : "Analysis failed";
+      setRun((latest) => (latest?.param === asked ? { param: asked, state: "error", message } : latest));
     }
   }
 
@@ -100,6 +117,18 @@ export function PolypharmacyAnalysisPage() {
         Select {MIN_POLYPHARMACY_DRUGS} to {MAX_POLYPHARMACY_DRUGS} drugs. Every pair is scored
         independently; this does not model combined three-or-more-drug effects.
       </p>
+
+      {unknown.length > 0 && (
+        <p className="status-state" role="status">
+          Left out {unknown.join(", ")}, which {unknown.length === 1 ? "is" : "are"} not in the data.
+        </p>
+      )}
+      {overLimit > 0 && (
+        <p className="status-state" role="status">
+          Only the first {MAX_POLYPHARMACY_DRUGS} drugs were kept, so {overLimit} more{" "}
+          {overLimit === 1 ? "was" : "were"} left out.
+        </p>
+      )}
 
       <DrugPicker selected={selected} onAdd={handleAdd} onRemove={handleRemove} max={MAX_POLYPHARMACY_DRUGS} />
 
