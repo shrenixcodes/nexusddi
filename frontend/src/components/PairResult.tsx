@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { formatScore } from "../format";
 import { useRequest } from "../hooks/useRequest";
 import type { Drug, NetworkModel } from "../network/model";
 import { isRecorded, splitPartners } from "../network/model";
@@ -99,7 +100,12 @@ export function PairResult({ model, a, b }: { model: NetworkModel; a: Drug; b: D
             <h2 className="answer__title">
               {recorded ? "Yes, it is on record." : "Nothing on record."}
             </h2>
-            <p>{request.status === "loading" ? "Asking the model for a score" : null}</p>
+            <p>
+              {recorded
+                ? null
+                : "That is not proof that the two are safe together. The data only knows what someone recorded."}
+              {request.status === "loading" ? " Asking the model for a score." : null}
+            </p>
           </>
         )}
 
@@ -125,7 +131,7 @@ export function PairResult({ model, a, b }: { model: NetworkModel; a: Drug; b: D
             </div>
             {score !== null && (
               <p className="answer__reading">
-                <strong>{score.toFixed(2)}</strong>
+                <strong>{formatScore(score)}</strong>
                 <span>
                   Model score. It says how strongly the model expects a recorded interaction, not how
                   likely harm is.

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import type { Focus } from "../network/layout";
 import { StageContext, WHOLE_NETWORK } from "../state/stage";
@@ -20,7 +20,16 @@ export function Layout() {
   const stage = useMemo(() => ({ focus, show, expanded, setExpanded }), [focus, expanded]);
 
   // The model page is about charts, so it gets the whole sheet.
-  const wide = useLocation().pathname === "/evaluation";
+  const location = useLocation();
+  const wide = location.pathname === "/evaluation";
+
+  // A new page or a new drug starts at the top. The regimen list changes its link in place.
+  const desk = useRef<HTMLElement>(null);
+  const place = location.pathname === "/polypharmacy" ? location.pathname : location.pathname + location.search;
+  useEffect(() => {
+    desk.current?.scrollTo(0, 0);
+    window.scrollTo(0, 0);
+  }, [place]);
   const view = wide ? "wide" : expanded ? "expanded" : "split";
 
   return (
@@ -54,7 +63,7 @@ export function Layout() {
         </header>
 
         <div className="sheet" data-view={view}>
-          <main className="desk" id="desk" tabIndex={-1} inert={view === "expanded"}>
+          <main ref={desk} className="desk" id="desk" tabIndex={-1} inert={view === "expanded"}>
             <div className="desk__content">
               <Outlet />
             </div>

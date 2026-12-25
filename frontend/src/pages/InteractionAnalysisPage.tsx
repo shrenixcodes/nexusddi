@@ -23,6 +23,7 @@ function PairPage({ model }: { model: NetworkModel }) {
   const [params, setParams] = useSearchParams();
   const ids = [params.get("a"), params.get("b")];
   const [a, b] = ids.map((id) => (id ? (model.byId.get(id) ?? null) : null));
+  const same = a !== null && a === b;
   const unknown = ids.filter((id) => id && !model.byId.has(id));
   usePageTitle(a && b ? `${a.name} and ${b.name}` : "Check a pair");
 
@@ -45,7 +46,13 @@ function PairPage({ model }: { model: NetworkModel }) {
           <p>The data covers {model.drugs.length} drugs. Pick one of them above.</p>
         </ErrorNotice>
       )}
-      {a && b && a !== b ? <PairResult model={model} a={a} b={b} /> : <OneDrug drug={a ?? b} />}
+      {same && (
+        <ErrorNotice title="Pick two different drugs">
+          <p>Both blanks hold {a.name}. Change one of them to check a pair.</p>
+        </ErrorNotice>
+      )}
+      {a && b && !same && <PairResult model={model} a={a} b={b} />}
+      {(!a || !b) && <OneDrug drug={a ?? b} />}
     </>
   );
 }

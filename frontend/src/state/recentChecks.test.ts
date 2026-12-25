@@ -60,4 +60,11 @@ describe("recent checks", () => {
     rememberCheck(pair("A", "B"));
     expect(saved()).toHaveLength(1);
   });
+
+  it("drops stored checks that are missing their numbers", async () => {
+    stored.set(KEY, JSON.stringify([{ kind: "pair", drugIds: ["A", "B"] }, pair("C", "D")]));
+    const { rememberCheck } = await load();
+    rememberCheck(pair("E", "F"));
+    expect(saved()).toEqual([pair("E", "F"), pair("C", "D")]);
+  });
 });

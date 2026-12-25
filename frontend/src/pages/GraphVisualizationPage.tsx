@@ -227,10 +227,10 @@ function NetworkPage({ model }: { model: NetworkModel }) {
   if (!drug) {
     return (
       <>
-        <Overview model={model} />
         <ErrorNotice title={`${id} is not in the data`}>
-          <p>Pick one of the {model.drugs.length} drugs above instead.</p>
+          <p>Pick one of the {model.drugs.length} drugs below instead.</p>
         </ErrorNotice>
+        <Overview model={model} />
       </>
     );
   }

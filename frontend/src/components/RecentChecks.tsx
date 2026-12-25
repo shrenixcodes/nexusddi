@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import type { Drug, NetworkModel } from "../network/model";
 import { clearRecentChecks, useRecentChecks, type RecentCheck } from "../state/recentChecks";
 import { pairPath, regimenPath } from "../paths";
+import { formatScore } from "../format";
 import { SmallLadder } from "./Ladder";
 
 function Row({ check, drugs }: { check: RecentCheck; drugs: Drug[] }) {
@@ -17,7 +18,7 @@ function Row({ check, drugs }: { check: RecentCheck; drugs: Drug[] }) {
           <>
             <SmallLadder score={check.score} flagged={check.flagged} />
             <span className="check-row__result">
-              {check.score.toFixed(2)}
+              {formatScore(check.score)}
               <span className="visually-hidden">{check.flagged ? ", flagged" : ", not flagged"}</span>
             </span>
           </>

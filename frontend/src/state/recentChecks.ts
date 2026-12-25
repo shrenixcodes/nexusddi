@@ -9,8 +9,15 @@ const MAX_CHECKS = 6;
 
 function isCheck(value: unknown): value is RecentCheck {
   if (typeof value !== "object" || value === null) return false;
-  const check = value as Partial<RecentCheck>;
-  return (check.kind === "pair" || check.kind === "regimen") && Array.isArray(check.drugIds);
+  const check = value as Record<string, unknown>;
+  const ids = Array.isArray(check.drugIds) && check.drugIds.every((id) => typeof id === "string");
+  if (check.kind === "pair") {
+    return ids && typeof check.score === "number" && typeof check.flagged === "boolean";
+  }
+  if (check.kind === "regimen") {
+    return ids && typeof check.pairs === "number" && typeof check.flaggedPairs === "number";
+  }
+  return false;
 }
 
 function read(): RecentCheck[] {

@@ -52,8 +52,6 @@ export function DrugField({
   function choose(drug: Drug) {
     close();
     onChange(drug);
-    // An empty box is ready for the next drug, a filled blank is done.
-    if (look === "blank") input.current?.blur();
   }
 
   function handleKeyDown(event: KeyboardEvent) {

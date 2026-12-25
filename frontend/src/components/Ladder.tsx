@@ -1,4 +1,5 @@
 import { useId, type CSSProperties } from "react";
+import { formatScore } from "../format";
 
 const RUNGS = 20;
 const THRESHOLD = 0.5;
@@ -15,7 +16,7 @@ interface LadderProps {
 
 function describe(score: number | null, flagged: boolean) {
   if (score === null) return "No score yet";
-  return `Score ${score.toFixed(2)} out of 1, ${flagged ? "flagged" : "not flagged"}. Pairs are flagged from ${THRESHOLD.toFixed(2)}.`;
+  return `Score ${formatScore(score)} out of 1, ${flagged ? "flagged" : "not flagged"}. Pairs are flagged from ${THRESHOLD.toFixed(2)}.`;
 }
 
 /**

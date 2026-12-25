@@ -5,7 +5,7 @@ import { OutcomeBars } from "../components/OutcomeBars";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { useRequest } from "../hooks/useRequest";
 import { getModelInfo, getModelMetrics } from "../services/api";
-import type { ModelInfoResponse, ModelMetricsResponse } from "../types/api";
+import type { ConfusionMatrix, ModelInfoResponse, ModelMetricsResponse } from "../types/api";
 
 const SPLITS = [
   { key: "test", label: "Test pairs" },
@@ -45,6 +45,20 @@ function Facts({ info }: { info: ModelInfoResponse }) {
         </div>
       )}
     </dl>
+  );
+}
+
+function TradeOff({ matrix }: { matrix: ConfusionMatrix }) {
+  const { true_positive: found, false_negative: missed, false_positive: extra } = matrix;
+  const caught = Math.round((found / Math.max(found + missed, 1)) * 100);
+  const offRecord = Math.round((extra / Math.max(found + extra, 1)) * 100);
+  return (
+    <p>
+      It flags {caught}% of the recorded pairs, and {offRecord}% of the pairs it flags are not on
+      record. Some of those may be real interactions nobody recorded. The test was about half
+      recorded pairs; among real drug pairs, where recorded interactions are rarer, a larger share
+      of its flags would be off record.
+    </p>
   );
 }
 
@@ -108,11 +122,7 @@ function Evaluation({ metrics, info }: { metrics: ModelMetricsResponse; info: Mo
         <section className="section">
           <h2>What it did with each pair</h2>
           <OutcomeBars matrix={graph.confusion_matrix} />
-          <p>
-            The graph model leans toward flagging. It catches almost every recorded pair, but about
-            three in ten of the pairs it flags are not on record. Some of those may be real
-            interactions nobody recorded, so they are not all mistakes.
-          </p>
+          <TradeOff matrix={graph.confusion_matrix} />
         </section>
       )}
 
