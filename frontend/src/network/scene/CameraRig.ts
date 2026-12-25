@@ -55,25 +55,25 @@ export class CameraRig {
   }
 
   /** Glides to a new composition. One that roams keeps turning and is seen from its side. */
-  frame(composition: Composition, roams: boolean) {
+  frame(composition: Composition, roams: boolean, start: number) {
     this.composition = composition;
     this.roams = roams;
-    this.reset();
+    this.reset(start);
   }
 
-  reset() {
+  reset(start: number) {
     this.adjusted = false;
     const { spherical, target } = this.view();
-    this.glideTo(spherical, target);
+    this.glideTo(spherical, target, start);
   }
 
-  zoom(factor: number) {
+  zoom(factor: number, start: number) {
     this.adjusted = true;
     this.limitZoom();
     const goal = this.current();
     const { minDistance, maxDistance } = this.controls;
     goal.radius = Math.min(Math.max(goal.radius * factor, minDistance), maxDistance);
-    this.glideTo(goal, this.controls.target.clone());
+    this.glideTo(goal, this.controls.target.clone(), start);
   }
 
   resize(aspect: number) {
@@ -152,7 +152,7 @@ export class CameraRig {
     this.camera.lookAt(this.controls.target);
   }
 
-  private glideTo(to: Spherical, target: Vector3) {
+  private glideTo(to: Spherical, target: Vector3, start: number) {
     this.controls.minDistance = 0;
     this.controls.maxDistance = Infinity;
     const from = this.current();
@@ -163,7 +163,7 @@ export class CameraRig {
       to,
       targetFrom: this.controls.target.clone(),
       targetTo: target,
-      start: performance.now(),
+      start,
     };
   }
 

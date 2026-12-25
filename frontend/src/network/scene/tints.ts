@@ -14,6 +14,14 @@ const MIST: Tint = [0.64, 0.82, 0.86];
 /** One per group, largest group first. Pink, coral and lime are left for strands and rings. */
 const GROUP_TINTS: readonly Tint[] = [CLAY, TURQUOISE, SEAFOAM, JADE, SKY, MIST];
 
+const tintOf = ({ group }: Drug) =>
+  group === null ? MIST : GROUP_TINTS[group % GROUP_TINTS.length];
+
+/** The same tint as a CSS color, so lists can show the drug as it looks in the network. */
+export function cssTint(drug: Drug): string {
+  return `rgb(${tintOf(drug).map((channel) => Math.round(channel * 255)).join(" ")})`;
+}
+
 const mix = (from: Tint, to: Tint, amount: number) =>
   [0, 1, 2].map((c) => from[c] + (to[c] - from[c]) * amount) as unknown as Tint;
 
@@ -44,9 +52,7 @@ export function tintsFor(model: NetworkModel, focus: Focus, composition: Composi
     const [x, y, z] = composition.positions.subarray(drug.index * 3, drug.index * 3 + 3);
     paint(drug, airbrush(tint, x, y, z));
   };
-  for (const drug of model.drugs) {
-    spray(drug, drug.group === null ? MIST : GROUP_TINTS[drug.group % GROUP_TINTS.length]);
-  }
+  for (const drug of model.drugs) spray(drug, tintOf(drug));
 
   if (focus.kind === "drug") {
     paint(focus.drug, CLAY);

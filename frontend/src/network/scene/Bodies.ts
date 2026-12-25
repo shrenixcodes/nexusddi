@@ -53,11 +53,12 @@ export class Bodies {
   private to: Float32Array;
   private delays: Float32Array;
   private start: number;
+  private settled = false;
   private readonly lifts: Float32Array;
   private lifted = -1;
 
-  /** Starts folded into the middle, ready to unfold into the first composition. */
-  constructor(composition: Composition, tints: Float32Array, now: number) {
+  /** Begins folded into the middle and unfolds into the first composition. */
+  constructor(composition: Composition, tints: Float32Array, start: number) {
     this.count = composition.radii.length;
     this.places = dataTexture(this.count, 1);
     this.tints = dataTexture(this.count, 1);
@@ -70,14 +71,16 @@ export class Bodies {
       this.from[i + 3] *= 0.2;
     }
     this.delays = this.delaysFrom(composition.center);
-    this.start = now;
+    this.start = start;
   }
 
-  moveTo(composition: Composition, tints: Float32Array, now: number) {
+  /** Sets off for a new composition. A start in the past arrives right away. */
+  moveTo(composition: Composition, tints: Float32Array, now: number, start = now) {
     this.from = this.stateAt(now);
     this.to = stateOf(composition, tints);
     this.delays = this.delaysFrom(composition.center);
-    this.start = now;
+    this.start = start;
+    this.settled = false;
   }
 
   /** Raises one drug toward the viewer, or none when index is -1. */
@@ -88,10 +91,10 @@ export class Bodies {
   /** Updates the textures. Returns whether anything moved. */
   step(now: number, elapsed: number): boolean {
     const lifting = this.stepLifts(elapsed);
-    const moving = now - this.start < MOVE_MS + 40;
-    if (!moving && !lifting) return false;
+    if (this.settled && !lifting) return false;
     this.write(this.stateAt(now));
     this.findNeighbours();
+    this.settled = now - this.start >= MOVE_MS;
     return true;
   }
 

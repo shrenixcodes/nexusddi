@@ -15,7 +15,6 @@ import {
 } from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Composition, Focus, PairLink, Vec3 } from "../layout";
-import { composeFocus } from "../layout";
 import type { Drug, NetworkModel } from "../model";
 import { Bodies, MOVE_MS, clamp01 } from "./Bodies";
 import { CameraRig } from "./CameraRig";
@@ -39,6 +38,8 @@ const REGIMEN_RUNGS = 10;
 const GROW_MS = 700;
 const CLOSE_MS = 1100;
 const ARC_MS = 520;
+/** Long enough ago that any transition counts as finished. */
+const LONG_AGO_MS = 60_000;
 /** Camera inertia is over by this long after someone lets go. */
 const INERTIA_MS = 900;
 const AMBIENT_FRAME_MS = 30;
@@ -61,6 +62,13 @@ export interface SceneEvents {
   onPick: (drug: Drug) => void;
   /** Runs after every drawn frame, so labels can follow the drugs. */
   onFrame: () => void;
+}
+
+export interface Movement {
+  /** A slow turn or sway while nothing else happens. */
+  ambient: boolean;
+  /** Animated changes between views. Without them, a view simply appears. */
+  transitions: boolean;
 }
 
 export interface Spot {
@@ -99,7 +107,6 @@ function instanced(base: BufferGeometry, attributes: Record<string, [number[], n
 export class NetworkScene {
   private readonly container: HTMLElement;
   private readonly model: NetworkModel;
-  private readonly resting: Composition;
   private readonly events: SceneEvents;
 
   private readonly renderer: WebGLRenderer;
@@ -126,7 +133,7 @@ export class NetworkScene {
 
   private hovered: Drug | null = null;
   private pressed: { x: number; y: number } | null = null;
-  private motion: boolean;
+  private movement: Movement;
   private active = true;
   private frame = 0;
   private lastDrawn = 0;
@@ -140,14 +147,13 @@ export class NetworkScene {
     model: NetworkModel,
     resting: Composition,
     events: SceneEvents,
-    motion: boolean,
+    movement: Movement,
   ) {
     this.container = container;
     this.model = model;
-    this.resting = resting;
     this.composition = resting;
     this.events = events;
-    this.motion = motion;
+    this.movement = movement;
 
     this.renderer = new WebGLRenderer({ antialias: true, alpha: true });
     this.renderer.setPixelRatio(this.pixelRatio);
@@ -156,7 +162,7 @@ export class NetworkScene {
     container.appendChild(this.canvas);
 
     const tints = tintsFor(model, this.focus, resting);
-    this.bodies = new Bodies(resting, tints, performance.now());
+    this.bodies = new Bodies(resting, tints, this.startAt(performance.now()));
     this.uniforms = {
       uBodies: { value: this.bodies.places },
       uTints: { value: this.bodies.tints },
@@ -186,8 +192,9 @@ export class NetworkScene {
     this.resize();
   }
 
-  show(focus: Focus) {
+  show(focus: Focus, composition: Composition) {
     const now = performance.now();
+    const start = this.startAt(now);
     const previous = this.focus;
     this.focus = focus;
     this.uniforms.uRungs.value = focus.kind === "regimen" ? REGIMEN_RUNGS : RUNGS;
@@ -195,23 +202,24 @@ export class NetworkScene {
     // The same drugs with a new score or highlight stay where they are.
     if (sameDrugs(previous, focus)) {
       this.buildLinks();
-      this.closeStart = Math.max(now, this.closeStart);
+      this.closeStart = Math.max(start, this.closeStart);
+      if (gainedLinks(previous, focus)) this.growStart = Math.max(start, this.growStart);
       this.wake();
       return;
     }
 
-    this.composition = composeFocus(this.model, focus, this.resting);
-    this.bodies.moveTo(this.composition, tintsFor(this.model, focus, this.composition), now);
-    this.growStart = now + MOVE_MS * 0.62;
+    this.composition = composition;
+    this.bodies.moveTo(this.composition, tintsFor(this.model, focus, this.composition), now, start);
+    this.growStart = start + MOVE_MS * 0.62;
     this.closeStart = this.growStart + GROW_MS * 0.7;
     this.setHovered(null);
     this.buildLinks();
-    this.rig.frame(this.composition, focus.kind === "all");
+    this.rig.frame(this.composition, focus.kind === "all", start);
     this.wake();
   }
 
-  setMotion(on: boolean) {
-    this.motion = on;
+  setMovement(movement: Movement) {
+    this.movement = movement;
     this.wake();
   }
 
@@ -222,12 +230,12 @@ export class NetworkScene {
   }
 
   zoom(factor: number) {
-    this.rig.zoom(factor);
+    this.rig.zoom(factor, this.startAt(performance.now()));
     this.wake();
   }
 
   resetView() {
-    this.rig.reset();
+    this.rig.reset(this.startAt(performance.now()));
     this.wake();
   }
 
@@ -263,6 +271,10 @@ export class NetworkScene {
     for (const geometry of [this.tube, this.rungTube, this.hexagon]) geometry.dispose();
     this.renderer.dispose();
     this.canvas.remove();
+  }
+
+  private startAt(now: number) {
+    return this.movement.transitions ? now : now - LONG_AGO_MS;
   }
 
   private mesh(
@@ -346,7 +358,7 @@ export class NetworkScene {
       ...this.uniforms,
       uGrow: this.arcGrow,
     });
-    this.arcStart = performance.now();
+    this.arcStart = this.startAt(performance.now());
     this.scene.add(this.arcMesh);
   }
 
@@ -420,7 +432,7 @@ export class NetworkScene {
     if (!this.active) return;
     const busy = this.moving || this.rig.gliding || this.pressed !== null || this.animating(now);
     if (busy || now - this.lastDrawn >= AMBIENT_FRAME_MS) this.draw(now);
-    if (busy || this.moving || this.motion) this.wake();
+    if (busy || this.moving || this.movement.ambient) this.wake();
   };
 
   private animating(now: number): boolean {
@@ -437,7 +449,7 @@ export class NetworkScene {
     this.lastDrawn = now;
 
     this.moving = this.bodies.step(now, elapsed);
-    if (this.motion) {
+    if (this.movement.ambient) {
       this.uniforms.uTwist.value = Math.sin(now / 2600) * 0.32;
       if (!this.pressed && !this.hovered) this.rig.drift(now, elapsed);
     }
@@ -483,4 +495,14 @@ function sameDrugs(a: Focus, b: Focus): boolean {
   }
   if (a.kind === "drug" && b.kind === "drug") return a.drug === b.drug;
   return a.kind === "all" && b.kind === "all";
+}
+
+/** True when a regimen's scores arrive after its drugs are already in place. */
+function gainedLinks(before: Focus, after: Focus): boolean {
+  return (
+    before.kind === "regimen" &&
+    after.kind === "regimen" &&
+    before.links.length === 0 &&
+    after.links.length > 0
+  );
 }
