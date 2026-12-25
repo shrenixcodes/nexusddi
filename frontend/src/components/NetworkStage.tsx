@@ -152,19 +152,20 @@ function LiveNetwork({ model, active }: { model: NetworkModel; active: boolean }
       )}
       <Legend focus={focus} />
       <div className="stage-controls" role="group" aria-label="Network view">
-        <button type="button" onClick={() => scene?.zoom(ZOOM_STEP)} aria-label="Zoom in">
+        <button type="button" onClick={() => scene?.zoom(ZOOM_STEP)} aria-label="Zoom in" title="Zoom in">
           <PlusIcon />
         </button>
-        <button type="button" onClick={() => scene?.zoom(1 / ZOOM_STEP)} aria-label="Zoom out">
+        <button type="button" onClick={() => scene?.zoom(1 / ZOOM_STEP)} aria-label="Zoom out" title="Zoom out">
           <MinusIcon />
         </button>
-        <button type="button" onClick={() => scene?.resetView()} aria-label="Reset the view">
+        <button type="button" onClick={() => scene?.resetView()} aria-label="Reset the view" title="Reset the view">
           <ResetIcon />
         </button>
         <button
           type="button"
           onClick={() => setPlaying((on) => !on)}
           aria-label={playing ? "Pause movement" : "Play movement"}
+          title={playing ? "Pause movement" : "Play movement"}
         >
           {playing ? <PauseIcon /> : <PlayIcon />}
         </button>

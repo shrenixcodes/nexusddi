@@ -231,3 +231,23 @@
     gap: 0;
   }
 }
+
+.outcome__bar span {
+  transition: filter 140ms;
+}
+
+.outcome__bar span:hover {
+  filter: brightness(0.92) saturate(1.2);
+}
+
+.dumbbell__dot {
+  transition: r 160ms var(--ease-out);
+}
+
+.dumbbell__row:hover .dumbbell__dot--graph {
+  r: 9;
+}
+
+.dumbbell__row:hover .dumbbell__dot--baseline {
+  r: 8;
+}

@@ -12,8 +12,8 @@ function Outcome({ title, parts }: { title: string; parts: Part[] }) {
     <div className="outcome">
       <h3>{title}</h3>
       <div className="outcome__bar" aria-hidden="true">
-        {parts.map(({ key, count }) => (
-          <span key={key} data-part={key} style={{ flex: `${count} 1 0` }} />
+        {parts.map(({ key, count, label }) => (
+          <span key={key} data-part={key} title={`${count} ${label}`} style={{ flex: `${count} 1 0` }} />
         ))}
       </div>
       <ul className="outcome__legend">

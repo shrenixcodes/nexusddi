@@ -9,11 +9,17 @@ export function OverlapBar({ a, b, split }: { a: Drug; b: Drug; split: PartnerSp
   ];
   return (
     <div className="overlap">
-      <div className="overlap__bar" aria-hidden="true">
+      <div className="overlap__bar">
         {parts
           .filter(({ count }) => count > 0)
-          .map(({ key, count }) => (
-            <span key={key} className="overlap__part" data-part={key} style={{ flex: `${count} 1 0` }} />
+          .map(({ key, count, label }) => (
+            <span
+              key={key}
+              className="overlap__part"
+              data-part={key}
+              title={`${count} ${label}`}
+              style={{ flex: `${count} 1 0` }}
+            />
           ))}
       </div>
       <ul className="overlap__legend">

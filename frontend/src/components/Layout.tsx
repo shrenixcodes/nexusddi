@@ -64,7 +64,8 @@ export function Layout() {
 
         <div className="sheet" data-view={view}>
           <main ref={desk} className="desk" id="desk" tabIndex={-1} inert={view === "expanded"}>
-            <div className="desk__content">
+            {/* A new key replays the arrival, so each page change reads as one step. */}
+            <div className="desk__content" key={place}>
               <Outlet />
             </div>
             <footer className="desk__footer">

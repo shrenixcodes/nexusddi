@@ -301,3 +301,65 @@
   text-decoration: underline;
   text-underline-offset: 0.18em;
 }
+
+/* Rows that lead somewhere tint on hover, the same way everywhere. */
+.example,
+.check-row {
+  margin: 0 -10px;
+  padding-inline: 10px;
+  border-radius: 12px;
+  transition: background-color 140ms;
+}
+
+.example:hover,
+.example:focus-visible,
+.check-row:hover,
+.check-row:focus-visible {
+  background: var(--lagoon-50);
+}
+
+.drug-chip {
+  transition:
+    border-color 140ms,
+    background-color 140ms,
+    box-shadow 160ms,
+    transform 160ms var(--ease-out);
+}
+
+.drug-chip:hover {
+  box-shadow: 0 4px 12px rgb(18 60 60 / 12%);
+  transform: translateY(-1px);
+}
+
+.drug-chip:active {
+  transform: scale(0.97);
+}
+
+.drug-ball__clay {
+  transition: transform 180ms var(--ease-out);
+}
+
+.drug-chip:hover .drug-ball__clay,
+.partner-row:hover .drug-ball__clay,
+.drug-menu__option[aria-selected="true"] .drug-ball__clay {
+  transform: scale(1.18);
+}
+
+.overlap__part {
+  transition: filter 140ms;
+}
+
+.overlap__part:hover {
+  filter: brightness(0.92) saturate(1.2);
+}
+
+.desk__content {
+  animation: page-in 260ms var(--ease-out);
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

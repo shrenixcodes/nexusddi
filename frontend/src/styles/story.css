@@ -143,3 +143,34 @@
 .rows > .partner-row:hover + .partner-row {
   box-shadow: none;
 }
+
+.histogram__bar {
+  transition: fill 140ms;
+}
+
+.histogram__bar:hover {
+  fill: var(--clay-500);
+}
+
+.histogram__bar[data-own="true"]:hover {
+  fill: var(--lime-700);
+}
+
+.group-row {
+  margin: 0 -10px;
+  padding: 0 10px;
+  border-radius: 12px;
+  transition: background-color 140ms;
+}
+
+.group-row:hover {
+  background: var(--lagoon-50);
+}
+
+.group-row__bar {
+  transition: background-color 140ms;
+}
+
+.group-row:hover .group-row__bar {
+  background: var(--lagoon-500);
+}

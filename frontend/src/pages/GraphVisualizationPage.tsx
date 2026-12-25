@@ -130,7 +130,12 @@ function Story({ model, drug }: { model: NetworkModel; drug: Drug }) {
           <h2>Its partners, by group</h2>
           <ul className="rows">
             {groups.map(({ group, members }) => (
-              <li key={group?.hub.id ?? "none"} className="group-row">
+              <li
+                key={group?.hub.id ?? "none"}
+                className="group-row"
+                title={`${members.length} of its partners`}
+                {...(group ? pointsAt(group.hub) : {})}
+              >
                 <span>{group ? `Around ${group.hub.name}` : "In no group"}</span>
                 <span className="group-row__bar" style={{ width: `${(members.length / drug.degree) * 100}%` }} />
                 <strong>{members.length}</strong>
