@@ -151,3 +151,37 @@ export function findDrugs(model: NetworkModel, query: string, limit: number): Dr
     .slice(0, limit)
     .map((match) => match.drug);
 }
+
+/** Every pair in a list of drugs, each once. */
+export function pairsOf(drugs: Drug[]): [Drug, Drug][] {
+  return drugs.flatMap((b, i) => drugs.slice(0, i).map<[Drug, Drug]>((a) => [a, b]));
+}
+
+export interface Suggestions {
+  /** The busiest drug and its busiest recorded partner. */
+  recorded: [Drug, Drug] | null;
+  /** The unrecorded pair of busy drugs with the most partners in common. */
+  unrecorded: { pair: [Drug, Drug]; shared: number } | null;
+  /** The hubs of the largest groups. */
+  hubs: Drug[];
+}
+
+const BUSY_DRUGS = 60;
+const SUGGESTED_HUBS = 5;
+
+/** Checks worth trying first, picked from the data. */
+export function suggestChecks(model: NetworkModel): Suggestions {
+  const busy = findDrugs(model, "", BUSY_DRUGS);
+  const partner = busy[0] && model.partners[busy[0].index][0];
+  let unrecorded: Suggestions["unrecorded"] = null;
+  for (const [a, b] of pairsOf(busy)) {
+    if (isRecorded(model, a, b)) continue;
+    const shared = splitPartners(model, a, b).shared.length;
+    if (shared > (unrecorded?.shared ?? 0)) unrecorded = { pair: [a, b], shared };
+  }
+  return {
+    recorded: partner ? [busy[0], partner] : null,
+    unrecorded,
+    hubs: model.groups.slice(0, SUGGESTED_HUBS).map(({ hub }) => hub),
+  };
+}

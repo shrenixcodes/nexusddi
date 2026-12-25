@@ -1,114 +1,115 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { ApiError, getModelInfo, getModelMetrics } from "../services/api";
-import { ErrorState, LoadingState } from "../components/StatusStates";
-import type { ModelInfoResponse, ModelMetricsResponse } from "../types/api";
+import { useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { pairPath, regimenPath } from "../paths";
+import { NoModelNotice, Pending } from "../components/Notice";
+import { Question } from "../components/Question";
+import { RecentChecks } from "../components/RecentChecks";
+import { usePageTitle } from "../hooks/usePageTitle";
+import { useRequest } from "../hooks/useRequest";
+import type { Drug, NetworkModel } from "../network/model";
+import { suggestChecks } from "../network/model";
+import { getModelMetrics } from "../services/api";
+import { useNetwork } from "../state/network";
+import { useStageFocus, WHOLE_NETWORK } from "../state/stage";
 
-export function DashboardPage() {
-  const [info, setInfo] = useState<ModelInfoResponse | null>(null);
-  const [metrics, setMetrics] = useState<ModelMetricsResponse | null>(null);
-  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
-  const [errorMessage, setErrorMessage] = useState("");
+function Example({ to, drugs, reason }: { to: string; drugs: Drug[]; reason: string }) {
+  const names = drugs.map(({ name }) => name).join(drugs.length === 2 ? " and " : ", ");
+  return (
+    <li>
+      <Link className="example" to={to}>
+        <span className="example__names">{names}</span>
+        <span className="example__reason">{reason}</span>
+      </Link>
+    </li>
+  );
+}
 
-  useEffect(() => {
-    Promise.all([getModelInfo(), getModelMetrics()])
-      .then(([infoResponse, metricsResponse]) => {
-        setInfo(infoResponse);
-        setMetrics(metricsResponse);
-        setStatus("ready");
-      })
-      .catch((err: unknown) => {
-        setErrorMessage(err instanceof ApiError ? err.message : "Failed to load dashboard data");
-        setStatus("error");
-      });
-  }, []);
+function Examples({ model }: { model: NetworkModel }) {
+  const { recorded, unrecorded, hubs } = useMemo(() => suggestChecks(model), [model]);
+  return (
+    <section className="section">
+      <h2>Or start from one of these</h2>
+      <ul className="rows">
+        {recorded && (
+          <Example
+            to={pairPath(...recorded)}
+            drugs={recorded}
+            reason="The busiest drug in the data and its busiest partner, on record together."
+          />
+        )}
+        {unrecorded && (
+          <Example
+            to={pairPath(...unrecorded.pair)}
+            drugs={unrecorded.pair}
+            reason={`Not on record, yet ${unrecorded.shared} drugs interact with both.`}
+          />
+        )}
+        {hubs.length > 2 && (
+          <Example
+            to={regimenPath(hubs)}
+            drugs={hubs}
+            reason="A regimen made of the drugs in the middle of the largest groups."
+          />
+        )}
+      </ul>
+    </section>
+  );
+}
 
-  const graphTest = metrics?.graph_model_metrics.find((m) => m.split === "test") ?? null;
-  const baselineTest = metrics?.baseline_metrics.find((m) => m.split === "test") ?? null;
+function ModelSummary() {
+  const metrics = useRequest(getModelMetrics);
+  if (metrics.status !== "ready") return null;
+  if (!metrics.data.model_available) return <NoModelNotice />;
+  const auroc = metrics.data.graph_model_metrics.find(({ split }) => split === "test")?.auroc;
+  if (!auroc) return null;
+  return (
+    <section className="section">
+      <h2>How far to trust the score</h2>
+      <p>
+        Given one recorded pair and one random pair, the model scores the recorded one higher{" "}
+        {Math.round(auroc * 100)}% of the time. <Link to="/evaluation">See how it was tested</Link>
+      </p>
+    </section>
+  );
+}
+
+function Home({ model }: { model: NetworkModel }) {
+  const navigate = useNavigate();
+  const [[a, b], setPicked] = useState<[Drug | null, Drug | null]>([null, null]);
+  const picked = a ?? b;
+  useStageFocus(
+    useMemo(() => (picked ? { kind: "drug", drug: picked } : WHOLE_NETWORK), [picked]),
+  );
 
   return (
-    <div className="page page--dashboard">
-      <section className="page__intro">
-        <h1>NexusDDI</h1>
-        <p className="page__lede">
-          Deep graph learning for polypharmacy risk forecasting and adverse event mitigation.
-          NexusDDI predicts drug-drug interaction risk from a graph convolutional model trained
-          on a public drug-interaction network, and surfaces the evidence behind each prediction.
-          It is a research and educational prototype, not a validated clinical tool.
-        </p>
-      </section>
+    <>
+      <h1 className="visually-hidden">Check a pair of drugs</h1>
+      <Question
+        model={model}
+        a={a}
+        b={b}
+        onChange={(nextA, nextB) => {
+          if (nextA && nextB) navigate(pairPath(nextA, nextB));
+          else setPicked([nextA, nextB]);
+        }}
+      />
+      <p className="lead">
+        Pick any two of {model.drugs.length} drugs. You get what is on record, what the model
+        expects, and where both sit in the network.
+      </p>
+      <RecentChecks model={model} />
+      <Examples model={model} />
+      <ModelSummary />
+    </>
+  );
+}
 
-      {status === "loading" && <LoadingState label="Loading model status..." />}
-      {status === "error" && <ErrorState message={errorMessage} />}
-
-      {status === "ready" && info && (
-        <section className="dashboard-grid">
-          <div className="card">
-            <h2>Model status</h2>
-            {info.model_available ? (
-              <>
-                <p className="card__status card__status--ok">Trained model loaded</p>
-                <dl className="card__facts">
-                  <dt>Version</dt>
-                  <dd>{info.model_version}</dd>
-                  <dt>Architecture</dt>
-                  <dd>{info.architecture}</dd>
-                  <dt>Drugs known</dt>
-                  <dd>{info.n_drugs_known}</dd>
-                  <dt>Feature dimension</dt>
-                  <dd>{info.feature_dim}</dd>
-                  <dt>Trained at</dt>
-                  <dd>{info.trained_at_utc ? new Date(info.trained_at_utc).toLocaleString() : "-"}</dd>
-                </dl>
-              </>
-            ) : (
-              <p className="card__status card__status--warn">
-                No trained model artifacts found. Run the ml training pipeline
-                (<code>ml/training/train.py</code>) to enable predictions.
-              </p>
-            )}
-          </div>
-
-          <div className="card">
-            <h2>Evaluation snapshot</h2>
-            {graphTest ? (
-              <>
-                <p className="card__status card__status--ok">Real evaluation results (test split)</p>
-                <dl className="card__facts">
-                  <dt>Graph model AUROC</dt>
-                  <dd>{graphTest.auroc?.toFixed(3) ?? "-"}</dd>
-                  <dt>Baseline AUROC</dt>
-                  <dd>{baselineTest?.auroc?.toFixed(3) ?? "-"}</dd>
-                  <dt>Graph model F1</dt>
-                  <dd>{graphTest.f1?.toFixed(3) ?? "-"}</dd>
-                  <dt>Test examples</dt>
-                  <dd>{graphTest.n_examples}</dd>
-                </dl>
-                <Link to="/evaluation" className="card__link">
-                  View full evaluation &rarr;
-                </Link>
-              </>
-            ) : (
-              <p className="card__status card__status--warn">No saved evaluation metrics yet.</p>
-            )}
-          </div>
-
-          <div className="card card--actions">
-            <h2>Get started</h2>
-            <ul className="card__actions">
-              <li>
-                <Link to="/interactions">Check a pairwise drug interaction &rarr;</Link>
-              </li>
-              <li>
-                <Link to="/polypharmacy">Analyze a multi-drug combination &rarr;</Link>
-              </li>
-              <li>
-                <Link to="/graph">Explore the interaction graph &rarr;</Link>
-              </li>
-            </ul>
-          </div>
-        </section>
-      )}
-    </div>
+export function DashboardPage() {
+  usePageTitle(null);
+  const network = useNetwork();
+  return network.status === "ready" ? (
+    <Home model={network.data} />
+  ) : (
+    <Pending request={network} what="the drug network" />
   );
 }

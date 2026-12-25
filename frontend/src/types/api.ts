@@ -4,12 +4,6 @@ export interface DrugSummary {
   formula: string | null;
 }
 
-export interface DrugDetail extends DrugSummary {
-  has_structure: boolean;
-  has_features: boolean;
-  known_interaction_count: number;
-}
-
 export interface DrugSearchResponse {
   query: string;
   total_matches: number;

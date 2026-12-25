@@ -1,5 +1,4 @@
 import type {
-  DrugDetail,
   DrugSearchResponse,
   InteractionPredictResponse,
   ModelInfoResponse,
@@ -43,15 +42,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export function searchDrugs(query: string, limit = 20): Promise<DrugSearchResponse> {
   const params = new URLSearchParams({ q: query, limit: String(limit) });
   return request(`/api/v1/drugs/search?${params.toString()}`);
-}
-
-export function getDrug(drugId: string): Promise<DrugDetail> {
-  return request(`/api/v1/drugs/${encodeURIComponent(drugId)}`);
-}
-
-export function getDrugNeighbors(drugId: string, limit = 30): Promise<DrugSearchResponse> {
-  const params = new URLSearchParams({ limit: String(limit) });
-  return request(`/api/v1/drugs/${encodeURIComponent(drugId)}/neighbors?${params.toString()}`);
 }
 
 export function getNetwork(): Promise<NetworkResponse> {

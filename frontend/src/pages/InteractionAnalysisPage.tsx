@@ -1,91 +1,60 @@
-import { useState } from "react";
-import { DrugPicker } from "../components/DrugPicker";
-import { EvidenceList } from "../components/EvidenceList";
-import { RiskBadge } from "../components/RiskBadge";
-import { ErrorState, LoadingState } from "../components/StatusStates";
-import { ApiError, predictInteraction } from "../services/api";
-import type { DrugSummary, InteractionPredictResponse } from "../types/api";
+import { useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
+import { ErrorNotice, Pending } from "../components/Notice";
+import { PairResult } from "../components/PairResult";
+import { Question } from "../components/Question";
+import { usePageTitle } from "../hooks/usePageTitle";
+import type { Drug, NetworkModel } from "../network/model";
+import { useNetwork } from "../state/network";
+import { useStageFocus, WHOLE_NETWORK } from "../state/stage";
 
-export function InteractionAnalysisPage() {
-  const [selected, setSelected] = useState<DrugSummary[]>([]);
-  const [result, setResult] = useState<InteractionPredictResponse | null>(null);
-  const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
-  const [errorMessage, setErrorMessage] = useState("");
+function OneDrug({ drug }: { drug: Drug | null }) {
+  useStageFocus(useMemo(() => (drug ? { kind: "drug", drug } : WHOLE_NETWORK), [drug]));
+  return (
+    <p className="lead">
+      {drug
+        ? `Pick a second drug to see whether it is on record with ${drug.name}, and what the model makes of the pair.`
+        : "Pick two drugs to see whether they are on record together, and what the model makes of the pair."}
+    </p>
+  );
+}
 
-  function handleAdd(drug: DrugSummary) {
-    setSelected((prev) => (prev.length >= 2 ? prev : [...prev, drug]));
-    setResult(null);
-  }
-
-  function handleRemove(drugId: string) {
-    setSelected((prev) => prev.filter((d) => d.drug_id !== drugId));
-    setResult(null);
-  }
-
-  async function handlePredict() {
-    if (selected.length !== 2) return;
-    setStatus("loading");
-    setResult(null);
-    try {
-      const response = await predictInteraction(selected[0].drug_id, selected[1].drug_id);
-      setResult(response);
-      setStatus("idle");
-    } catch (err) {
-      setErrorMessage(err instanceof ApiError ? err.message : "Prediction failed");
-      setStatus("error");
-    }
-  }
+function PairPage({ model }: { model: NetworkModel }) {
+  const [params, setParams] = useSearchParams();
+  const ids = [params.get("a"), params.get("b")];
+  const [a, b] = ids.map((id) => (id ? (model.byId.get(id) ?? null) : null));
+  const unknown = ids.filter((id) => id && !model.byId.has(id));
+  usePageTitle(a && b ? `${a.name} and ${b.name}` : "Check a pair");
 
   return (
-    <div className="page page--interactions">
-      <h1>Interaction analysis</h1>
-      <p className="page__lede">
-        Select exactly two drugs to check whether the graph model predicts a likely interaction,
-        and see the evidence behind that prediction.
-      </p>
-
-      <DrugPicker selected={selected} onAdd={handleAdd} onRemove={handleRemove} max={2} />
-
-      <button
-        type="button"
-        className="button button--primary"
-        disabled={selected.length !== 2 || status === "loading"}
-        onClick={handlePredict}
-      >
-        {status === "loading" ? "Predicting..." : "Predict interaction"}
-      </button>
-
-      {status === "error" && <ErrorState message={errorMessage} />}
-      {status === "loading" && <LoadingState label="Running prediction..." />}
-
-      {result && status === "idle" && (
-        <section className="result-panel" aria-live="polite">
-          {result.status === "unknown_drug" && (
-            <ErrorState
-              message={`Unknown drug id(s): ${result.unresolved_drug_ids.join(", ")}`}
-            />
-          )}
-          {result.status === "model_unavailable" && (
-            <ErrorState message="The trained model is not currently available on the server." />
-          )}
-          {result.status === "ok" && (
-            <>
-              <div className="result-panel__header">
-                <h2>
-                  {selected[0]?.name ?? result.drug_a} + {selected[1]?.name ?? result.drug_b}
-                </h2>
-                <RiskBadge predictedLabel={result.predicted_label} riskScore={result.risk_score} />
-              </div>
-              <p className="result-panel__note">
-                A "no recorded interaction" result means none was found in the training data,
-                not that the combination is confirmed safe. Model version: {result.model_version}.
-              </p>
-              <h3>Evidence</h3>
-              <EvidenceList evidence={result.evidence} />
-            </>
-          )}
-        </section>
+    <>
+      <h1 className="visually-hidden">Check a pair of drugs</h1>
+      <Question
+        model={model}
+        a={a}
+        b={b}
+        onChange={(nextA, nextB) => {
+          const next = new URLSearchParams();
+          if (nextA) next.set("a", nextA.id);
+          if (nextB) next.set("b", nextB.id);
+          setParams(next);
+        }}
+      />
+      {unknown.length > 0 && (
+        <ErrorNotice title={`${unknown.join(" and ")} is not in the data`}>
+          <p>The data covers {model.drugs.length} drugs. Pick one of them above.</p>
+        </ErrorNotice>
       )}
-    </div>
+      {a && b && a !== b ? <PairResult model={model} a={a} b={b} /> : <OneDrug drug={a ?? b} />}
+    </>
+  );
+}
+
+export function InteractionAnalysisPage() {
+  const network = useNetwork();
+  return network.status === "ready" ? (
+    <PairPage model={network.data} />
+  ) : (
+    <Pending request={network} what="the drug network" />
   );
 }

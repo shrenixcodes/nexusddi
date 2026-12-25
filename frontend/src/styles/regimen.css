@@ -1,0 +1,209 @@
+/* The regimen page: a drug search with chips, and a table of every pair. */
+
+.page h1 {
+  margin-bottom: 0.6rem;
+}
+
+.page__lede {
+  margin-bottom: 1.5rem;
+  color: var(--ink-soft);
+  font-size: var(--text-lead);
+}
+
+.drug-picker {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 460px;
+}
+
+.drug-picker__label {
+  font-weight: 650;
+}
+
+.drug-picker__input {
+  min-height: 50px;
+  padding: 0 16px;
+  border: 1.5px solid var(--clay-500);
+  border-radius: 13px;
+  background: var(--surface);
+}
+
+.drug-picker__input:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 2px;
+}
+
+.drug-picker__help,
+.drug-picker__status {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.drug-picker__results {
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--shadow-float);
+}
+
+.drug-picker__result {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: var(--surface);
+  text-align: left;
+}
+
+.drug-picker__result:hover:not(:disabled) {
+  background: var(--lagoon-50);
+}
+
+.drug-picker__result:disabled {
+  color: var(--ink-soft);
+}
+
+.drug-picker__result-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drug-picker__result-id,
+.drug-picker__result-tag {
+  flex: none;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.drug-picker__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 0.4rem;
+}
+
+.drug-picker__chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-height: 38px;
+  padding: 0 4px 0 14px;
+  border-radius: 999px;
+  background: var(--lime-100);
+  box-shadow: inset 0 0 0 1.5px var(--lime-400);
+  font-weight: 600;
+}
+
+.drug-picker__chip button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 1.1rem;
+}
+
+.drug-picker__chip button:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.page--polypharmacy > .button {
+  margin-top: 1.25rem;
+}
+
+.button--primary:disabled {
+  background: var(--clay-200);
+  color: var(--ink-soft);
+}
+
+.status-state {
+  margin-top: 1.25rem;
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-panel);
+  background: var(--clay-50);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.status-state--loading {
+  color: var(--ink-soft);
+}
+
+.spinner {
+  display: none;
+}
+
+.result-panel {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 2rem;
+}
+
+.result-panel__summary {
+  font-weight: 600;
+}
+
+.result-panel__warning {
+  color: var(--ink-soft);
+}
+
+.table-scroll {
+  overflow-x: auto;
+  margin-top: 0.6rem;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+  padding: 0.6rem 0.75rem 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.data-table th {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.data-table td:not(:last-child) {
+  max-width: 22ch;
+  overflow-wrap: anywhere;
+}
+
+/* Flagged pairs carry the model's pink. An unflagged pair stays neutral: it is not proof of safety. */
+.risk-badge {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: var(--clay-100);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.risk-badge--likely {
+  background: var(--strand-50);
+  box-shadow: inset 0 0 0 1px var(--strand-200);
+  color: var(--strand-600);
+}
+
+.risk-badge__score {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}

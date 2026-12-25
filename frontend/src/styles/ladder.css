@@ -1,0 +1,70 @@
+/* The model's score. A rung closes for every 0.05, here and between drugs in the network. */
+
+.ladder {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.ladder__start,
+.ladder__middle,
+.ladder__end {
+  stop-color: var(--clay-300);
+}
+
+.ladder[data-flagged="true"] .ladder__start {
+  stop-color: var(--strand-500);
+}
+
+.ladder[data-flagged="true"] .ladder__middle {
+  stop-color: var(--strand-400);
+}
+
+.ladder[data-flagged="true"] .ladder__end {
+  stop-color: var(--coral-400);
+}
+
+.ladder__rail {
+  stroke-width: 7;
+}
+
+.ladder__rung path {
+  stroke-width: 6;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 0.84;
+}
+
+.ladder__rung[data-closed="true"] path {
+  stroke-dashoffset: 0;
+  animation: rung-close 420ms calc(var(--rung) * 26ms) var(--ease-out) backwards;
+}
+
+@keyframes rung-close {
+  from {
+    stroke-dashoffset: 0.84;
+  }
+}
+
+.ladder__threshold {
+  stroke: var(--ink-soft);
+  stroke-width: 2;
+}
+
+.ladder--small {
+  width: 100px;
+  height: 18px;
+  fill: none;
+  stroke-width: 2.4;
+}
+
+.ladder__open {
+  stroke: var(--clay-200);
+}
+
+.ladder__closed {
+  stroke: var(--clay-500);
+}
+
+.ladder--small[data-flagged="true"] .ladder__closed {
+  stroke: var(--strand-500);
+}

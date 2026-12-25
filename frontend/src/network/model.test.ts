@@ -4,9 +4,11 @@ import {
   busierThan,
   findDrugs,
   isRecorded,
+  pairsOf,
   partnersByGroup,
   similarDrugs,
   splitPartners,
+  suggestChecks,
 } from "./model";
 
 const NAMES = ["Warfarin", "Phenytoin", "Aspirin", "Ibuprofen", null, "Sodium warfarin"];
@@ -93,5 +95,28 @@ describe("drug search", () => {
 
   it("returns nothing for an unknown drug", () => {
     expect(findDrugs(model, "zzz", 10)).toEqual([]);
+  });
+
+  it("pairs every drug with every other one once", () => {
+    expect(pairsOf([warfarin, phenytoin, aspirin])).toEqual([
+      [warfarin, phenytoin],
+      [warfarin, aspirin],
+      [phenytoin, aspirin],
+    ]);
+    expect(pairsOf([warfarin])).toEqual([]);
+  });
+
+  it("suggests a recorded pair, an unrecorded one with shared partners, and the hubs", () => {
+    const { recorded, unrecorded, hubs } = suggestChecks(model);
+    expect(recorded).toEqual([warfarin, phenytoin]);
+    expect(unrecorded?.shared).toBe(1);
+    expect(isRecorded(model, ...unrecorded!.pair)).toBe(false);
+    expect(hubs).toEqual([warfarin, phenytoin]);
+  });
+
+  it("suggests nothing it cannot find in the data", () => {
+    const { recorded, unrecorded } = suggestChecks(makeModel([]));
+    expect(recorded).toBeNull();
+    expect(unrecorded).toBeNull();
   });
 });
