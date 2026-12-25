@@ -1,5 +1,4 @@
 import type {
-  DrugSearchResponse,
   InteractionPredictResponse,
   ModelInfoResponse,
   ModelMetricsResponse,
@@ -37,11 +36,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   return response.json() as Promise<T>;
-}
-
-export function searchDrugs(query: string, limit = 20): Promise<DrugSearchResponse> {
-  const params = new URLSearchParams({ q: query, limit: String(limit) });
-  return request(`/api/v1/drugs/search?${params.toString()}`);
 }
 
 export function getNetwork(): Promise<NetworkResponse> {

@@ -4,12 +4,6 @@ export interface DrugSummary {
   formula: string | null;
 }
 
-export interface DrugSearchResponse {
-  query: string;
-  total_matches: number;
-  results: DrugSummary[];
-}
-
 export interface NetworkDrug extends DrugSummary {
   known_interaction_count: number;
   group: number | null;
