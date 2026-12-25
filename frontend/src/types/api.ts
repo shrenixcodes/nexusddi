@@ -16,6 +16,18 @@ export interface DrugSearchResponse {
   results: DrugSummary[];
 }
 
+export interface NetworkDrug extends DrugSummary {
+  known_interaction_count: number;
+  group: number | null;
+}
+
+export interface NetworkResponse {
+  drugs: NetworkDrug[];
+  /** Each recorded pair once, as positions in `drugs`. */
+  interactions: [number, number][];
+  groups: { hub_drug_id: string; size: number }[];
+}
+
 export type PredictionStatus = "ok" | "unknown_drug" | "model_unavailable";
 export type PredictedLabel = "likely_interaction" | "no_recorded_interaction";
 

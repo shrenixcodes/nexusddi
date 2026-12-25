@@ -9,6 +9,7 @@ npm install
 npm run dev      # http://localhost:5173
 npm run build     # type-check + production build
 npx oxlint        # lint
+npm test          # unit tests
 ```
 
 Set `VITE_API_BASE_URL` (see `../.env.example`) if the backend isn't at

@@ -87,7 +87,7 @@ See [docs/architecture.md](docs/architecture.md) for the detailed component diag
 - **Backend:** FastAPI, Pydantic, Uvicorn. No database -- all state is derived from files the
   ml pipeline produces; there was nothing left to persist that justified SQLAlchemy.
 - **Frontend:** React, TypeScript, Vite, React Router, Recharts.
-- **Tooling:** Ruff (Python), oxlint (frontend), pytest, GitHub Actions, Docker Compose.
+- **Tooling:** Ruff (Python), oxlint (frontend), pytest, Vitest, GitHub Actions, Docker Compose.
 
 ## Data sources and licensing
 
@@ -248,7 +248,7 @@ cd backend && .venv/Scripts/python -m pytest -v
 cd ml && .venv/Scripts/python -m pytest -v
 
 # Frontend
-cd frontend && npx oxlint && npx tsc -b && npx vite build
+cd frontend && npx oxlint && npm test && npx tsc -b && npx vite build
 ```
 
 Backend tests that need real trained artifacts (a known drug id, a real prediction) skip

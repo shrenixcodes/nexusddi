@@ -57,6 +57,9 @@ jobs:
       - name: Lint
         working-directory: frontend
         run: npx oxlint
+      - name: Test
+        working-directory: frontend
+        run: npm test
       - name: Type check and build
         working-directory: frontend
         run: npx tsc -b && npx vite build

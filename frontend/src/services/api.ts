@@ -4,6 +4,7 @@ import type {
   InteractionPredictResponse,
   ModelInfoResponse,
   ModelMetricsResponse,
+  NetworkResponse,
   PolypharmacyAnalyzeResponse,
 } from "../types/api";
 
@@ -51,6 +52,10 @@ export function getDrug(drugId: string): Promise<DrugDetail> {
 export function getDrugNeighbors(drugId: string, limit = 30): Promise<DrugSearchResponse> {
   const params = new URLSearchParams({ limit: String(limit) });
   return request(`/api/v1/drugs/${encodeURIComponent(drugId)}/neighbors?${params.toString()}`);
+}
+
+export function getNetwork(): Promise<NetworkResponse> {
+  return request("/api/v1/network");
 }
 
 export function predictInteraction(
