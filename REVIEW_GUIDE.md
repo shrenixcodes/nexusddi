@@ -26,7 +26,12 @@ evaluated specifically on a **cold-start** split.
 | `evaluate.py` | Warm/cold metrics + GAT-only / RGCN-only / hybrid ablations |
 | `run_5seed_cold.py` | 5-seed ensemble on a fixed cold test split |
 | `run_warm_benchmark.py` | Standard warm 80/10/10 benchmark |
-| `api/main.py`, `app/dashboard.py` | FastAPI service + Streamlit UI (scaffold) |
+| `api/main.py` | FastAPI inference service: loads the checkpoint, caches embeddings, screens regimens |
+| `api/v1.py` | Workspace routes layered on the same scoring path |
+| `app/dashboard.py` | Streamlit clinician dashboard: 3D conformers, chemistry profiling, name search |
+| `utils/resolve_names.py` | Catalogue CIDs → drug names and formulas via PubChem |
+| `frontend/` | React workspace: drug network, pair checks, regimen screening |
+| `tests/` | Contract tests for the workspace routes |
 | `scripts/verify_pipeline.py` | End-to-end sanity/consistency checks |
 
 ---
@@ -363,21 +368,39 @@ not only good at cold start. Report: `split_type`, `val_auc`, `test_auc`, `test_
 
 ---
 
-## 6. Serving layer (scaffold only)
+## 6. Serving layer
 
-`api/main.py`:
-```python
-class PredictRequest(BaseModel):
-    smiles: list[str] = Field(..., min_length=2)
+`api/main.py` loads everything once in a FastAPI `lifespan`: the three processed tensors and
+`checkpoints/model.pt`, then it rebuilds the 2,223-dim chemistry vector per drug, the full
+645×645 Tanimoto matrix and the warm-similarity priors, runs both encoders, and caches the fused
+`[zg, zk]` embeddings on `STATE`. Requests after that are decoder-only, so a pair costs one small
+forward pass rather than a re-encode.
 
-@app.post("/predict")
-async def predict(req: PredictRequest):
-    return {"n_drugs": len(req.smiles), "pairs": [], "note": "model not wired yet"}
-```
-`app/dashboard.py` posts SMILES lines to `http://localhost:8000/predict` with `requests`.
-**Honest caveat:** the API/dashboard are stubs — `TODO: load checkpoint, build graphs, run
-pairwise inference`. Good review talking point: "the serving path is scaffolded but not wired;
-next step is load `checkpoints/model.pt` and reuse `evaluate.build_embeddings`/`predict_pairs`."
+Three screening endpoints:
+
+| Route | What it does |
+|---|---|
+| `GET /health` | Device, threshold, cached drug count, whether RDKit imported |
+| `GET /drugs` | Catalogue search by ID or SMILES substring, with cold-drug flags |
+| `POST /predict-regimen` | Every pair in a 2+ drug regimen: probability, severity band, explanation gate, Tanimoto |
+
+A drug can arrive as a catalogue ID **or** as raw SMILES. `_featurize_unseen_smiles` builds a PyG
+graph with `rdkit_parser`, computes its fingerprints and its similarity to every catalogued drug,
+runs the GAT, and zero-pads the KG half — an unseen molecule has no knowledge-graph node, so the
+decoder sees `[zg, 0]`. That is the honest cost of scoring something outside the catalogue.
+
+`api/v1.py` adds the routes the web workspace calls (`/api/v1/network`, `/interactions/predict`,
+`/polypharmacy/analyze`, `/model/info`, `/model/metrics`). It does no scoring of its own: it calls
+`predict_regimen` and reshapes the answer, so both surfaces cannot disagree about a pair. It also
+keeps the recorded graph and the model's verdict in separate fields, since a pair can be on record
+and still score below the tuned threshold.
+
+`app/dashboard.py` is the Streamlit clinician dashboard: PubChem name search, 3D conformer viewer,
+Brenk/PAINS chemistry profiling, plain-English pair summaries and the regimen side-effect
+checklist.
+
+**Honest caveat:** CORS is wide open (`allow_origins=["*"]`) and checkpoints load with
+`weights_only=False`, both fine for a local research prototype and both wrong for a deployment.
 
 ---
 
@@ -407,8 +430,10 @@ assertion in CI-style verification.
 | Warm — GAT-only | 0.939 | 0.943 | 0.852 |
 | Warm — RGCN-only | 0.907 | 0.907 | 0.799 |
 
-Severity (3-class) accuracy is only ~0.32 (near chance) — a known weak point; the severity head
-is a low-weight auxiliary task and the labels (side-effect count bins 33/80) are noisy.
+Severity (3-class) accuracy is ~0.45 on the checkpoint now being served, against a 0.33 chance
+baseline — still a known weak point; the severity head is a low-weight auxiliary task and the
+labels (side-effect count bins 33/80) are noisy. Earlier runs sat near 0.32, so quote the figure
+the loaded checkpoint reports rather than this table.
 
 ---
 
@@ -439,12 +464,9 @@ is a low-weight auxiliary task and the labels (side-effect count bins 33/80) are
 - **`evaluate.py` imports from `train.py`** (`from train import ...`). `train.py` executes its
   whole training loop at **module import**, so importing it retrains. This should be refactored
   into a library module; currently `evaluate.py` only works if you tolerate that side effect.
-- **`evaluate.py` line ~280** has a mis-unpacked tuple:
-  `_, _, val_cold_pairs, val_cold_y = make_xy(...), None, None` (4 targets, 3 values) — it
-  would raise `ValueError`; the next line re-does it correctly, so the first line should be
-  deleted. (`results/ablation.json` was produced by a working earlier version.)
-- **`PIPELINE.md` is stale** — it says `train.py` is empty / no checkpoints, but training,
-  checkpoints and metrics all now exist.
-- **`api/main.py` / `app/dashboard.py`** are scaffolds (`/predict` returns an empty list).
+- **Report files drift from the weights** — `checkpoints/metrics.json`, `results/ablation.json`
+  and `checkpoints/ensemble_5seed_report.json` were written by an earlier training run and do not
+  describe the checkpoint currently on disk. The API reports metrics read out of the checkpoint
+  itself for that reason; rerun `evaluate.py` and `run_5seed_cold.py` to refresh the files.
 - **`mol_enc` / `kg_enc` `out_dim`** — train builds both at 256 then concatenates to 512; eval
   uses `enc_dim = drug_dim // 2 = 256`, keeping the contract `drug_dim = 2 × encoder_out`.
