@@ -1,0 +1,175 @@
+/* The sentence someone fills in. Its blanks are underlined, like on paper. */
+
+.question {
+  position: relative;
+  font-size: var(--text-question);
+  font-weight: 600;
+  line-height: 1.46;
+  letter-spacing: -0.022em;
+}
+
+/* Keeps the question mark on the same line as the blank before it. */
+.question__end {
+  white-space: nowrap;
+}
+
+.drug-field__control {
+  display: inline-grid;
+  max-width: 100%;
+}
+
+.drug-field__size,
+.drug-field__input {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.drug-field__size {
+  overflow: hidden;
+  visibility: hidden;
+  white-space: pre;
+}
+
+.drug-field__input {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  letter-spacing: inherit;
+  text-overflow: ellipsis;
+}
+
+.drug-field__input::placeholder {
+  color: var(--clay-500);
+  opacity: 1;
+}
+
+.drug-field--blank .drug-field__control {
+  padding: 0 0.26em;
+  border-radius: 12px 12px 3px 3px;
+  background: var(--clay-50);
+  box-shadow: inset 0 -2px 0 var(--clay-500);
+  vertical-align: baseline;
+  transition: background-color 160ms;
+}
+
+.drug-field--blank .drug-field__control:hover {
+  background: var(--clay-100);
+}
+
+.drug-field--blank[data-filled="true"] .drug-field__control {
+  background: var(--lime-100);
+  box-shadow: inset 0 -3px 0 var(--lime-700);
+}
+
+.drug-field--box {
+  position: relative;
+  display: block;
+}
+
+.drug-field--box .drug-field__control {
+  display: grid;
+  align-items: center;
+  min-height: 50px;
+  padding: 0 16px;
+  border: 1.5px solid var(--clay-500);
+  border-radius: 13px;
+  background: var(--surface);
+}
+
+.drug-field--box .drug-field__size {
+  display: none;
+}
+
+.drug-field__control:focus-within {
+  outline: 3px solid var(--action);
+  outline-offset: 2px;
+}
+
+/* Opens under the whole sentence, so the sentence stays readable while picking. */
+.drug-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  z-index: 5;
+  display: grid;
+  gap: 4px;
+  width: min(100%, 440px);
+  padding: 12px 8px 8px;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--shadow-float);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0;
+  white-space: normal;
+  animation: menu-open 160ms var(--ease-out);
+}
+
+@keyframes menu-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.drug-menu__hint {
+  padding: 0 10px 4px;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.drug-menu__list {
+  display: grid;
+}
+
+.drug-menu__option {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px 0 10px;
+  border-radius: 11px;
+  cursor: pointer;
+}
+
+.drug-menu__option[aria-selected="true"] {
+  background: var(--lagoon-50);
+}
+
+.drug-menu__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drug-menu__count {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.drug-menu__empty {
+  padding: 0 10px 8px;
+}
+
+.drug-ball {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+
+.drug-ball__clay {
+  border-radius: 50%;
+  background-image: radial-gradient(circle at 34% 28%, rgb(255 255 255 / 75%), transparent 52%);
+  box-shadow:
+    inset -1px -2px 4px rgb(18 60 60 / 22%),
+    0 1px 2px rgb(18 60 60 / 26%);
+}

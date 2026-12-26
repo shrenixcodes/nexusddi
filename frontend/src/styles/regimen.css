@@ -1,0 +1,138 @@
+/* The regimen page: picked drugs as chips, and every pair as a row. */
+
+.regimen__add {
+  max-width: 460px;
+  margin-top: 1.5rem;
+}
+
+.regimen__drugs {
+  margin-top: 1rem;
+}
+
+.regimen__hint {
+  margin-top: 1rem;
+  color: var(--ink-soft);
+}
+
+.pick-chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 3px 0 7px;
+  border-radius: 999px;
+  background: var(--lime-100);
+  box-shadow: inset 0 0 0 1.5px var(--lime-400);
+  transition:
+    box-shadow 140ms,
+    transform 140ms var(--ease-out);
+  animation: chip-in 220ms var(--ease-out);
+}
+
+.pick-chip:hover,
+.pick-chip:focus-within {
+  box-shadow:
+    inset 0 0 0 2px var(--lime-700),
+    0 4px 12px rgb(85 104 0 / 14%);
+}
+
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+.pick-chip__name {
+  overflow: hidden;
+  max-width: 24ch;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pick-chip__name:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.pick-chip__remove {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-soft);
+}
+
+.pick-chip__remove .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.pick-chip__remove:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.pair-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 100px 3em;
+  align-items: center;
+  gap: 14px;
+  min-height: 50px;
+  margin: 0 -10px;
+  padding: 0 10px;
+  border-radius: 12px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 140ms;
+}
+
+.pair-row:hover,
+.pair-row:focus-visible {
+  background: var(--strand-50);
+  color: var(--ink);
+}
+
+.pair-row__names {
+  overflow: hidden;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pair-row__record {
+  color: var(--lagoon-600);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.pair-row__score {
+  grid-column: -2;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@media (max-width: 560px) {
+  .pair-row {
+    grid-template-columns: minmax(0, 1fr) 3em;
+    row-gap: 2px;
+    padding-block: 8px;
+  }
+
+  .pair-row__record,
+  .pair-row .ladder--small {
+    grid-row: 2;
+  }
+
+  .pair-row .ladder--small {
+    grid-column: 2;
+    justify-self: end;
+  }
+}

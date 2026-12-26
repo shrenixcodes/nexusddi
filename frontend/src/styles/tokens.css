@@ -1,0 +1,60 @@
+/*
+ * The clay palette. Color carries meaning everywhere:
+ *   lagoon (turquoise)  recorded in the data, and actions
+ *   strand (pink)       predicted by the model
+ *   lime                drugs someone picked
+ *   clay (cool grey)    everything else
+ */
+:root {
+  --lagoon-50: #eaf8f6;
+  --lagoon-200: #a8e5dc;
+  --lagoon-400: #00c4b5;
+  --lagoon-500: #00a492;
+  --lagoon-600: #007364;
+  --lagoon-700: #005b4d;
+
+  --strand-50: #fcf0f7;
+  --strand-200: #f5bfdd;
+  --strand-400: #e36cb0;
+  --strand-500: #c22b8d;
+  --strand-600: #a60075;
+  --coral-400: #f3a585;
+
+  --lime-100: #f3f9d8;
+  --lime-400: #b9d62f;
+  --lime-700: #556800;
+
+  --seafoam-300: #85dbc9;
+
+  --clay-50: #f4f8f8;
+  --clay-100: #e7eeef;
+  --clay-200: #d6e0e1;
+  --clay-300: #b9c8ca;
+  --clay-500: #63797c;
+  --clay-600: #4d6265;
+  --clay-900: #122224;
+
+  --ink: var(--clay-900);
+  --ink-soft: var(--clay-600);
+  --line: var(--clay-200);
+  --surface: #ffffff;
+  --action: var(--lagoon-600);
+  --action-pressed: var(--lagoon-700);
+
+  --font: "Atkinson Hyperlegible Next Variable", "Segoe UI", system-ui, sans-serif;
+  --text-small: 0.875rem;
+  --text-body: 1rem;
+  --text-lead: 1.125rem;
+  --text-title: 1.375rem;
+  --text-headline: 2rem;
+  --text-question: clamp(1.75rem, 1.2rem + 1.7vw, 2.5rem);
+
+  --radius-sheet: 26px;
+  --radius-panel: 16px;
+  --radius-control: 11px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --shadow-float: 0 1px 2px rgb(18 34 36 / 8%), 0 8px 28px rgb(18 60 60 / 14%);
+
+  color-scheme: light;
+}
