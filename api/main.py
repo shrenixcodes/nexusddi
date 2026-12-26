@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from contextlib import asynccontextmanager
 from itertools import combinations
 from pathlib import Path
@@ -31,6 +32,7 @@ except ImportError:
 ROOT = Path(__file__).resolve().parent.parent
 PROC = ROOT / "data" / "processed"
 CKPT_PATH = ROOT / "checkpoints" / "model.pt"
+NAMES_PATH = PROC / "drug_names.json"
 
 DEFAULT_THRESHOLD = 0.36
 DRUG_DIM = 512
@@ -72,6 +74,18 @@ class InferenceState:
         self.smiles_list: list[str] = []
         self.cold_set: set[int] = set()
         self.warm_indices: list[int] = []
+
+        # What the loaded checkpoint reports about itself, so the API never
+        # quotes evaluation numbers that belong to a different set of weights.
+        self.config: dict[str, Any] = {}
+        self.metrics: dict[str, Any] = {}
+
+        # Catalogue labels and the recorded interaction graph, both read straight
+        # from the processed artifacts rather than predicted by the model.
+        self.names: dict[str, dict[str, str]] = {}
+        self.recorded: list[tuple[int, int]] = []
+        self.partners: list[set[int]] = []
+        self.effect_count: dict[tuple[int, int], int] = {}
 
         self.mol_enc: MolGATEncoder | None = None
         self.kg_enc: KGRGCNEncoder | None = None
@@ -125,6 +139,16 @@ def _extract_raw_chem_and_fp(smiles: str | None, gen4: Any, gen6: Any) -> tuple[
     return fp_maccs, raw_desc, gen4.GetFingerprint(mol)
 
 
+def load_drug_names() -> dict[str, dict[str, str]]:
+    """Read the cached PubChem labels, if utils.resolve_names has been run."""
+    if not NAMES_PATH.exists():
+        return {}
+    try:
+        return json.loads(NAMES_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
 def _compute_warm_stats(sim_row: np.ndarray, warm_arr: np.ndarray) -> tuple[float, float]:
     if len(warm_arr) == 0:
         return 0.0, 0.0
@@ -143,6 +167,8 @@ async def lifespan(app: FastAPI):
     ckpt = torch.load(CKPT_PATH, map_location=STATE.device, weights_only=False)
 
     cfg = ckpt.get("config") or {}
+    STATE.config = dict(cfg)
+    STATE.metrics = dict(ckpt.get("metrics") or {})
     STATE.drug_dim = int(cfg.get("drug_dim", DRUG_DIM))
     extra_dim = int(cfg.get("extra_pair_dim", EXTRA_PAIR_DIM))
     enc_dim = STATE.drug_dim // 2
@@ -161,6 +187,22 @@ async def lifespan(app: FastAPI):
     cold_drugs = {int(d) for d in pairs.get("cold_drugs", [])}
     STATE.cold_set = cold_drugs
     STATE.warm_indices = [i for i in range(n_drugs) if i not in cold_drugs]
+
+    STATE.names = load_drug_names()
+    STATE.recorded = [
+        (int(a), int(b))
+        for a, b in (sorted(pair[:2]) for pair in pairs.get("pos", []))
+        if int(a) != int(b) and int(b) < n_drugs
+    ]
+    STATE.partners = [set() for _ in range(n_drugs)]
+    for a, b in STATE.recorded:
+        STATE.partners[a].add(b)
+        STATE.partners[b].add(a)
+    STATE.effect_count = {
+        (int(min(pair)), int(max(pair))): int(count)
+        for pair, count in pairs.get("effect_count", {}).items()
+        if len(pair) == 2
+    }
 
     graph_list: list[Data] = [graphs[i] for i in range(n_drugs)]
     STATE.smiles_list = [getattr(g, "smiles", "") or "" for g in graph_list]
@@ -537,3 +579,8 @@ def predict_regimen(req: PredictRegimenRequest) -> dict[str, Any]:
         "interactions": interactions,
         "disclaimer": "Experimental research decision-support output (TRL 3-4); severity estimates are exploratory.",
     }
+
+# The workspace router is registered last so it can reuse the screening path above.
+from api.v1 import build_router  # noqa: E402
+
+app.include_router(build_router(), prefix="/api/v1")
