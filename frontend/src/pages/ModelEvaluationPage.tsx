@@ -1,140 +1,190 @@
 import { useState } from "react";
 import { MetricDumbbell, MetricTable } from "../components/MetricDumbbell";
 import { ErrorNotice, NoModelNotice, Pending } from "../components/Notice";
-import { OutcomeBars } from "../components/OutcomeBars";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { useRequest } from "../hooks/useRequest";
 import { getModelInfo, getModelMetrics } from "../services/api";
-import type { ConfusionMatrix, ModelInfoResponse, ModelMetricsResponse } from "../types/api";
-
-const SPLITS = [
-  { key: "test", label: "Test pairs" },
-  { key: "val", label: "Validation pairs" },
-];
+import type {
+  EvaluationRun,
+  ModelInfoResponse,
+  ModelMetricsResponse,
+  SeverityMetrics,
+  SliceMetrics,
+} from "../types/api";
 
 const loadModel = () => Promise.all([getModelMetrics(), getModelInfo()]);
 
-function Facts({ info }: { info: ModelInfoResponse }) {
-  const trained = info.trained_at_utc
-    ? new Date(info.trained_at_utc).toLocaleDateString(undefined, { dateStyle: "long" })
-    : null;
+/** The two held-out slices, named for how much of each pair the model never saw. */
+const SLICE_LABELS: Record<string, string> = {
+  "1_cold": "One drug unseen",
+  "2_cold": "Both drugs unseen",
+};
+
+const sliceLabel = (name: string) => SLICE_LABELS[name] ?? name;
+
+function Facts({ info, metrics }: { info: ModelInfoResponse; metrics: ModelMetricsResponse }) {
   return (
     <dl className="facts">
       <div>
-        <dt>Version</dt>
-        <dd>{info.model_version}</dd>
-      </div>
-      <div>
         <dt>Kind</dt>
-        <dd>Graph convolutional network that scores pairs ({info.architecture})</dd>
+        <dd>{info.architecture}</dd>
       </div>
       <div>
         <dt>Drugs it knows</dt>
-        <dd>{info.n_drugs_known}</dd>
+        <dd>{info.n_drugs_known.toLocaleString()}</dd>
       </div>
-      {info.feature_dim && (
+      <div>
+        <dt>Held out of training</dt>
+        <dd>{info.n_cold_drugs.toLocaleString()} drugs</dd>
+      </div>
+      <div>
+        <dt>Recorded interactions</dt>
+        <dd>{info.n_recorded_interactions.toLocaleString()} pairs</dd>
+      </div>
+      {info.feature_dim !== null && (
         <div>
           <dt>Numbers per drug</dt>
-          <dd>{info.feature_dim}</dd>
+          <dd>{info.feature_dim.toLocaleString()}</dd>
         </div>
       )}
-      {trained && (
+      {info.threshold !== null && (
         <div>
-          <dt>Trained</dt>
-          <dd>{trained}</dd>
+          <dt>Flagging threshold</dt>
+          <dd>{info.threshold}</dd>
+        </div>
+      )}
+      {metrics.epochs_run !== null && (
+        <div>
+          <dt>Training rounds</dt>
+          <dd>
+            {metrics.epochs_run}
+            {metrics.best_epoch !== null && `, best at ${metrics.best_epoch}`}
+          </dd>
         </div>
       )}
     </dl>
   );
 }
 
-function TradeOff({ matrix }: { matrix: ConfusionMatrix }) {
-  const { true_positive: found, false_negative: missed, false_positive: extra } = matrix;
-  const caught = Math.round((found / Math.max(found + missed, 1)) * 100);
-  const offRecord = Math.round((extra / Math.max(found + extra, 1)) * 100);
+function Severity({ severity }: { severity: SeverityMetrics }) {
+  const accuracy = severity.accuracy;
   return (
-    <p>
-      It flags {caught}% of the recorded pairs, and {offRecord}% of the pairs it flags are not on
-      record. Some of those may be real interactions nobody recorded. The test was about half
-      recorded pairs; among real drug pairs, where recorded interactions are rarer, a larger share
-      of its flags would be off record.
-    </p>
+    <section className="section">
+      <h2>How severe, and how sure</h2>
+      <p>
+        The decoder also guesses a severity band for each pair. It is right{" "}
+        {accuracy === null ? "an unrecorded share" : `${Math.round(accuracy * 100)}%`} of the time
+        across three bands, so it is close to guessing and is published as exploratory. Read it as a
+        hint about which flagged pairs to look up first, never as a clinical grading.
+      </p>
+      {severity.macro_f1 !== null && (
+        <p>Macro F1 across the three bands is {severity.macro_f1.toFixed(3)}.</p>
+      )}
+    </section>
+  );
+}
+
+function Run({ run }: { run: EvaluationRun }) {
+  const [asTable, setAsTable] = useState(false);
+  const easier = run.slices.find((slice) => slice.name === "1_cold");
+  const harder = run.slices.find((slice) => slice.name === "2_cold");
+
+  return (
+    <section className="section">
+      <div className="section__head">
+        <h2>Where it holds up, and where it slips</h2>
+      </div>
+      <p>
+        {run.overall.n.toLocaleString()} held-out pairs, none of them seen in training. Higher is
+        better for every metric.
+      </p>
+      {harder && easier ? (
+        <>
+          {asTable ? (
+            <MetricTable
+              from={harder}
+              to={easier}
+              fromLabel={`${sliceLabel("2_cold")} (${harder.n.toLocaleString()} pairs)`}
+              toLabel={`${sliceLabel("1_cold")} (${easier.n.toLocaleString()} pairs)`}
+            />
+          ) : (
+            <MetricDumbbell
+              from={harder}
+              to={easier}
+              fromLabel={`${sliceLabel("2_cold")} (${harder.n.toLocaleString()} pairs)`}
+              toLabel={`${sliceLabel("1_cold")} (${easier.n.toLocaleString()} pairs)`}
+            />
+          )}
+          <button type="button" className="text-button" onClick={() => setAsTable(!asTable)}>
+            {asTable ? "Show as a chart" : "Show as a table"}
+          </button>
+          <p>
+            Pairs where one drug is new to the model rank well. Pairs where both are new fall off,
+            because nothing in the interaction graph anchors either side and only the molecules are
+            left to go on. That gap is the honest limit of this model.
+          </p>
+        </>
+      ) : (
+        <SliceList slices={run.slices} />
+      )}
+    </section>
+  );
+}
+
+function SliceList({ slices }: { slices: SliceMetrics[] }) {
+  if (slices.length === 0) return <p>No per-slice results were saved.</p>;
+  return (
+    <div className="table-scroll">
+      <table className="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Slice</th>
+            <th scope="col">Pairs</th>
+            <th scope="col">AUROC</th>
+            <th scope="col">AUPRC</th>
+          </tr>
+        </thead>
+        <tbody>
+          {slices.map((slice) => (
+            <tr key={slice.name}>
+              <th scope="row">{sliceLabel(slice.name)}</th>
+              <td>{slice.n.toLocaleString()}</td>
+              <td>{slice.auc === null ? "none" : slice.auc.toFixed(3)}</td>
+              <td>{slice.auprc === null ? "none" : slice.auprc.toFixed(3)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
 function Evaluation({ metrics, info }: { metrics: ModelMetricsResponse; info: ModelInfoResponse }) {
-  const [split, setSplit] = useState("test");
-  const [asTable, setAsTable] = useState(false);
-  const graph = metrics.graph_model_metrics.find((m) => m.split === split);
-  const baseline = metrics.baseline_metrics.find((m) => m.split === split);
-  const graphTest = metrics.graph_model_metrics.find((m) => m.split === "test");
-  const baselineTest = metrics.baseline_metrics.find((m) => m.split === "test");
+  const run = metrics.runs[0];
+  const overall = run.overall.auc;
 
   return (
     <>
       <h1>How the model was tested</h1>
-      {graphTest?.auroc && baselineTest?.auroc && (
+      {overall !== null && (
         <p className="lead">
-          Shown one recorded pair and one random pair it never trained on, the graph model scores
-          the recorded pair higher {Math.round(graphTest.auroc * 100)}% of the time. A simpler
-          baseline does so {Math.round(baselineTest.auroc * 100)}% of the time.
+          Shown one recorded pair and one random pair, both built from drugs it never trained on,
+          the model scores the recorded pair higher {Math.round(overall * 100)}% of the time.
         </p>
       )}
 
-      <section className="section">
-        <div className="section__head">
-          <h2>Graph model against the baseline</h2>
-          <div className="segmented" role="radiogroup" aria-label="Which pairs">
-            {SPLITS.map(({ key, label }) => (
-              <button
-                key={key}
-                type="button"
-                role="radio"
-                aria-checked={split === key}
-                onClick={() => setSplit(key)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-        {graph && baseline ? (
-          <>
-            <p>
-              {graph.n_examples.toLocaleString()} pairs held back from training. Higher is better
-              for every metric.
-            </p>
-            {asTable ? (
-              <MetricTable baseline={baseline} graph={graph} />
-            ) : (
-              <MetricDumbbell baseline={baseline} graph={graph} />
-            )}
-            <button type="button" className="text-button" onClick={() => setAsTable(!asTable)}>
-              {asTable ? "Show as a chart" : "Show as a table"}
-            </button>
-          </>
-        ) : (
-          <p>There are no results for these pairs.</p>
-        )}
-      </section>
-
-      {graph?.confusion_matrix && (
-        <section className="section">
-          <h2>What it did with each pair</h2>
-          <OutcomeBars matrix={graph.confusion_matrix} />
-          <TradeOff matrix={graph.confusion_matrix} />
-        </section>
-      )}
+      <Run run={run} />
+      {metrics.severity && <Severity severity={metrics.severity} />}
 
       <section className="section">
         <h2>About this model</h2>
-        <Facts info={info} />
-        {metrics.split_strategy && (
-          <>
-            <h3>How the pairs were split</h3>
-            <p>{metrics.split_strategy}</p>
-          </>
-        )}
+        <Facts info={info} metrics={metrics} />
+        <h3>How the pairs were split</h3>
+        <p>
+          Whole drugs were held back rather than single pairs, so a drug in the test set appears
+          nowhere in training. That is the harder split, and it is the one that matches asking about
+          a drug the model has never been shown.
+        </p>
         {metrics.notes && (
           <>
             <h3>Keep in mind</h3>
@@ -159,14 +209,14 @@ export function ModelEvaluationPage() {
       </>
     );
   }
-  if (metrics.graph_model_metrics.length === 0) {
+  if (metrics.runs.length === 0) {
     return (
       <>
         <h1>How the model was tested</h1>
         <ErrorNotice title="No test results yet">
           <p>
-            The model is loaded, but nothing was saved from its tests. Run{" "}
-            <code>ml/training/train.py</code> again to produce them.
+            The model is loaded, but its checkpoint carries no evaluation numbers. Run{" "}
+            <code>train.py</code> again to produce them.
           </p>
         </ErrorNotice>
       </>

@@ -1,4 +1,4 @@
-/* The model page: one chart, one set of outcome bars, and the facts. */
+/* The model page: the slice comparison chart and the facts. */
 
 .sheet[data-view="wide"] .desk__content {
   max-width: 880px;
@@ -131,75 +131,6 @@
   font-size: var(--text-body);
 }
 
-.outcomes {
-  display: grid;
-  gap: 1.5rem;
-}
-
-.outcome {
-  display: grid;
-  gap: 8px;
-}
-
-.outcome__bar {
-  display: flex;
-  gap: 2px;
-  height: 26px;
-}
-
-.outcome__bar span {
-  min-width: 4px;
-  border-radius: 5px;
-}
-
-.outcome__bar span:first-child {
-  border-radius: 13px 5px 5px 13px;
-}
-
-.outcome__bar span:last-child {
-  border-radius: 5px 13px 13px 5px;
-}
-
-[data-part="found"] {
-  --part: var(--lagoon-500);
-}
-
-[data-part="missed"],
-[data-part="cleared"] {
-  --part: var(--clay-200);
-}
-
-[data-part="flagged"] {
-  --part: var(--strand-400);
-}
-
-.outcome__bar span,
-.outcome__key {
-  background: var(--part);
-}
-
-.outcome__legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 22px;
-}
-
-.outcome__legend li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.outcome__key {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-}
-
-.outcome__share {
-  color: var(--ink-soft);
-}
-
 .facts {
   display: grid;
   gap: 0;
@@ -230,14 +161,6 @@
     grid-template-columns: 1fr;
     gap: 0;
   }
-}
-
-.outcome__bar span {
-  transition: filter 140ms;
-}
-
-.outcome__bar span:hover {
-  filter: brightness(0.92) saturate(1.2);
 }
 
 .dumbbell__dot {

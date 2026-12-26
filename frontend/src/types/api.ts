@@ -17,11 +17,20 @@ export interface NetworkResponse {
 }
 
 export type PredictionStatus = "ok" | "unknown_drug" | "model_unavailable";
-export type PredictedLabel = "likely_interaction" | "no_recorded_interaction";
+/** The model's own verdict. A pair below the threshold may still be on record. */
+export type PredictedLabel = "likely_interaction" | "below_threshold";
 
 export interface EvidenceItem {
   type: "shared_interaction_partner" | "nearest_structural_neighbor";
   detail: string;
+}
+
+/** Exploratory three-class estimate from the decoder's severity head. */
+export interface SeverityEstimate {
+  predicted_class: number;
+  label: string;
+  probabilities: number[];
+  exploratory: boolean;
 }
 
 export interface InteractionPredictResponse {
@@ -30,6 +39,12 @@ export interface InteractionPredictResponse {
   status: PredictionStatus;
   predicted_label: PredictedLabel | null;
   risk_score: number | null;
+  threshold: number | null;
+  tanimoto_similarity: number | null;
+  /** Whether the source data records this pair, independent of the model. */
+  recorded: boolean | null;
+  recorded_side_effect_count: number | null;
+  severity: SeverityEstimate | null;
   evidence: EvidenceItem[];
   model_version: string | null;
   unresolved_drug_ids: string[];
@@ -48,37 +63,49 @@ export interface PolypharmacyAnalyzeResponse {
 
 export interface ModelInfoResponse {
   model_available: boolean;
-  model_version: string | null;
   architecture: string | null;
   n_drugs_known: number;
+  /** Drugs held out of training entirely, to test cold-start generalization. */
+  n_cold_drugs: number;
+  n_recorded_interactions: number;
   feature_dim: number | null;
-  trained_at_utc: string | null;
+  embedding_dim: number | null;
+  threshold: number | null;
   capabilities: string[];
+  disclaimer: string;
 }
 
-export interface ConfusionMatrix {
-  true_positive: number;
-  false_positive: number;
-  true_negative: number;
-  false_negative: number;
-}
-
-export interface SplitMetrics {
-  split: string;
-  auroc: number | null;
+/** One evaluation slice: `1_cold` has one unseen drug per pair, `2_cold` has two. */
+export interface SliceMetrics {
+  name: string;
+  n: number;
+  auc: number | null;
   auprc: number | null;
-  precision: number | null;
-  recall: number | null;
+  accuracy: number | null;
   f1: number | null;
-  confusion_matrix: ConfusionMatrix | null;
-  n_examples: number;
+}
+
+export interface EvaluationRun {
+  name: string;
+  description: string;
+  split: string;
+  threshold: number | null;
+  overall: SliceMetrics;
+  slices: SliceMetrics[];
+}
+
+export interface SeverityMetrics {
+  accuracy: number | null;
+  macro_f1: number | null;
+  exploratory: boolean;
 }
 
 export interface ModelMetricsResponse {
   model_available: boolean;
-  model_version: string | null;
-  baseline_metrics: SplitMetrics[];
-  graph_model_metrics: SplitMetrics[];
-  split_strategy: string | null;
+  epochs_run: number | null;
+  best_epoch: number | null;
+  selected_threshold: number | null;
+  runs: EvaluationRun[];
+  severity: SeverityMetrics | null;
   notes: string | null;
 }
