@@ -1,14 +1,13 @@
 # NexusDDI — Pipeline Verification
 
-Status as of the last run: **data pipeline verified, training not yet implemented.**
+Status as of the last run: **data pipeline verified, training and evaluation
+implemented, cold-start results recorded in the checkpoint.**
 
 This document describes the pipeline that *actually exists* in this repository,
 what was run to verify it, and the gaps between it and the intended full workflow.
 
-> **Note on paths:** There is no `ml/scripts/prepare_data.py` and no
-> `ml/training/train.py` in this repo, and the pipeline does not emit `.npz`
-> files. The real stages are `utils/download_data.py` → `utils/build_dataset.py`
-> → (a training script that does not exist yet). See "Gaps" below.
+> **Note on formats:** the pipeline emits `.pt` tensors, not `.npz`. The stages are
+> `utils/download_data.py` → `utils/build_dataset.py` → `train.py` → `evaluate.py`.
 
 ## Stages
 
@@ -17,7 +16,8 @@ what was run to verify it, and the gaps between it and the intended full workflo
 | 1 | Download raw data | `python -m utils.download_data` | Stanford BioSNAP URLs | `data/raw/*.csv.gz` |
 | 2 | Build datasets | `python -m utils.build_dataset` | `data/raw/*` | `data/processed/*.pt`, `smiles_map.json` |
 | 3 | Verify | `python scripts/verify_pipeline.py` | `data/processed/*` | PASS/FAIL report |
-| 4 | Train | **not implemented** (`train.py` is empty) | — | — |
+| 4 | Train | `python train.py` | `data/processed/*` | `checkpoints/model.pt` |
+| 5 | Evaluate | `python evaluate.py` | checkpoint + processed data | cold-start slice report |
 
 ## Verified artifacts (`data/processed/`)
 
@@ -38,20 +38,22 @@ All three modules run forward passes on the real processed data without error:
 - `models/rgcn_encoder.py` — `KGRGCNEncoder` → `[num_nodes, 256]`
 - `models/pair_decoder.py` — `PairDecoder` → `prob [n]`, `severity_logits [n,3]`, `explain_gate [n,512]`; verified order-invariant (`f(a,b) == f(b,a)`) in eval mode.
 
-## Gaps — not yet implemented
+## Gaps and limits
 
-These are the "failures" relative to the full intended workflow. None of them
-block the data pipeline; they are missing code, not broken code.
+The pipeline, training and evaluation all run. What is still open:
 
-1. **No training loop.** `train.py` at the repo root is empty (0 bytes). There is
-   no `ml/training/train.py`. Nothing currently trains the models or writes
-   checkpoints.
-2. **No model weights.** No `.pt`/`.ckpt` checkpoints exist anywhere.
-3. **No metrics file.** No `metrics.json` (or similar) is produced.
-4. **No `.npz` artifacts.** The pipeline uses `.pt` tensors; `.npz` is not part of
-   this design.
-5. **PPI layer optional/absent.** `data/raw/ppi.csv.gz` is not present, so the
+1. **PPI layer optional/absent.** `data/raw/ppi.csv.gz` is not present, so the
    knowledge graph has drug→gene edges only (no protein–protein edges).
+2. **Severity is exploratory.** The severity head sits near 0.45 accuracy over
+   three bands and is reported as a hint, not a grading.
+3. **Report files drift from the weights.** `checkpoints/metrics.json`,
+   `results/ablation.json` and `checkpoints/ensemble_5seed_report.json` were
+   written by an earlier run. The checkpoint carries its own metrics, which is
+   what the API reports; rerun `evaluate.py` and `run_5seed_cold.py` to refresh
+   the files on disk.
+4. **Weights and data are not committed.** Everything under `data/` and every
+   `.pt` checkpoint is rebuilt locally, so a fresh clone has no model until the
+   stages above have been run.
 
 ## How to run in VS Code
 
