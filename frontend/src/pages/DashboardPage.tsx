@@ -60,14 +60,15 @@ function ModelSummary() {
   const metrics = useRequest(getModelMetrics);
   if (metrics.status !== "ready") return null;
   if (!metrics.data.model_available) return <NoModelNotice />;
-  const auroc = metrics.data.graph_model_metrics.find(({ split }) => split === "test")?.auroc;
+  const auroc = metrics.data.runs[0]?.overall.auc;
   if (!auroc) return null;
   return (
     <section className="section">
       <h2>How far to trust the score</h2>
       <p>
-        Given one recorded pair and one random pair, the model scores the recorded one higher{" "}
-        {Math.round(auroc * 100)}% of the time. <Link to="/evaluation">See how it was tested</Link>
+        Given one recorded pair and one random pair, both built from drugs it never trained on, the
+        model scores the recorded one higher {Math.round(auroc * 100)}% of the time.{" "}
+        <Link to="/evaluation">See how it was tested</Link>
       </p>
     </section>
   );

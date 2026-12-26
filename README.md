@@ -1,319 +1,143 @@
 # NexusDDI
 
-**Deep Graph Learning for Polypharmacy Risk Forecasting and Adverse Event Mitigation**
+Multi-modal clinical decision support for polypharmacy risk forecasting. NexusDDI scores
+whether two drugs interact, estimates how severe that interaction might be, and shows what
+in the recorded data stands behind the score — evaluated on drugs the model has never seen.
 
-NexusDDI is an academic research prototype that predicts drug-drug interaction (DDI) risk
-using a graph convolutional model trained on a public interaction network, and explains each
-prediction with evidence drawn from that same network. It is **not a medical device** and must
-never be used to make real medication decisions. See [Safety and limitations](#safety-and-clinical-limitations).
+> Research prototype (TRL 3-4). Not a clinical decision, not a medical device, and an
+> unflagged pair is not evidence that a combination is safe.
 
-## Table of contents
+## How it works
 
-1. [Problem statement and objectives](#problem-statement-and-objectives)
-2. [System architecture](#system-architecture)
-3. [Technology stack](#technology-stack)
-4. [Data sources and licensing](#data-sources-and-licensing)
-5. [Installation](#installation)
-6. [Dataset preparation](#dataset-preparation)
-7. [Model training](#model-training)
-8. [Evaluation](#evaluation)
-9. [Running the API](#running-the-api)
-10. [Running the frontend](#running-the-frontend)
-11. [Docker](#docker)
-12. [Testing](#testing)
-13. [Results](#results)
-14. [Known limitations](#known-limitations)
-15. [Safety and clinical limitations](#safety-and-clinical-limitations)
-16. [Contributing](#contributing)
-17. [License and citation](#license-and-citation)
+Each drug is read two ways and the two readings are fused:
 
-## Problem statement and objectives
+- **Molecule** — a GAT over the molecular graph built from SMILES, with Morgan and MACCS
+  fingerprints and six physicochemical descriptors alongside it.
+- **Biology** — an RGCN over a knowledge graph of 4,293 nodes (645 drugs, 3,648 genes) and
+  37,380 drug-target edges across three relation types.
 
-Polypharmacy -- taking multiple drugs concurrently -- carries interaction risks that are hard
-to track manually as prescriptions accumulate. This project scopes that problem down to
-something a single academic project can honestly deliver:
+A symmetric pair decoder takes both embeddings and returns three heads: interaction
+probability, a three-band severity estimate, and an explanation gate over the fused
+embedding. Order does not matter — `f(a, b)` equals `f(b, a)`.
 
-- **Objective 1:** predict, for a pair of drugs, whether an interaction is recorded between
-  them in a real interaction network, using a graph neural network that encodes each drug's
-  molecular structure and its position in the known interaction graph.
-- **Objective 2:** compare that graph model against a non-graph baseline on the same data, so
-  any claimed improvement is measured, not assumed.
-- **Objective 3:** surface real evidence for every prediction (shared interaction partners,
-  structurally similar drugs with a known interaction) instead of a bare score.
-- **Objective 4:** extend pairwise predictions to a multi-drug combination view, while being
-  explicit about what that view does and does not model.
+### Repository map
 
-This is scoped as **binary pairwise link prediction** on an interaction graph, not a
-clinical-grade adverse-event forecasting system. See [docs/methodology.md](docs/methodology.md)
-for the full task definition, and [Known limitations](#known-limitations) below.
+| Path | Role |
+|---|---|
+| `models/gat_encoder.py` | 3-layer GAT over molecular graphs |
+| `models/rgcn_encoder.py` | 2-layer RGCN (basis decomposition) over the knowledge graph |
+| `models/pair_decoder.py` | Tri-head decoder: probability, severity, explanation gate |
+| `utils/download_data.py` | Fetch the raw Decagon/BioSNAP files |
+| `utils/build_dataset.py` | Raw CSV to `drug_graphs.pt`, `kg.pt`, `pairs.pt`, `smiles_map.json` |
+| `utils/rdkit_parser.py` | SMILES to a PyG molecular graph |
+| `utils/resolve_names.py` | Catalogue CIDs to drug names and formulas, via PubChem |
+| `utils/data_loader.py` | Datasets, negative sampling, cold-start splits |
+| `train.py` | Training loop, threshold selection, checkpointing |
+| `evaluate.py` | Cold-start evaluation and slice reports |
+| `run_5seed_cold.py` | Five-seed cold-start ensemble run |
+| `run_warm_benchmark.py` | Warm-split benchmark for comparison |
+| `api/main.py` | FastAPI regimen screening service |
+| `api/v1.py` | Workspace routes: recorded graph, pair lookup, model reports |
+| `app/dashboard.py` | Streamlit clinician dashboard, with 3D conformers and chemistry profiling |
+| `frontend/` | React workspace: the drug network, pair checks and regimen screening |
+| `tests/` | Contract tests for the workspace routes |
 
-## System architecture
+Deeper walkthroughs live in [`REVIEW_GUIDE.md`](REVIEW_GUIDE.md) and
+[`STUDY_GUIDE.md`](STUDY_GUIDE.md); the data pipeline and its gaps are described in
+[`PIPELINE.md`](PIPELINE.md).
 
-```mermaid
-flowchart LR
-    subgraph ML["ml/ (offline pipeline)"]
-        A[SNAP ChCh-Miner] --> B[preprocessing]
-        C[UniChem + PubChem] --> B
-        B --> D[graphs: adjacency]
-        B --> E[drug features]
-        D --> F[baseline + GCN training]
-        E --> F
-        F --> G[(models/artifacts)]
-        F --> H[(metrics.json)]
-    end
+## Setup
 
-    subgraph API["backend/ (FastAPI)"]
-        G --> I[model_service]
-        H --> I
-        E --> J[drug_repository]
-        I --> K[prediction_service]
-        J --> K
-        K --> L[REST API]
-    end
-
-    subgraph UI["frontend/ (React)"]
-        L --> M[Home / Pair / Regimen / Network / Model]
-    end
-```
-
-See [docs/architecture.md](docs/architecture.md) for the detailed component diagram and
-[docs/dataset.md](docs/dataset.md) for the data pipeline diagram.
-
-## Technology stack
-
-- **ML:** Python, PyTorch, scikit-learn, RDKit, pandas/NumPy. No PyTorch Geometric -- its
-  compiled extensions have no reliable prebuilt wheels on Windows/Python 3.13, so the GCN is a
-  small hand-written PyTorch module instead (see [docs/methodology.md](docs/methodology.md)).
-- **Backend:** FastAPI, Pydantic, Uvicorn. No database -- all state is derived from files the
-  ml pipeline produces; there was nothing left to persist that justified SQLAlchemy.
-- **Frontend:** React, TypeScript, Vite, React Router, three.js.
-- **Tooling:** Ruff (Python), oxlint (frontend), pytest, Vitest, GitHub Actions, Docker Compose.
-
-## Data sources and licensing
-
-| Source | Used for | License |
-|---|---|---|
-| [SNAP ChCh-Miner](https://snap.stanford.edu/biodata/datasets/10001/10001-ChCh-Miner.html) (Stanford) | Drug-drug interaction edges (DrugBank IDs) | Free for research/educational use |
-| [UniChem](https://www.ebi.ac.uk/unichem/) (EBI) | DrugBank ID &rarr; InChI structure resolution | Open, no login required |
-| [PubChem PUG REST](https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest) (NCBI) | InChIKey &rarr; display name | Open, no login required |
-
-DrugBank's own bulk structure/name data requires a separate license agreement and was
-deliberately **not** used; UniChem's open cross-reference API gets the same InChI without that
-dependency. Full provenance, access dates, and exact fields used are in
-[docs/dataset.md](docs/dataset.md); every ingestion run also writes a `*.provenance.json` file
-next to the data it describes.
-
-The preprocessing layer now includes canonical source adapters in
-`ml/preprocessing/sources/` for PubChem, ChEMBL, Open Targets, TWOSIDES, SIDER, ChCh-Miner,
-and authorized DrugBank local exports. DrugBank adapters are disabled by default and require
-user-provided local files under a private path (for example `private-data/drugbank`), which is
-gitignored by default.
-
-## Installation
-
-Requires Python 3.11+ (tested on 3.13), Node.js 20+, and optionally Docker.
+PyTorch first, because PyTorch Geometric builds against it:
 
 ```bash
-git clone <this-repo>
-cd nexusddi
-cp .env.example .env
-```
-
-### Backend + ml environments
-
-```bash
-cd backend
 python -m venv .venv
-.venv/Scripts/python -m pip install -e ".[dev]"   # Windows
-# source .venv/bin/activate && pip install -e ".[dev]"  # macOS/Linux
-
-cd ../ml
-python -m venv .venv
-.venv/Scripts/python -m pip install -e ".[dev]"
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install torch                # pick the build for your CUDA/CPU
+pip install -r requirements.txt
 ```
 
-> **Windows note:** if `numpy` tries to build from source instead of installing a wheel, your
-> Python version is newer than the pinned numpy range supports wheels for -- see
-> [docs/troubleshooting.md](docs/troubleshooting.md).
-
-### Frontend
+The web workspace needs Node 20 or newer:
 
 ```bash
-cd frontend
-npm install
+cd frontend && npm ci
 ```
 
-## Dataset preparation
+## Building the data and the model
+
+Nothing under `data/` or `checkpoints/*.pt` is committed; it is all rebuilt locally.
 
 ```bash
-cd ml
-.venv/Scripts/python scripts/prepare_data.py
+python -m utils.download_data     # raw BioSNAP files into data/raw
+python -m utils.build_dataset     # processed tensors into data/processed
+python -m utils.resolve_names     # drug names and formulas, for the interface labels
+python scripts/verify_pipeline.py # check every artifact loads
+python train.py                   # writes checkpoints/model.pt
+python evaluate.py                # cold-start evaluation
 ```
 
-This downloads the SNAP DDI edge list, resolves a reproducible sample of drugs to molecular
-structures via UniChem, resolves display names via PubChem, computes Morgan fingerprints with
-RDKit, and writes a train/val/test edge split to `ml/data/processed/` (gitignored -- generated,
-not committed). Re-running is incremental; pass `--force` to redo a step. Full details,
-including exactly what "negative" examples mean here, are in
-[docs/dataset.md](docs/dataset.md).
+`utils.resolve_names` is optional: without it the catalogue still works and the interface
+falls back to the raw PubChem CID as a drug's label.
 
-The canonical local-file adapters can be run independently without downloading ChCh-Miner:
+## Running it
 
 ```bash
-cd ml
-.venv/Scripts/python scripts/prepare_data.py --source pubchem --input path/to/pubchem.csv
-.venv/Scripts/python scripts/prepare_data.py --source chembl --input path/to/chembl.csv
-.venv/Scripts/python scripts/prepare_data.py --source twosides --input path/to/twosides.csv
-.venv/Scripts/python scripts/prepare_data.py --source sider --input path/to/sider.csv
-.venv/Scripts/python scripts/prepare_data.py --source open_targets --input path/to/open_targets.csv
+uvicorn api.main:app --reload --port 8000     # API
+cd frontend && npm run dev                    # workspace on :5173
+streamlit run app/dashboard.py                # original clinician dashboard
 ```
 
-For an authorized DrugBank export, provide both the input path and an allowed private root:
+The API serves two surfaces over the same model. The screening endpoints (`/health`,
+`/drugs`, `/predict-regimen`) take a regimen of two or more drugs, by catalogue ID or by
+SMILES, including molecules the model has never seen. The `/api/v1` routes answer what the
+workspace asks: the recorded interaction graph, one named pair at a time, and what the
+loaded checkpoint recorded about itself. Both call the same scoring path, so they cannot
+disagree about a pair.
 
-```bash
-.venv/Scripts/python scripts/prepare_data.py --source drugbank \
-  --input private-data/drugbank/drugs.csv \
-  --data-root private-data/drugbank
-```
-
-Adapter outputs are written under `ml/data/processed/sources/<source>/` as canonical
-`records.json` and `provenance.json` files. DrugBank is never downloaded automatically.
-
-## Model training
-
-```bash
-cd ml
-.venv/Scripts/python training/train.py
-```
-
-Trains a logistic regression baseline and a graph convolutional link predictor on the prepared
-data, evaluates both on held-out validation and test splits, and writes
-`ml/models/artifacts/{model.pt,model_config.json,metrics.json}` (gitignored -- generated).
-Hyperparameters live in `ml/configs/model.yaml`; edit and re-run rather than hand-editing
-results. See [docs/methodology.md](docs/methodology.md) for the model architecture and training
-protocol.
-
-## Evaluation
-
-Metrics (AUROC, AUPRC, precision/recall, F1, confusion matrix) are computed during training and
-saved to `metrics.json`; the API exposes them at `GET /api/v1/model/metrics` and the frontend
-renders them on the **Model Evaluation** page. There is no separate evaluation script because
-training and evaluation share the same held-out splits by construction -- see
-[docs/methodology.md](docs/methodology.md) for the split strategy and why a scaffold split
-wasn't applicable to this dataset.
-
-## Running the API
-
-```bash
-cd backend
-.venv/Scripts/python -m uvicorn app.main:app --reload --port 8000
-```
-
-Interactive OpenAPI docs: `http://localhost:8000/docs`. Usage examples for every endpoint are
-in [docs/api-guide.md](docs/api-guide.md).
-
-## Running the frontend
-
-```bash
-cd frontend
-npm run dev
-```
-
-Open `http://localhost:5173`. Set `VITE_API_BASE_URL` (see `.env.example`) if the API isn't at
-`http://localhost:8000`.
-
-## Docker
-
-```bash
-docker compose up --build
-```
-
-Builds and runs the backend (port 8000) and frontend (port 5173). The ml pipeline and training
-step must be run on the host **first** -- the containers mount `ml/data` and
-`ml/models/artifacts` read-only and serve whatever is already there; they do not train anything
-themselves. Docker images and weights are kept out of the committed repository; see
-`.dockerignore` and the root `.gitignore`.
-
-> This configuration was written and syntax-validated (`docker compose config`) but not
-> build-verified end-to-end in the environment this project was developed in, because no Docker
-> daemon was reachable there. Verify a `docker compose up --build` locally before relying on it.
-
-## Testing
-
-```bash
-# Backend
-cd backend && .venv/Scripts/python -m pytest -v
-
-# ml
-cd ml && .venv/Scripts/python -m pytest -v
-
-# Frontend
-cd frontend && npx oxlint && npm test && npx tsc -b && npx vite build
-```
-
-Backend tests that need real trained artifacts (a known drug id, a real prediction) skip
-automatically with an explicit reason if the ml pipeline hasn't been run yet -- they are not
-silently omitted. All of the above also run in CI (`.github/workflows/ci.yml`) on every push
-and pull request.
+The Streamlit dashboard remains the only surface with the 3D conformer viewer, PubChem
+name search and chemistry profiling.
 
 ## Results
 
-From the most recent run in this repository's own development (reproducible via the commands
-above with the same seed; your exact numbers may vary slightly with library versions):
+On the cold-start split, where whole drugs are held out of training rather than single
+pairs:
 
-| Model | Split | AUROC | AUPRC | F1 |
-|---|---|---|---|---|
-| Baseline (logistic regression) | test | 0.820 | 0.792 | 0.749 |
-| Graph model (GCN) | test | 0.893 | 0.872 | 0.813 |
+| Slice | Pairs | AUROC | AUPRC |
+|---|---|---|---|
+| One drug unseen (`1_cold`) | 24,263 | 0.833 | 0.837 |
+| Both drugs unseen (`2_cold`) | 2,717 | 0.669 | 0.669 |
+| Overall | 26,980 | 0.818 | 0.823 |
 
-Trained on 529 drugs (a reproducible random sample of the 1,514 in ChCh-Miner, see
-[docs/dataset.md](docs/dataset.md) for why), 6,375 recorded interactions, and an equal number of
-sampled non-edges. 90.2% of positive test pairs had at least one shared-neighbor evidence item
-available. These are real numbers from this codebase, not placeholders -- re-run the pipeline to
-reproduce or update them.
+The drop on `2_cold` is the honest limit of the model: with neither drug anchored in the
+interaction graph, only the molecules are left to go on. The severity head reaches about
+0.45 accuracy over three bands, close enough to guessing that it is published as
+exploratory and should be read as a hint, not a grading.
 
-## Known limitations
+These figures come from the checkpoint that is loaded, which is also what
+`/api/v1/model/metrics` reports. The report files committed under `checkpoints/` and
+`results/` were produced by an earlier training run and do not describe the current
+weights; rerun `evaluate.py` and `run_5seed_cold.py` to refresh them.
 
-- **Sample size:** only 529 of 1,514 drugs in the source graph were resolved to structures and
-  included, for tractable runtime on a single development machine. This is a reproducible,
-  seeded random sample, not a cherry-picked one, but it is still a subset.
-- **Negative labels are absence of evidence, not confirmed safety.** `label=0` means no
-  interaction was recorded in ChCh-Miner for that pair -- it does not mean the combination is
-  clinically safe.
-- **No higher-order interaction modeling.** The polypharmacy view aggregates independent
-  pairwise predictions; it does not model genuine three-or-more-drug pharmacological effects.
-- **Risk scores are uncalibrated.** The model outputs a sigmoid-activated relevance score, not
-  a calibrated clinical probability.
-- **Single relation type.** The graph is homogeneous (one edge type: "known interaction");
-  drug-target and protein-protein relationships from richer datasets like Decagon were not
-  incorporated, to keep the data-access and licensing surface small. See
-  [docs/methodology.md](docs/methodology.md) for the research-extension path.
+## Tests
 
-## Safety and clinical limitations
+```bash
+pytest -q                               # workspace route contracts, skipped without artifacts
+cd frontend && npm test && npx tsc -b   # interface units and types
+```
 
-NexusDDI is a research and educational prototype, **not a validated clinical decision-support
-system**. It must never be used to:
+The Python tests run against the real catalogue and checkpoint, so they skip when those
+have not been built on the machine. CI checks for undefined names and byte-compiles every
+module, and runs the frontend suite in full.
 
-- tell anyone to start, stop, increase, or decrease a medication,
-- claim a drug combination is safe,
-- present a model score as a confirmed clinical diagnosis or fact.
+## How this repository came together
 
-For real medication concerns, consult a qualified healthcare professional or pharmacist. Every
-API response and frontend page carries this disclaimer in context.
+Two histories were developed separately and are now joined in one tree. The implementation
+— the encoders, decoder, training, evaluation, data pipeline and clinician dashboard — is
+Chandrima's, and it is what the project runs on. An earlier exploratory tree by Shreyan Bag
+tried a simpler GCN link predictor; that model was dropped when the histories were merged,
+and what survived from it is the React workspace, the CI workflow and the packaging around
+the project. `git log` carries both roots, so authorship of every file is traceable.
 
-## Contributing
+## License
 
-Issues and pull requests are welcome. Run the lint and test commands above before submitting;
-CI runs the same checks. Keep commit messages short and specific about the actual change.
-
-## License and citation
-
-Code is licensed under the [MIT License](LICENSE). If you use this project, please cite the
-underlying data sources:
-
-- Zitnik, M., Sosič, R., Leskovec, J. *BioSNAP Datasets: Stanford Biomedical Network Dataset
-  Collection*. http://snap.stanford.edu/biodata (ChCh-Miner).
-- Chambers, J. et al. *UniChem: a unified chemical structure cross-referencing and
-  identifier tracking system*. J Cheminform (2013).
-- Kim, S. et al. *PubChem in 2021: new data content and improved web interfaces*. Nucleic
-  Acids Research (2021).
+[MIT](LICENSE)

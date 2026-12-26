@@ -1,4 +1,4 @@
-# Build context is the repository root (see compose.yaml).
+# Build from the repository root: docker build -f frontend/Dockerfile .
 FROM node:20-alpine AS build
 WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json ./
