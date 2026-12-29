@@ -1,0 +1,19 @@
+{
+  "source_drug_smiles": "C:\\Users\\chand\\NEXUSDDI\\.venv-2\\Lib\\site-packages\\numpy\\random\\tests\\data\\drug_smiles.csv",
+  "source_ddis": "C:\\Users\\chand\\NEXUSDDI\\.venv-2\\Lib\\site-packages\\numpy\\random\\tests\\data\\ddis.csv",
+  "output_csv": "C:\\Users\\chand\\NEXUSDDI\\data\\external_ddi.csv",
+  "n_source_ddi_rows": 191808,
+  "n_drugs_mapped": 1706,
+  "unknown_drug_ids": [],
+  "n_positive_rows_source": 191808,
+  "n_positive_unique_pairs": 191402,
+  "n_duplicate_positive_rows_collapsed": 406,
+  "n_negative_source_rows": 191808,
+  "n_negative_unique_pairs": 145931,
+  "skipped_negative_self_pairs": 119,
+  "skipped_negative_positive_conflicts": 32962,
+  "skipped_malformed_negative_rows": 0,
+  "total_pairs_written": 337333,
+  "positive_ratio": 0.5673977938713378,
+  "conversion": "Positives = every ddis.csv row (label=1), collapsed to unique unordered pairs. Negatives = provided 'Neg samples' rows parsed with $h/$t corruption semantics (head -> (neg, d2), tail -> (d1, neg)), excluding self-pairs and candidates colliding with any known positive pair. No synthetic pairs were added."
+}

@@ -1,0 +1,407 @@
+{
+  "generated_at": "2026-12-26T09:14:04.832872+00:00",
+  "definitions": {
+    "degree_in_source_positive": "number of positive interaction pairs involving the drug within that source",
+    "degree_in_unified_positive": "number of unique unified-edge positive pairs involving the drug across all sources",
+    "blind_degree_in_blind_positive": "positive-pair degree computed on blind canonical SMILES"
+  },
+  "per_source_drug_level": {
+    "biosnap": {
+      "n_drugs": 645,
+      "n_drugs_with_smiles": 645,
+      "smiles_coverage": 1.0,
+      "n_with_targets": 213,
+      "targets_present_rate": 0.3302325581395349,
+      "targets_missing_rate": 0.6697674418604651,
+      "n_with_enzymes": 173,
+      "enzymes_present_rate": 0.2682170542635659,
+      "enzymes_missing_rate": 0.7317829457364341,
+      "n_with_description": 347,
+      "description_present_rate": 0.537984496124031,
+      "drug_type_counts": {
+        "small molecule": 348,
+        "unknown": 296,
+        "biotech": 1
+      },
+      "degree_in_source_positive": {
+        "n": 645,
+        "mean": 196.815503875969,
+        "std": 149.42414032919248,
+        "min": 1.0,
+        "p10": 28.0,
+        "p25": 69.0,
+        "median": 167.0,
+        "p75": 300.0,
+        "p90": 434.20000000000005,
+        "p95": 482.39999999999986,
+        "p99": 537.0,
+        "max": 599.0
+      },
+      "degree_in_unified_positive": {
+        "n": 645,
+        "mean": 825.2248062015503,
+        "std": 742.0439615919262,
+        "min": 1.0,
+        "p10": 60.400000000000006,
+        "p25": 159.0,
+        "median": 480.0,
+        "p75": 1495.0,
+        "p90": 1936.0000000000005,
+        "p95": 2133.0,
+        "p99": 2437.24,
+        "max": 2706.0
+      },
+      "all_degree": {
+        "n": 645,
+        "mean": 825.2248062015503,
+        "std": 742.0439615919262,
+        "min": 1.0,
+        "p10": 60.400000000000006,
+        "p25": 159.0,
+        "median": 480.0,
+        "p75": 1495.0,
+        "p90": 1936.0000000000005,
+        "p95": 2133.0,
+        "p99": 2437.24,
+        "max": 2706.0
+      }
+    },
+    "mendeley": {
+      "n_drugs": 1866,
+      "n_drugs_with_smiles": 1858,
+      "smiles_coverage": 0.9957127545551983,
+      "n_with_targets": 1252,
+      "targets_present_rate": 0.6709539121114684,
+      "targets_missing_rate": 0.3290460878885316,
+      "n_with_enzymes": 875,
+      "enzymes_present_rate": 0.46891747052518756,
+      "enzymes_missing_rate": 0.5310825294748125,
+      "n_with_description": 1859,
+      "description_present_rate": 0.9962486602357985,
+      "drug_type_counts": {
+        "small molecule": 1858,
+        "biotech": 8
+      },
+      "degree_in_source_positive": {
+        "n": 1866,
+        "mean": 237.77813504823152,
+        "std": 211.1369139565774,
+        "min": 1.0,
+        "p10": 8.0,
+        "p25": 50.25,
+        "median": 185.0,
+        "p75": 376.75,
+        "p90": 528.5,
+        "p95": 665.0,
+        "p99": 811.0499999999997,
+        "max": 1027.0
+      },
+      "degree_in_unified_positive": {
+        "n": 1866,
+        "mean": 979.3451232583066,
+        "std": 594.4763940988241,
+        "min": 1.0,
+        "p10": 123.0,
+        "p25": 496.75,
+        "median": 966.5,
+        "p75": 1415.0,
+        "p90": 1768.0,
+        "p95": 1966.75,
+        "p99": 2324.0999999999995,
+        "max": 2706.0
+      },
+      "all_degree": {
+        "n": 1866,
+        "mean": 979.3451232583066,
+        "std": 594.4763940988241,
+        "min": 1.0,
+        "p10": 123.0,
+        "p25": 496.75,
+        "median": 966.5,
+        "p75": 1415.0,
+        "p90": 1768.0,
+        "p95": 1966.75,
+        "p99": 2324.0999999999995,
+        "max": 2706.0
+      }
+    },
+    "drugbank": {
+      "n_drugs": 4464,
+      "n_drugs_with_smiles": 3765,
+      "smiles_coverage": 0.8434139784946236,
+      "n_with_targets": 2345,
+      "targets_present_rate": 0.5253136200716846,
+      "targets_missing_rate": 0.4746863799283154,
+      "n_with_enzymes": 1376,
+      "enzymes_present_rate": 0.30824372759856633,
+      "enzymes_missing_rate": 0.6917562724014337,
+      "n_with_description": 4016,
+      "description_present_rate": 0.899641577060932,
+      "drug_type_counts": {
+        "small molecule": 3766,
+        "biotech": 698
+      },
+      "degree_in_source_positive": {
+        "n": 4464,
+        "mean": 637.0698924731183,
+        "std": 535.7987079302279,
+        "min": 1.0,
+        "p10": 36.0,
+        "p25": 127.0,
+        "median": 587.5,
+        "p75": 974.25,
+        "p90": 1400.0,
+        "p95": 1641.5499999999984,
+        "p99": 2008.8499999999995,
+        "max": 2502.0
+      },
+      "degree_in_unified_positive": {
+        "n": 4464,
+        "mean": 664.8075716845879,
+        "std": 558.591598048531,
+        "min": 1.0,
+        "p10": 36.0,
+        "p25": 148.0,
+        "median": 603.0,
+        "p75": 1009.25,
+        "p90": 1459.0,
+        "p95": 1727.0,
+        "p99": 2164.37,
+        "max": 2706.0
+      },
+      "all_degree": {
+        "n": 4464,
+        "mean": 664.8075716845879,
+        "std": 558.591598048531,
+        "min": 1.0,
+        "p10": 36.0,
+        "p25": 148.0,
+        "median": 603.0,
+        "p75": 1009.25,
+        "p90": 1459.0,
+        "p95": 1727.0,
+        "p99": 2164.37,
+        "max": 2706.0
+      }
+    },
+    "blind": {
+      "n_drugs_valid_smiles": 1706,
+      "n_drugs_mapped_to_unified": 1699,
+      "smiles_coverage_by_construction": 1.0,
+      "degree_in_blind_positive": {
+        "n": 1706,
+        "mean": 224.3868698710434,
+        "std": 195.46515097013562,
+        "min": 1.0,
+        "p10": 7.5,
+        "p25": 58.0,
+        "median": 182.0,
+        "p75": 351.0,
+        "p90": 501.5,
+        "p95": 613.25,
+        "p99": 754.95,
+        "max": 913.0
+      },
+      "degree_in_unified_positive_for_mapped": {
+        "n": 1699,
+        "mean": 1009.6468510888758,
+        "std": 589.0794606950278,
+        "min": 1.0,
+        "p10": 156.0,
+        "p25": 562.5,
+        "median": 995.0,
+        "p75": 1431.5,
+        "p90": 1777.0,
+        "p95": 1973.2999999999997,
+        "p99": 2380.02,
+        "max": 2706.0
+      },
+      "targets_present_rate_for_mapped": 0.6827545615067687,
+      "targets_missing_rate_for_mapped": 0.3172454384932313,
+      "enzymes_present_rate_for_mapped": 0.47969393761035906,
+      "enzymes_missing_rate_for_mapped": 0.5203060623896409,
+      "has_smiles_coverage_for_mapped": 1.0
+    }
+  },
+  "statistical_tests_vs_biosnap": {
+    "mendeley_vs_biosnap": {
+      "degree_ks_2samp": {
+        "statistic": 0.10626885017074204,
+        "p_value": 3.5856910845818125e-05
+      },
+      "degree_mannwhitneyu": {
+        "statistic": 572069.0,
+        "p_value": 0.061184926587240424
+      },
+      "has_smiles_chi2": {
+        "a_rate": 0.9957127545551983,
+        "b_rate": 1.0,
+        "rate_difference_a_minus_b": -0.004287245444801746,
+        "test": "chi2_contingency(correction=False)",
+        "statistic": 2.7741115805727663,
+        "p_value": 0.09579979925197886,
+        "table_[[a_success,a_fail],[b_success,b_fail]]": [
+          [
+            1858,
+            8
+          ],
+          [
+            645,
+            0
+          ]
+        ]
+      },
+      "has_targets_chi2": {
+        "a_rate": 0.6709539121114684,
+        "b_rate": 0.3302325581395349,
+        "rate_difference_a_minus_b": 0.3407213539719335,
+        "test": "chi2_contingency(correction=False)",
+        "statistic": 228.9535929729838,
+        "p_value": 1.0082047109495472e-51,
+        "table_[[a_success,a_fail],[b_success,b_fail]]": [
+          [
+            1252,
+            614
+          ],
+          [
+            213,
+            432
+          ]
+        ]
+      },
+      "has_enzymes_chi2": {
+        "a_rate": 0.46891747052518756,
+        "b_rate": 0.2682170542635659,
+        "rate_difference_a_minus_b": 0.20070041626162166,
+        "test": "chi2_contingency(correction=False)",
+        "statistic": 79.39789790808868,
+        "p_value": 5.078010984748813e-19,
+        "table_[[a_success,a_fail],[b_success,b_fail]]": [
+          [
+            875,
+            991
+          ],
+          [
+            173,
+            472
+          ]
+        ]
+      }
+    },
+    "drugbank_vs_biosnap": {
+      "degree_ks_2samp": {
+        "statistic": 0.502346419938318,
+        "p_value": 4.096638697756632e-131
+      },
+      "degree_mannwhitneyu": {
+        "statistic": 777268.5,
+        "p_value": 8.211620749173894e-80
+      },
+      "has_smiles_chi2": {
+        "a_rate": 0.8434139784946236,
+        "b_rate": 1.0,
+        "rate_difference_a_minus_b": -0.15658602150537637,
+        "test": "chi2_contingency(correction=False)",
+        "statistic": 117.00650784507351,
+        "p_value": 2.8612719685167496e-27,
+        "table_[[a_success,a_fail],[b_success,b_fail]]": [
+          [
+            3765,
+            699
+          ],
+          [
+            645,
+            0
+          ]
+        ]
+      },
+      "has_targets_chi2": {
+        "a_rate": 0.5253136200716846,
+        "b_rate": 0.3302325581395349,
+        "rate_difference_a_minus_b": 0.1950810619321497,
+        "test": "chi2_contingency(correction=False)",
+        "statistic": 85.79046594025107,
+        "p_value": 2.000483506047563e-20,
+        "table_[[a_success,a_fail],[b_success,b_fail]]": [
+          [
+            2345,
+            2119
+          ],
+          [
+            213,
+            432
+          ]
+        ]
+      },
+      "has_enzymes_chi2": {
+        "a_rate": 0.30824372759856633,
+        "b_rate": 0.2682170542635659,
+        "rate_difference_a_minus_b": 0.04002667333500043,
+        "test": "chi2_contingency(correction=False)",
+        "statistic": 4.2738313580070635,
+        "p_value": 0.03870356963197786,
+        "table_[[a_success,a_fail],[b_success,b_fail]]": [
+          [
+            1376,
+            3088
+          ],
+          [
+            173,
+            472
+          ]
+        ]
+      }
+    },
+    "blind_mapped_vs_biosnap": {
+      "degree_ks_2samp_on_unified_degree": {
+        "statistic": 0.7487331809409091,
+        "p_value": 3.705208993644927e-259
+      },
+      "has_targets_chi2": {
+        "a_rate": 0.6827545615067687,
+        "b_rate": 0.3302325581395349,
+        "rate_difference_a_minus_b": 0.3525220033672338,
+        "test": "chi2_contingency(correction=False)",
+        "statistic": 239.43817451758213,
+        "p_value": 5.214457629838698e-54,
+        "table_[[a_success,a_fail],[b_success,b_fail]]": [
+          [
+            1160,
+            539
+          ],
+          [
+            213,
+            432
+          ]
+        ]
+      },
+      "has_enzymes_chi2": {
+        "a_rate": 0.47969393761035906,
+        "b_rate": 0.2682170542635659,
+        "rate_difference_a_minus_b": 0.21147688334679315,
+        "test": "chi2_contingency(correction=False)",
+        "statistic": 85.74718459402399,
+        "p_value": 2.0447516185195462e-20,
+        "table_[[a_success,a_fail],[b_success,b_fail]]": [
+          [
+            815,
+            884
+          ],
+          [
+            173,
+            472
+          ]
+        ]
+      },
+      "has_smiles_chi2": {
+        "a_rate": 1.0,
+        "b_rate": 1.0,
+        "test": "chi2_contingency",
+        "statistic": null,
+        "p_value": null,
+        "rate_difference_a_minus_b": null,
+        "note": "degenerate table"
+      }
+    }
+  }
+}

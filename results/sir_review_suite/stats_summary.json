@@ -1,0 +1,2624 @@
+{
+  "generated_at": "2026-12-25T13:20:49.466280+00:00",
+  "methods": [
+    "logistic_regression",
+    "gat_only",
+    "rgcn_only",
+    "hybrid_fusion"
+  ],
+  "n_bootstrap": 1000,
+  "bootstrap_seed": 12345,
+  "paired_tests_across_matched_folds": {
+    "cold_test": [
+      {
+        "comparison": "NEXUSDDI (hybrid) vs Logistic Regression",
+        "n_matched": 10,
+        "mean_a": 0.817603987575376,
+        "mean_b": 0.6068941809025266,
+        "mean_difference": 0.21070980667284944,
+        "std_difference": 0.007762811434288583,
+        "paired_t_statistic": 85.83525698908267,
+        "p_value": 2.0031360836601207e-14,
+        "cohen_d_paired": 27.143491563138785,
+        "mean_diff_95ci": [
+          0.20515662590358305,
+          0.21626298744211583
+        ]
+      },
+      {
+        "comparison": "NEXUSDDI (hybrid) vs gat_only",
+        "n_matched": 10,
+        "mean_a": 0.817603987575376,
+        "mean_b": 0.8101597547019967,
+        "mean_difference": 0.007444232873379286,
+        "std_difference": 0.0024109853472797983,
+        "paired_t_statistic": 9.763946238469796,
+        "p_value": 4.363825581586674e-06,
+        "cohen_d_paired": 3.087630906499811,
+        "mean_diff_95ci": [
+          0.005719517855008601,
+          0.009168947891749971
+        ]
+      },
+      {
+        "comparison": "NEXUSDDI (hybrid) vs rgcn_only",
+        "n_matched": 10,
+        "mean_a": 0.817603987575376,
+        "mean_b": 0.7712451485044531,
+        "mean_difference": 0.046358839070922905,
+        "std_difference": 0.004821653833224987,
+        "paired_t_statistic": 30.404406084720254,
+        "p_value": 2.2040806897036332e-10,
+        "cohen_d_paired": 9.61471741323984,
+        "mean_diff_95ci": [
+          0.04290963570312548,
+          0.04980804243872033
+        ]
+      },
+      {
+        "comparison": "gat_only vs Logistic Regression",
+        "n_matched": 10,
+        "mean_a": 0.8101597547019967,
+        "mean_b": 0.6068941809025266,
+        "mean_difference": 0.2032655737994702,
+        "std_difference": 0.007263282421237197,
+        "paired_t_statistic": 88.49747893981558,
+        "p_value": 1.522131696454389e-14,
+        "cohen_d_paired": 27.985360063260046,
+        "mean_diff_95ci": [
+          0.19806973455942284,
+          0.20846141303951754
+        ]
+      },
+      {
+        "comparison": "rgcn_only vs Logistic Regression",
+        "n_matched": 10,
+        "mean_a": 0.7712451485044531,
+        "mean_b": 0.6068941809025266,
+        "mean_difference": 0.16435096760192652,
+        "std_difference": 0.006779838432467742,
+        "paired_t_statistic": 76.6571944820607,
+        "p_value": 5.535737904580364e-14,
+        "cohen_d_paired": 24.241133360180335,
+        "mean_diff_95ci": [
+          0.1595009633578954,
+          0.16920097184595764
+        ]
+      }
+    ],
+    "warm_test": [
+      {
+        "comparison": "NEXUSDDI (hybrid) vs Logistic Regression",
+        "n_matched": 10,
+        "mean_a": 0.9549767280246699,
+        "mean_b": 0.72098777564451,
+        "mean_difference": 0.23398895238016,
+        "std_difference": 0.011498609279625236,
+        "paired_t_statistic": 64.35022000000497,
+        "p_value": 2.667246924083041e-13,
+        "cohen_d_paired": 20.349326313293616,
+        "mean_diff_95ci": [
+          0.2257633428229217,
+          0.24221456193739827
+        ]
+      },
+      {
+        "comparison": "NEXUSDDI (hybrid) vs gat_only",
+        "n_matched": 10,
+        "mean_a": 0.9549767280246699,
+        "mean_b": 0.9387502627965049,
+        "mean_difference": 0.01622646522816511,
+        "std_difference": 0.006528141634959362,
+        "paired_t_statistic": 7.860213727554174,
+        "p_value": 2.5475270214226597e-05,
+        "cohen_d_paired": 2.4856178274793392,
+        "mean_diff_95ci": [
+          0.011556514026442305,
+          0.020896416429887918
+        ]
+      },
+      {
+        "comparison": "NEXUSDDI (hybrid) vs rgcn_only",
+        "n_matched": 10,
+        "mean_a": 0.9549767280246699,
+        "mean_b": 0.9074855275416331,
+        "mean_difference": 0.047491200483036886,
+        "std_difference": 0.011036346437944844,
+        "paired_t_statistic": 13.607797035596812,
+        "p_value": 2.6207973089135654e-07,
+        "cohen_d_paired": 4.30316325697733,
+        "mean_diff_95ci": [
+          0.039596273841968295,
+          0.055386127124105476
+        ]
+      },
+      {
+        "comparison": "gat_only vs Logistic Regression",
+        "n_matched": 10,
+        "mean_a": 0.9387502627965049,
+        "mean_b": 0.72098777564451,
+        "mean_difference": 0.21776248715199484,
+        "std_difference": 0.011153285292723556,
+        "paired_t_statistic": 61.741937937579586,
+        "p_value": 3.8677539363650274e-13,
+        "cohen_d_paired": 19.524515103551046,
+        "mean_diff_95ci": [
+          0.209783907493584,
+          0.22574106681040568
+        ]
+      },
+      {
+        "comparison": "rgcn_only vs Logistic Regression",
+        "n_matched": 10,
+        "mean_a": 0.9074855275416331,
+        "mean_b": 0.72098777564451,
+        "mean_difference": 0.18649775189712306,
+        "std_difference": 0.019410630248425174,
+        "paired_t_statistic": 30.38323160803836,
+        "p_value": 2.2178217742367275e-10,
+        "cohen_d_paired": 9.608021455782149,
+        "mean_diff_95ci": [
+          0.17261222349966904,
+          0.20038328029457708
+        ]
+      }
+    ]
+  },
+  "cohen_d_paired_across_matched_folds": {
+    "cold_test": {
+      "vs_logistic_regression": 27.143491563138785,
+      "vs_gat_only": 3.087630906499811,
+      "vs_rgcn_only": 9.61471741323984
+    },
+    "warm_test": {
+      "vs_logistic_regression": 20.349326313293616,
+      "vs_gat_only": 2.4856178274793392,
+      "vs_rgcn_only": 4.30316325697733
+    }
+  },
+  "kruskal_wallis_across_models_matched_folds": {
+    "cold_test": {
+      "auroc": {
+        "H": 34.07414634146343,
+        "p_value": 1.9110513796389672e-07,
+        "groups": [
+          "logistic_regression",
+          "gat_only",
+          "rgcn_only",
+          "hybrid_fusion"
+        ],
+        "n_per_group": 10
+      },
+      "auprc": {
+        "H": 33.73609756097562,
+        "p_value": 2.2523262664483198e-07,
+        "groups": [
+          "logistic_regression",
+          "gat_only",
+          "rgcn_only",
+          "hybrid_fusion"
+        ],
+        "n_per_group": 10
+      }
+    },
+    "warm_test": {
+      "auroc": {
+        "H": 35.63268292682926,
+        "p_value": 8.954423367949037e-08,
+        "groups": [
+          "logistic_regression",
+          "gat_only",
+          "rgcn_only",
+          "hybrid_fusion"
+        ],
+        "n_per_group": 10
+      },
+      "auprc": {
+        "H": 35.76000000000002,
+        "p_value": 8.416382001055443e-08,
+        "groups": [
+          "logistic_regression",
+          "gat_only",
+          "rgcn_only",
+          "hybrid_fusion"
+        ],
+        "n_per_group": 10
+      }
+    }
+  },
+  "matched_fold_aucs": {
+    "cold_test": {
+      "logistic_regression": {
+        "auroc": [
+          0.6160739028499289,
+          0.6025703904741377,
+          0.6209498810146962,
+          0.5798158257052244,
+          0.6026270239598133,
+          0.6042990863864097,
+          0.6163807133839773,
+          0.6062771851634368,
+          0.5995737795232732,
+          0.6203740205643683
+        ],
+        "auprc": [
+          0.6137985039987071,
+          0.6107127373714762,
+          0.6321354306003742,
+          0.5879113533336433,
+          0.6171838083606047,
+          0.6164108497288966,
+          0.6163956015342369,
+          0.6026720499086413,
+          0.5969215371617954,
+          0.6243631084183449
+        ]
+      },
+      "gat_only": {
+        "auroc": [
+          0.8082769564395024,
+          0.8102332859738101,
+          0.8193589749229125,
+          0.7885489841162318,
+          0.8047766771209515,
+          0.8106624358337109,
+          0.816323859962435,
+          0.8208576422508094,
+          0.808689850377479,
+          0.8138688800221249
+        ],
+        "auprc": [
+          0.8081515224874103,
+          0.8099728512547218,
+          0.8292697406007001,
+          0.7854680591286981,
+          0.7989446689994694,
+          0.8059526583612792,
+          0.8259355643367469,
+          0.8093965177160363,
+          0.8012214281947987,
+          0.8208576874123032
+        ]
+      },
+      "rgcn_only": {
+        "auroc": [
+          0.7776343918113479,
+          0.7727760085159167,
+          0.7787901547908629,
+          0.7550871165968005,
+          0.7713381777873571,
+          0.7693807485737159,
+          0.7730643994211288,
+          0.7775912055188734,
+          0.7605280911293688,
+          0.7762611908991591
+        ],
+        "auprc": [
+          0.7848199835495585,
+          0.7763534886887751,
+          0.7918974796579814,
+          0.7616893642691276,
+          0.7829065685974048,
+          0.7754052534668852,
+          0.7791525482416808,
+          0.7774872015660806,
+          0.7665775147065453,
+          0.7751398596094117
+        ]
+      },
+      "hybrid_fusion": {
+        "auroc": [
+          0.8175032660476205,
+          0.8199561008010064,
+          0.8260252310426279,
+          0.7970013943933948,
+          0.8140950848732511,
+          0.8199129383871662,
+          0.8251537351708242,
+          0.8265752206015361,
+          0.8131961752320378,
+          0.8166207292042951
+        ],
+        "auprc": [
+          0.8231454940600381,
+          0.8236179742728165,
+          0.8383835171434307,
+          0.7990247105155113,
+          0.8136204727571492,
+          0.8216162823704757,
+          0.8388937796276834,
+          0.8189458519449183,
+          0.8162884877227947,
+          0.8270312085498553
+        ]
+      }
+    },
+    "warm_test": {
+      "logistic_regression": {
+        "auroc": [
+          0.727728094377319,
+          0.6997336124060509,
+          0.7120873370754448,
+          0.7247788031585958,
+          0.7200599372086386,
+          0.7058501731552308,
+          0.7312383453210032,
+          0.7278798949651787,
+          0.728907409521635,
+          0.7316141492560033
+        ],
+        "auprc": [
+          0.7249158330659848,
+          0.690441566082362,
+          0.711604707054671,
+          0.725868908584405,
+          0.7145522781237867,
+          0.703016747182573,
+          0.7029734417035531,
+          0.740905089660506,
+          0.7179984716992163,
+          0.7246252169739855
+        ]
+      },
+      "gat_only": {
+        "auroc": [
+          0.9423794120445248,
+          0.9280230234991913,
+          0.9406050803919703,
+          0.9266815716868043,
+          0.9492008372181523,
+          0.931632225900978,
+          0.9494805343075694,
+          0.9515736195151654,
+          0.9306998515812308,
+          0.9372264718194618
+        ],
+        "auprc": [
+          0.9459917588337322,
+          0.9332433224525124,
+          0.9459190756963596,
+          0.9329598901853392,
+          0.9520063300673456,
+          0.9385251720006602,
+          0.9528077378348688,
+          0.9537041410773577,
+          0.9334835312123376,
+          0.9427208680890304
+        ]
+      },
+      "rgcn_only": {
+        "auroc": [
+          0.8911378555798688,
+          0.9253163352678146,
+          0.9093663780801066,
+          0.9238131481305298,
+          0.9062220530872419,
+          0.8835816493511435,
+          0.9165620124062869,
+          0.9262520455150892,
+          0.8944133653004528,
+          0.8981904326977966
+        ],
+        "auprc": [
+          0.8912513430986496,
+          0.9278816146387008,
+          0.903517224017828,
+          0.9252255650773499,
+          0.9021037208714775,
+          0.8813737256755436,
+          0.914929388571284,
+          0.9291466381119426,
+          0.8940103164831084,
+          0.9019605629788809
+        ]
+      },
+      "hybrid_fusion": {
+        "auroc": [
+          0.9526163067262867,
+          0.9528684235562743,
+          0.9587051660165541,
+          0.9565217391304348,
+          0.9596422795166968,
+          0.9421785211401607,
+          0.9634709061156144,
+          0.9664440385127678,
+          0.943486699394908,
+          0.953833200137002
+        ],
+        "auprc": [
+          0.9545227056015999,
+          0.9569607497773412,
+          0.961603620324307,
+          0.9605682877281245,
+          0.9611685327294892,
+          0.9490050716205526,
+          0.965925434554782,
+          0.9696370721881578,
+          0.9482035621085014,
+          0.9592494788260246
+        ]
+      }
+    }
+  },
+  "bootstrap_ci": {
+    "cold_test": {
+      "logistic_regression": {
+        "auroc": {
+          "point": 0.6070216618150898,
+          "ci_lower": 0.6010233087787313,
+          "ci_upper": 0.6137615782538921,
+          "boot_mean": 0.6071784703390914,
+          "boot_std": 0.003330794956986436
+        },
+        "auprc": {
+          "point": 0.6110367477094827,
+          "ci_lower": 0.6045087154928218,
+          "ci_upper": 0.6185059892189906,
+          "boot_mean": 0.6113812051243875,
+          "boot_std": 0.0035804454674962403
+        }
+      },
+      "gat_only": {
+        "auroc": {
+          "point": 0.8101407738692805,
+          "ci_lower": 0.8049162131505367,
+          "ci_upper": 0.8151860656374655,
+          "boot_mean": 0.8101534542937067,
+          "boot_std": 0.0025633865417614295
+        },
+        "auprc": {
+          "point": 0.8092913029791621,
+          "ci_lower": 0.8034373238811712,
+          "ci_upper": 0.8150247163046263,
+          "boot_mean": 0.8093592310343479,
+          "boot_std": 0.0029503176886901
+        }
+      },
+      "rgcn_only": {
+        "auroc": {
+          "point": 0.7712606275501734,
+          "ci_lower": 0.7657655300901968,
+          "ci_upper": 0.7767701356018035,
+          "boot_mean": 0.7711904781711867,
+          "boot_std": 0.002821486325445
+        },
+        "auprc": {
+          "point": 0.7768837188691564,
+          "ci_lower": 0.7708754952006003,
+          "ci_upper": 0.782664561597343,
+          "boot_mean": 0.77683008786124,
+          "boot_std": 0.0030519793843815438
+        }
+      },
+      "hybrid_fusion": {
+        "auroc": {
+          "point": 0.8176114414368462,
+          "ci_lower": 0.8123642310057925,
+          "ci_upper": 0.8224063053258142,
+          "boot_mean": 0.8175949601686991,
+          "boot_std": 0.002522758086345479
+        },
+        "auprc": {
+          "point": 0.8217377492448008,
+          "ci_lower": 0.8160580657196128,
+          "ci_upper": 0.8272071755416045,
+          "boot_mean": 0.8217940592918614,
+          "boot_std": 0.00284735950040315
+        }
+      }
+    },
+    "warm_test": {
+      "logistic_regression": {
+        "auroc": {
+          "point": 0.7209610488147438,
+          "ci_lower": 0.7098153312093503,
+          "ci_upper": 0.730736257437211,
+          "boot_mean": 0.7208023503668212,
+          "boot_std": 0.005385401225086691
+        },
+        "auprc": {
+          "point": 0.7147255481359328,
+          "ci_lower": 0.7025834102660246,
+          "ci_upper": 0.7268786264962339,
+          "boot_mean": 0.7145682830430526,
+          "boot_std": 0.006219146672423701
+        }
+      },
+      "gat_only": {
+        "auroc": {
+          "point": 0.9386939288097013,
+          "ci_lower": 0.9339905711088358,
+          "ci_upper": 0.9430608998029429,
+          "boot_mean": 0.9386989612462286,
+          "boot_std": 0.002350458707263363
+        },
+        "auprc": {
+          "point": 0.9430447442684944,
+          "ci_lower": 0.9387101131506314,
+          "ci_upper": 0.9471956603378106,
+          "boot_mean": 0.9430503375581863,
+          "boot_std": 0.0021833098532301923
+        }
+      },
+      "rgcn_only": {
+        "auroc": {
+          "point": 0.9074779187820278,
+          "ci_lower": 0.9014513321274437,
+          "ci_upper": 0.9131208220504166,
+          "boot_mean": 0.9073084440099753,
+          "boot_std": 0.0029346181689292586
+        },
+        "auprc": {
+          "point": 0.906820320729615,
+          "ci_lower": 0.9001252030389478,
+          "ci_upper": 0.9129029156277761,
+          "boot_mean": 0.9066286990718263,
+          "boot_std": 0.0031983792785711764
+        }
+      },
+      "hybrid_fusion": {
+        "auroc": {
+          "point": 0.954996010099028,
+          "ci_lower": 0.9509662886071976,
+          "ci_upper": 0.9585935474203596,
+          "boot_mean": 0.9549286850214003,
+          "boot_std": 0.0019138551267089885
+        },
+        "auprc": {
+          "point": 0.9586522124887495,
+          "ci_lower": 0.9551848634799414,
+          "ci_upper": 0.9618844032798878,
+          "boot_mean": 0.9585959172821494,
+          "boot_std": 0.0017319446582688546
+        }
+      }
+    }
+  },
+  "paired_bootstrap_tests": {
+    "cold_test": {
+      "hybrid_fusion_vs_logistic_regression_auroc": {
+        "mean_diff": 0.21041648982960767,
+        "ci_lower": 0.2043060532688464,
+        "ci_upper": 0.21624325441326356,
+        "paired_t_statistic": 2193.1129861697004,
+        "p_value": 0.0,
+        "note": "Paired over matched stratified bootstrap resamples (B=1000)."
+      },
+      "hybrid_fusion_vs_logistic_regression_auprc": {
+        "mean_diff": 0.21041285416747393,
+        "ci_lower": 0.20359607045400813,
+        "ci_upper": 0.21678158340761075,
+        "paired_t_statistic": 1904.9773083653583,
+        "p_value": 0.0,
+        "note": "Paired over matched stratified bootstrap resamples (B=1000)."
+      },
+      "hybrid_fusion_vs_gat_only_auroc": {
+        "mean_diff": 0.007441505874992416,
+        "ci_lower": 0.005646476233154732,
+        "ci_upper": 0.009371902219706643,
+        "paired_t_statistic": 244.74876400103005,
+        "p_value": 0.0,
+        "note": "Paired over matched stratified bootstrap resamples (B=1000)."
+      },
+      "hybrid_fusion_vs_gat_only_auprc": {
+        "mean_diff": 0.0124348282575136,
+        "ci_lower": 0.010213810951169485,
+        "ci_upper": 0.014672806944988617,
+        "paired_t_statistic": 345.8095395464712,
+        "p_value": 0.0,
+        "note": "Paired over matched stratified bootstrap resamples (B=1000)."
+      },
+      "hybrid_fusion_vs_rgcn_only_auroc": {
+        "mean_diff": 0.04640448199751243,
+        "ci_lower": 0.043019317909731666,
+        "ci_upper": 0.049908730628554374,
+        "paired_t_statistic": 838.6489372406872,
+        "p_value": 0.0,
+        "note": "Paired over matched stratified bootstrap resamples (B=1000)."
+      },
+      "hybrid_fusion_vs_rgcn_only_auprc": {
+        "mean_diff": 0.044963971430621454,
+        "ci_lower": 0.04048503033425807,
+        "ci_upper": 0.0493296163021467,
+        "paired_t_statistic": 615.5039623400827,
+        "p_value": 0.0,
+        "note": "Paired over matched stratified bootstrap resamples (B=1000)."
+      }
+    },
+    "warm_test": {
+      "hybrid_fusion_vs_logistic_regression_auroc": {
+        "mean_diff": 0.23412633465457924,
+        "ci_lower": 0.2247200576067968,
+        "ci_upper": 0.24430626979341713,
+        "paired_t_statistic": 1443.5989979790659,
+        "p_value": 0.0,
+        "note": "Paired over matched stratified bootstrap resamples (B=1000)."
+      },
+      "hybrid_fusion_vs_logistic_regression_auprc": {
+        "mean_diff": 0.24402763423909682,
+        "ci_lower": 0.23202949353329191,
+        "ci_upper": 0.2558178569261983,
+        "paired_t_statistic": 1276.1619091541622,
+        "p_value": 0.0,
+        "note": "Paired over matched stratified bootstrap resamples (B=1000)."
+      },
+      "hybrid_fusion_vs_gat_only_auroc": {
+        "mean_diff": 0.016229723775171755,
+        "ci_lower": 0.013946245152359473,
+        "ci_upper": 0.018429976346011723,
+        "paired_t_statistic": 447.5762356226522,
+        "p_value": 0.0,
+        "note": "Paired over matched stratified bootstrap resamples (B=1000)."
+      },
+      "hybrid_fusion_vs_gat_only_auprc": {
+        "mean_diff": 0.015545579723963192,
+        "ci_lower": 0.0134233747223635,
+        "ci_upper": 0.017610335799960592,
+        "paired_t_statistic": 448.021016411794,
+        "p_value": 0.0,
+        "note": "Paired over matched stratified bootstrap resamples (B=1000)."
+      },
+      "hybrid_fusion_vs_rgcn_only_auroc": {
+        "mean_diff": 0.04762024101142503,
+        "ci_lower": 0.04365284769519297,
+        "ci_upper": 0.05188440109267391,
+        "paired_t_statistic": 713.2255301922728,
+        "p_value": 0.0,
+        "note": "Paired over matched stratified bootstrap resamples (B=1000)."
+      },
+      "hybrid_fusion_vs_rgcn_only_auprc": {
+        "mean_diff": 0.05196721821032318,
+        "ci_lower": 0.047210651563877416,
+        "ci_upper": 0.057013820157777825,
+        "paired_t_statistic": 642.7862644403473,
+        "p_value": 0.0,
+        "note": "Paired over matched stratified bootstrap resamples (B=1000)."
+      }
+    }
+  },
+  "wilson_score_cis": {
+    "cold_start_drug_fraction_96_of_645": {
+      "k": 96,
+      "n": 645,
+      "proportion": 0.14883720930232558,
+      "ci_lower": 0.1234506894101221,
+      "ci_upper": 0.17838184018292674,
+      "half_width": 0.027465575386402326
+    },
+    "warm_drug_fraction": {
+      "k": 549,
+      "n": 645,
+      "proportion": 0.8511627906976744,
+      "ci_lower": 0.8216181598170732,
+      "ci_upper": 0.876549310589878,
+      "half_width": 0.027465575386402326
+    },
+    "balanced_positive_pair_fraction_63473_of_126946": {
+      "k": 63473,
+      "n": 126946,
+      "proportion": 0.5,
+      "ci_lower": 0.4972495610225062,
+      "ci_upper": 0.5027504389774937,
+      "half_width": 0.002750438977493768
+    },
+    "balanced_negative_pair_fraction": {
+      "k": 63473,
+      "n": 126946,
+      "proportion": 0.5,
+      "ci_lower": 0.4972495610225062,
+      "ci_upper": 0.5027504389774937,
+      "half_width": 0.002750438977493768
+    },
+    "total_balanced_pairs_126946_halfwidth_at_p50": {
+      "k": 63473,
+      "n": 126946,
+      "proportion": 0.5,
+      "ci_lower": 0.4972495610225062,
+      "ci_upper": 0.5027504389774937,
+      "half_width": 0.002750438977493768
+    },
+    "cold_test_positive_fraction": {
+      "k": 13817,
+      "n": 26980,
+      "proportion": 0.5121200889547813,
+      "ci_lower": 0.5061543503344742,
+      "ci_upper": 0.5180823767081914,
+      "half_width": 0.00596401318685858
+    },
+    "cold_val_positive_fraction": {
+      "k": 4012,
+      "n": 8283,
+      "proportion": 0.4843655680309067,
+      "ci_lower": 0.47361284058002984,
+      "ci_upper": 0.4951327905163253,
+      "half_width": 0.01075997496814776
+    }
+  },
+  "multicollinearity": {
+    "n_samples": 26980,
+    "population": "cold test pairs",
+    "n_features": 17,
+    "features": [
+      "MolWt_pair_mean",
+      "MolWt_pair_absdiff",
+      "MolLogP_pair_mean",
+      "MolLogP_pair_absdiff",
+      "TPSA_pair_mean",
+      "TPSA_pair_absdiff",
+      "HDonors_pair_mean",
+      "HDonors_pair_absdiff",
+      "HAcceptors_pair_mean",
+      "HAcceptors_pair_absdiff",
+      "RotatableBonds_pair_mean",
+      "RotatableBonds_pair_absdiff",
+      "Tanimoto_ab",
+      "max_warm_min",
+      "max_warm_max",
+      "top5_warm_min",
+      "top5_warm_max"
+    ],
+    "max_vif": 21.69328935595446,
+    "max_vif_feature": "TPSA_pair_mean",
+    "n_features_vif_gt_10": 3,
+    "n_features_vif_gt_5": 8,
+    "top_10_vif": [
+      {
+        "feature": "TPSA_pair_mean",
+        "vif": 21.69328935595446,
+        "r2_against_other_features": 0.9539027953026628,
+        "max_abs_corr_with_other": 0.8925350317221956,
+        "most_correlated_feature": "HAcceptors_pair_mean"
+      },
+      {
+        "feature": "MolWt_pair_mean",
+        "vif": 11.262008421354917,
+        "r2_against_other_features": 0.9112058912952143,
+        "max_abs_corr_with_other": 0.8305841360539251,
+        "most_correlated_feature": "HAcceptors_pair_mean"
+      },
+      {
+        "feature": "TPSA_pair_absdiff",
+        "vif": 10.551805790851574,
+        "r2_against_other_features": 0.9052294915371736,
+        "max_abs_corr_with_other": 0.8684182484821336,
+        "most_correlated_feature": "HAcceptors_pair_absdiff"
+      },
+      {
+        "feature": "HAcceptors_pair_mean",
+        "vif": 9.954146670168527,
+        "r2_against_other_features": 0.8995393544886284,
+        "max_abs_corr_with_other": 0.8925350317221956,
+        "most_correlated_feature": "TPSA_pair_mean"
+      },
+      {
+        "feature": "HAcceptors_pair_absdiff",
+        "vif": 7.080092382537274,
+        "r2_against_other_features": 0.8587589051145075,
+        "max_abs_corr_with_other": 0.8684182484821336,
+        "most_correlated_feature": "TPSA_pair_absdiff"
+      },
+      {
+        "feature": "HDonors_pair_mean",
+        "vif": 6.6162325177807775,
+        "r2_against_other_features": 0.8488565815496126,
+        "max_abs_corr_with_other": 0.8588805858317384,
+        "most_correlated_feature": "TPSA_pair_mean"
+      },
+      {
+        "feature": "MolLogP_pair_mean",
+        "vif": 5.486058483751898,
+        "r2_against_other_features": 0.8177197704031578,
+        "max_abs_corr_with_other": 0.6351703325740895,
+        "most_correlated_feature": "MolLogP_pair_absdiff"
+      },
+      {
+        "feature": "HDonors_pair_absdiff",
+        "vif": 5.241781360995886,
+        "r2_against_other_features": 0.8092251600875604,
+        "max_abs_corr_with_other": 0.8157342095223233,
+        "most_correlated_feature": "TPSA_pair_absdiff"
+      },
+      {
+        "feature": "MolWt_pair_absdiff",
+        "vif": 4.557096777251903,
+        "r2_against_other_features": 0.7805620444595788,
+        "max_abs_corr_with_other": 0.7723289776233959,
+        "most_correlated_feature": "HAcceptors_pair_absdiff"
+      },
+      {
+        "feature": "RotatableBonds_pair_mean",
+        "vif": 3.6157584445282973,
+        "r2_against_other_features": 0.7234328522378775,
+        "max_abs_corr_with_other": 0.7788368471375724,
+        "most_correlated_feature": "MolWt_pair_mean"
+      }
+    ]
+  },
+  "residual_diagnostics": {
+    "Logistic Regression": {
+      "n": 26980,
+      "mean_residual": 0.007123007182497186,
+      "std_residual": 0.5032726433034337,
+      "skewness": -0.022326995890478554,
+      "mae": 0.46260057612967087,
+      "rmse": 0.5033137221555387,
+      "brier_score": 0.25332470291006287,
+      "quantiles": {
+        "p05": -0.7304741233587265,
+        "p25": -0.4553986191749573,
+        "p50": 0.11263123154640198,
+        "p75": 0.4547795206308365,
+        "p95": 0.7340618923306464
+      }
+    },
+    "NEXUSDDI (hybrid)": {
+      "n": 26980,
+      "mean_residual": 0.05867911842664448,
+      "std_residual": 0.43976614746743975,
+      "skewness": 0.1312996255680089,
+      "mae": 0.2883979777339722,
+      "rmse": 0.4436556495047396,
+      "brier_score": 0.19683033533747238,
+      "quantiles": {
+        "p05": -0.7821576088666916,
+        "p25": -0.07767252810299397,
+        "p50": 1.1444091796875e-05,
+        "p75": 0.20411869883537292,
+        "p95": 0.9261291857808827
+      }
+    }
+  },
+  "residual_diagnostics_warm_test": {
+    "Logistic Regression": {
+      "mean_residual": -0.0020344963392716067,
+      "mae": 0.42523375308850014,
+      "brier_score": 0.21274885201787236,
+      "skewness": 0.015719883345834147
+    },
+    "NEXUSDDI (hybrid)": {
+      "mean_residual": -0.004193883164635173,
+      "mae": 0.16015078041234784,
+      "brier_score": 0.08563249721606107,
+      "skewness": 0.17713503299909333
+    }
+  },
+  "specification_limits": {
+    "alert_cutoff": 0.36,
+    "NEXUSDDI_cold_test": {
+      "all_pass": true,
+      "checks": [
+        {
+          "metric": "auroc",
+          "direction": ">=",
+          "target": 0.8,
+          "description": "Discrimination on cold test",
+          "measured": 0.8176114414368462,
+          "pass": true
+        },
+        {
+          "metric": "auprc",
+          "direction": ">=",
+          "target": 0.8,
+          "description": "PRC on balanced cold test",
+          "measured": 0.8217377492448008,
+          "pass": true
+        },
+        {
+          "metric": "f1_at_threshold",
+          "direction": ">=",
+          "target": 0.7,
+          "description": "F1 at alert cutoff",
+          "measured": 0.7423773751657092,
+          "pass": true
+        },
+        {
+          "metric": "recall_at_threshold",
+          "direction": ">=",
+          "target": 0.7,
+          "description": "Sensitivity at alert cutoff",
+          "measured": 0.7295360787435767,
+          "pass": true
+        },
+        {
+          "metric": "false_negative_rate_at_threshold",
+          "direction": "<=",
+          "target": 0.3,
+          "description": "Missed DDI rate at alert cutoff",
+          "measured": 0.27046392125642327,
+          "pass": true
+        },
+        {
+          "metric": "brier",
+          "direction": "<=",
+          "target": 0.22,
+          "description": "Probability calibration / Brier score",
+          "measured": 0.19683033533747238,
+          "pass": true
+        }
+      ]
+    },
+    "NEXUSDDI_warm_test": {
+      "all_pass": true,
+      "checks": [
+        {
+          "metric": "auroc",
+          "direction": ">=",
+          "target": 0.8,
+          "description": "Discrimination on cold test",
+          "measured": 0.954996010099028,
+          "pass": true
+        },
+        {
+          "metric": "auprc",
+          "direction": ">=",
+          "target": 0.8,
+          "description": "PRC on balanced cold test",
+          "measured": 0.9586522124887495,
+          "pass": true
+        },
+        {
+          "metric": "f1_at_threshold",
+          "direction": ">=",
+          "target": 0.7,
+          "description": "F1 at alert cutoff",
+          "measured": 0.875578947368421,
+          "pass": true
+        },
+        {
+          "metric": "recall_at_threshold",
+          "direction": ">=",
+          "target": 0.7,
+          "description": "Sensitivity at alert cutoff",
+          "measured": 0.9110624315443593,
+          "pass": true
+        },
+        {
+          "metric": "false_negative_rate_at_threshold",
+          "direction": "<=",
+          "target": 0.3,
+          "description": "Missed DDI rate at alert cutoff",
+          "measured": 0.08893756845564074,
+          "pass": true
+        },
+        {
+          "metric": "brier",
+          "direction": "<=",
+          "target": 0.22,
+          "description": "Probability calibration / Brier score",
+          "measured": 0.08563249721606107,
+          "pass": true
+        }
+      ]
+    }
+  },
+  "forest_plot_rows": [
+    {
+      "label": "Logistic Regression \u2014 Cold test",
+      "model": "logistic_regression",
+      "split": "cold_test",
+      "auroc": 0.6070216618150898,
+      "auroc_lo": 0.6010233087787313,
+      "auroc_hi": 0.6137615782538921,
+      "auprc": 0.6110367477094827,
+      "auprc_lo": 0.6045087154928218,
+      "auprc_hi": 0.6185059892189906,
+      "is_crossdb": false
+    },
+    {
+      "label": "gat_only \u2014 Cold test",
+      "model": "gat_only",
+      "split": "cold_test",
+      "auroc": 0.8101407738692805,
+      "auroc_lo": 0.8049162131505367,
+      "auroc_hi": 0.8151860656374655,
+      "auprc": 0.8092913029791621,
+      "auprc_lo": 0.8034373238811712,
+      "auprc_hi": 0.8150247163046263,
+      "is_crossdb": false
+    },
+    {
+      "label": "rgcn_only \u2014 Cold test",
+      "model": "rgcn_only",
+      "split": "cold_test",
+      "auroc": 0.7712606275501734,
+      "auroc_lo": 0.7657655300901968,
+      "auroc_hi": 0.7767701356018035,
+      "auprc": 0.7768837188691564,
+      "auprc_lo": 0.7708754952006003,
+      "auprc_hi": 0.782664561597343,
+      "is_crossdb": false
+    },
+    {
+      "label": "NEXUSDDI (hybrid) \u2014 Cold test",
+      "model": "hybrid_fusion",
+      "split": "cold_test",
+      "auroc": 0.8176114414368462,
+      "auroc_lo": 0.8123642310057925,
+      "auroc_hi": 0.8224063053258142,
+      "auprc": 0.8217377492448008,
+      "auprc_lo": 0.8160580657196128,
+      "auprc_hi": 0.8272071755416045,
+      "is_crossdb": false
+    },
+    {
+      "label": "Logistic Regression \u2014 Warm test",
+      "model": "logistic_regression",
+      "split": "warm_test",
+      "auroc": 0.7209610488147438,
+      "auroc_lo": 0.7098153312093503,
+      "auroc_hi": 0.730736257437211,
+      "auprc": 0.7147255481359328,
+      "auprc_lo": 0.7025834102660246,
+      "auprc_hi": 0.7268786264962339,
+      "is_crossdb": false
+    },
+    {
+      "label": "gat_only \u2014 Warm test",
+      "model": "gat_only",
+      "split": "warm_test",
+      "auroc": 0.9386939288097013,
+      "auroc_lo": 0.9339905711088358,
+      "auroc_hi": 0.9430608998029429,
+      "auprc": 0.9430447442684944,
+      "auprc_lo": 0.9387101131506314,
+      "auprc_hi": 0.9471956603378106,
+      "is_crossdb": false
+    },
+    {
+      "label": "rgcn_only \u2014 Warm test",
+      "model": "rgcn_only",
+      "split": "warm_test",
+      "auroc": 0.9074779187820278,
+      "auroc_lo": 0.9014513321274437,
+      "auroc_hi": 0.9131208220504166,
+      "auprc": 0.906820320729615,
+      "auprc_lo": 0.9001252030389478,
+      "auprc_hi": 0.9129029156277761,
+      "is_crossdb": false
+    },
+    {
+      "label": "NEXUSDDI (hybrid) \u2014 Warm test",
+      "model": "hybrid_fusion",
+      "split": "warm_test",
+      "auroc": 0.954996010099028,
+      "auroc_lo": 0.9509662886071976,
+      "auroc_hi": 0.9585935474203596,
+      "auprc": 0.9586522124887495,
+      "auprc_lo": 0.9551848634799414,
+      "auprc_hi": 0.9618844032798878,
+      "is_crossdb": false
+    },
+    {
+      "label": "Cross-DB blind raw (frozen BioSNAP hybrid)",
+      "model": "cross_db",
+      "split": "external",
+      "auroc": 0.5337159227540687,
+      "auroc_lo": 0.5319417135060586,
+      "auroc_hi": 0.535777270359555,
+      "auprc": 0.6019292912528029,
+      "auprc_lo": 0.6003474277898627,
+      "auprc_hi": 0.6038787685872583,
+      "is_crossdb": true,
+      "is_crossdb_blind": true
+    },
+    {
+      "label": "Cross-DB blind raw \u2014 GAT-only",
+      "model": "cross_db_gat_only",
+      "split": "external",
+      "auroc": 0.5351119210382361,
+      "auroc_lo": 0.5332460513087482,
+      "auroc_hi": 0.5370994700561011,
+      "auprc": 0.6026478406146107,
+      "auprc_lo": 0.6006594025492273,
+      "auprc_hi": 0.6044445653923655,
+      "is_crossdb": true,
+      "is_crossdb_blind": true
+    },
+    {
+      "label": "Cross-DB blind strict unseen-pair (hybrid)",
+      "model": "cross_db",
+      "split": "strict_unseen_pair",
+      "auroc": 0.5303167524284574,
+      "auroc_lo": 0.5283782902644822,
+      "auroc_hi": 0.5323784030041833,
+      "auprc": 0.5904299347913382,
+      "auprc_lo": 0.5887951752459334,
+      "auprc_hi": 0.5922242574373994,
+      "is_crossdb": true,
+      "is_crossdb_blind": true
+    },
+    {
+      "label": "Cross-DB blind strict unseen-pair \u2014 GAT-only",
+      "model": "cross_db_gat_only",
+      "split": "strict_unseen_pair",
+      "auroc": 0.5318276702959649,
+      "auroc_lo": 0.5297037585607881,
+      "auroc_hi": 0.5337230404429116,
+      "auprc": 0.5910810652529992,
+      "auprc_lo": 0.5891511362117572,
+      "auprc_hi": 0.5930371344610555,
+      "is_crossdb": true,
+      "is_crossdb_blind": true
+    },
+    {
+      "label": "Cross-DB mixed adapted (drug-disjoint, overall)",
+      "model": "cross_db_mixed",
+      "split": "mixed_test_overall",
+      "auroc": 0.7286598770534807,
+      "auroc_lo": 0.7261451131535038,
+      "auroc_hi": 0.7308722022563935,
+      "auprc": 0.7572340795088173,
+      "auprc_lo": 0.7544919376398767,
+      "auprc_hi": 0.7597366060542223,
+      "is_crossdb": true,
+      "is_crossdb_blind": false
+    },
+    {
+      "label": "Cross-DB mixed adapted \u2014 external subset",
+      "model": "cross_db_mixed",
+      "split": "mixed_test_external",
+      "auroc": 0.7335757639839351,
+      "auroc_lo": 0.7305954592286557,
+      "auroc_hi": 0.7362993723584251,
+      "auprc": 0.7839667311591437,
+      "auprc_lo": 0.7811881328467543,
+      "auprc_hi": 0.7866534086983186,
+      "is_crossdb": true,
+      "is_crossdb_blind": false
+    },
+    {
+      "label": "Cross-DB mixed adapted \u2014 BioSNAP subset",
+      "model": "cross_db_mixed",
+      "split": "mixed_test_biosnap",
+      "auroc": 0.7130824340412403,
+      "auroc_lo": 0.7080923800520601,
+      "auroc_hi": 0.7178933483561347,
+      "auprc": 0.6600693756460082,
+      "auprc_lo": 0.6540415413225384,
+      "auprc_hi": 0.6661338189651481,
+      "is_crossdb": true,
+      "is_crossdb_blind": false
+    }
+  ],
+  "cross_db_overlap_audit": {
+    "external_rows": 337333,
+    "external_unique_canonical_pairs": 337333,
+    "biosnap_all": {
+      "overlap_pairs": 14182,
+      "overlap_pct_of_external": 4.2041543519311775,
+      "overlap_pct_of_biosnap_split": 11.171679296708836,
+      "biosnap_split_rows": 126946
+    },
+    "biosnap_train_cold": {
+      "overlap_pairs": 9776,
+      "overlap_pct_of_external": 2.8980265790776474,
+      "overlap_pct_of_biosnap_split": 10.662827350762955,
+      "biosnap_split_rows": 91683
+    },
+    "biosnap_val_cold": {
+      "overlap_pairs": 1007,
+      "overlap_pct_of_external": 0.29851808153960624,
+      "overlap_pct_of_biosnap_split": 12.157430882530484,
+      "biosnap_split_rows": 8283
+    },
+    "biosnap_test_cold": {
+      "overlap_pairs": 3399,
+      "overlap_pct_of_external": 1.0076096913139243,
+      "overlap_pct_of_biosnap_split": 12.59822090437361,
+      "biosnap_split_rows": 26980
+    },
+    "biosnap_warm_val": {
+      "overlap_pairs": 979,
+      "overlap_pct_of_external": 0.2902176780807096,
+      "overlap_pct_of_biosnap_split": 10.679611650485437,
+      "biosnap_split_rows": 9167
+    },
+    "biosnap_warm_test": {
+      "overlap_pairs": 1011,
+      "overlap_pct_of_external": 0.29970385346230577,
+      "overlap_pct_of_biosnap_split": 11.025081788440566,
+      "biosnap_split_rows": 9170
+    },
+    "label_breakdown_all_biosnap_overlap": {
+      "same_label": 8348,
+      "opposite_label_conflicts": 5834,
+      "biosnap_pos_external_neg": 1856,
+      "biosnap_neg_external_pos": 3978,
+      "rows_outside_overlap": 323151,
+      "strict_unseen_pair_rows": 323151,
+      "strict_unseen_pair_pct_of_external": 95.79584564806882
+    }
+  },
+  "cross_db_blind_paired_tests": {
+    "raw_all_external_point_metrics": {
+      "hybrid": {
+        "auroc": 0.5337159227540687,
+        "auprc": 0.6019292912528029,
+        "auroc_ci": [
+          0.5319417135060586,
+          0.535777270359555
+        ],
+        "auprc_ci": [
+          0.6003474277898627,
+          0.6038787685872583
+        ]
+      },
+      "gat_only": {
+        "auroc": 0.5351119210382361,
+        "auprc": 0.6026478406146107,
+        "auroc_ci": [
+          0.5332460513087482,
+          0.5370994700561011
+        ],
+        "auprc_ci": [
+          0.6006594025492273,
+          0.6044445653923655
+        ]
+      }
+    },
+    "paired_hybrid_vs_gat_only": {
+      "auroc": {
+        "a_point": 0.5337159227540687,
+        "b_point": 0.5351119210382361,
+        "delta_mean": 0.0013865679823224291,
+        "delta_median": 0.0013855487503433572,
+        "delta_ci_lower": 0.000954184507644476,
+        "delta_ci_upper": 0.001813891661140146,
+        "a_ci_lower": 0.531595382763287,
+        "a_ci_upper": 0.5356309582157801,
+        "b_ci_lower": 0.5330020626876251,
+        "b_ci_upper": 0.5369484677173268,
+        "p_value_bootstrap_two_sided": 0.0,
+        "n_boot": 1000,
+        "delta_point": 0.0013959982841674767,
+        "delong": {
+          "auc_a": 0.5337159227540687,
+          "auc_b": 0.535111921038236,
+          "delta_b_minus_a": 0.0013959982841673657,
+          "z_statistic": 6.213666227644494,
+          "p_value": 5.176241657522951e-10,
+          "var_delta": 5.047472098101405e-08,
+          "method": "paired DeLong test for correlated ROC AUCs"
+        }
+      },
+      "auprc": {
+        "a_point": 0.6019292912528029,
+        "b_point": 0.6026478406146107,
+        "delta_mean": 0.000699270137460749,
+        "delta_median": 0.0006964505061861637,
+        "delta_ci_lower": 0.00028978718434167773,
+        "delta_ci_upper": 0.0011311207066634853,
+        "a_ci_lower": 0.6001232276638838,
+        "a_ci_upper": 0.6037035557248609,
+        "b_ci_lower": 0.6007914984110821,
+        "b_ci_upper": 0.6044015889383495,
+        "p_value_bootstrap_two_sided": 0.002,
+        "n_boot": 1000,
+        "delta_point": 0.0007185493618078187
+      }
+    }
+  },
+  "cross_db_blind_slice_metrics": {
+    "both_seen": {
+      "label": "Both drugs seen in BioSNAP",
+      "n": 21437,
+      "positives": 15555,
+      "positive_rate": 0.725614591593973,
+      "hybrid": {
+        "n": 21437,
+        "positives": 15555,
+        "negatives": 5882,
+        "positive_rate": 0.725614591593973,
+        "auroc": 0.5629635701639366,
+        "auprc": 0.7632930682889059,
+        "prevalence_baseline_auprc": 0.725614591593973,
+        "auprc_excess_over_prevalence": 0.03767847669493285,
+        "auprc_normalized_excess": 0.13731953500667723,
+        "at_0.50": {
+          "threshold": 0.5,
+          "n": 21437,
+          "tp": 7027,
+          "tn": 3714,
+          "fp": 2168,
+          "fn": 8528,
+          "accuracy": 0.5010495871623828,
+          "precision": 0.7642196846112017,
+          "recall": 0.45175184828029574,
+          "specificity": 0.6314178850731044,
+          "f1": 0.5678383838383838,
+          "fpr": 0.36858211492689563,
+          "fnr": 0.5482481517197043
+        },
+        "at_0.36": {
+          "threshold": 0.36,
+          "n": 21437,
+          "tp": 7855,
+          "tn": 3416,
+          "fp": 2466,
+          "fn": 7700,
+          "accuracy": 0.5257731958762887,
+          "precision": 0.7610696637922681,
+          "recall": 0.5049823207971713,
+          "specificity": 0.5807548452907174,
+          "f1": 0.6071262946359561,
+          "fpr": 0.41924515470928253,
+          "fnr": 0.4950176792028287
+        },
+        "precision_at_threshold": 0.7610696637922681,
+        "recall_at_threshold": 0.5049823207971713,
+        "specificity_at_threshold": 0.5807548452907174,
+        "f1_at_threshold": 0.6071262946359561,
+        "accuracy_at_threshold": 0.5257731958762887,
+        "false_positive_rate_at_threshold": 0.41924515470928253,
+        "false_negative_rate_at_threshold": 0.4950176792028287,
+        "threshold_used": 0.36,
+        "pr_optimal_f1_oracle_diagnostic": {
+          "threshold": 4.689323031925596e-05,
+          "precision": 0.725614591593973,
+          "recall": 1.0,
+          "specificity": 0.0,
+          "f1": 0.8409926470588235,
+          "accuracy": 0.725614591593973,
+          "fpr": 1.0,
+          "fnr": 0.0,
+          "note": "Threshold chosen on this same evaluation slice (oracle diagnostic only; not deployment-safe)."
+        },
+        "auroc_ci_lower": 0.5534320986854839,
+        "auroc_ci_upper": 0.5707702053653274,
+        "auprc_ci_lower": 0.7571881514635621,
+        "auprc_ci_upper": 0.7690237365609414,
+        "n_boot": 300
+      },
+      "gat_only": {
+        "n": 21437,
+        "positives": 15555,
+        "negatives": 5882,
+        "positive_rate": 0.725614591593973,
+        "auroc": 0.5525497814021846,
+        "auprc": 0.7600995139901368,
+        "prevalence_baseline_auprc": 0.725614591593973,
+        "auprc_excess_over_prevalence": 0.03448492239616374,
+        "auprc_normalized_excess": 0.12568059867503606,
+        "at_0.50": {
+          "threshold": 0.5,
+          "n": 21437,
+          "tp": 7229,
+          "tn": 3572,
+          "fp": 2310,
+          "fn": 8326,
+          "accuracy": 0.5038484862620702,
+          "precision": 0.7578362511793689,
+          "recall": 0.4647380263580842,
+          "specificity": 0.6072764365861951,
+          "f1": 0.5761536622300152,
+          "fpr": 0.3927235634138048,
+          "fnr": 0.5352619736419157
+        },
+        "at_0.36": {
+          "threshold": 0.36,
+          "n": 21437,
+          "tp": 8568,
+          "tn": 3095,
+          "fp": 2787,
+          "fn": 6987,
+          "accuracy": 0.5440593366609133,
+          "precision": 0.7545574636723911,
+          "recall": 0.5508196721311476,
+          "specificity": 0.5261815708942537,
+          "f1": 0.6367892976588628,
+          "fpr": 0.47381842910574634,
+          "fnr": 0.4491803278688525
+        },
+        "precision_at_threshold": 0.7545574636723911,
+        "recall_at_threshold": 0.5508196721311476,
+        "specificity_at_threshold": 0.5261815708942537,
+        "f1_at_threshold": 0.6367892976588628,
+        "accuracy_at_threshold": 0.5440593366609133,
+        "false_positive_rate_at_threshold": 0.47381842910574634,
+        "false_negative_rate_at_threshold": 0.4491803278688525,
+        "threshold_used": 0.36,
+        "pr_optimal_f1_oracle_diagnostic": {
+          "threshold": 0.00012696093472186476,
+          "precision": 0.725614591593973,
+          "recall": 1.0,
+          "specificity": 0.0,
+          "f1": 0.8409926470588235,
+          "accuracy": 0.725614591593973,
+          "fpr": 1.0,
+          "fnr": 0.0,
+          "note": "Threshold chosen on this same evaluation slice (oracle diagnostic only; not deployment-safe)."
+        },
+        "auroc_ci_lower": 0.5437447130707624,
+        "auroc_ci_upper": 0.5610728661479252,
+        "auprc_ci_lower": 0.7540037621334865,
+        "auprc_ci_upper": 0.7652903324718152,
+        "n_boot": 300
+      }
+    },
+    "one_seen": {
+      "label": "Exactly one drug seen in BioSNAP",
+      "n": 127472,
+      "positives": 77645,
+      "positive_rate": 0.6091141584034141,
+      "hybrid": {
+        "n": 127472,
+        "positives": 77645,
+        "negatives": 49827,
+        "positive_rate": 0.6091141584034141,
+        "auroc": 0.5405733003556592,
+        "auprc": 0.6421488383712395,
+        "prevalence_baseline_auprc": 0.6091141584034141,
+        "auprc_excess_over_prevalence": 0.03303467996782539,
+        "auprc_normalized_excess": 0.08451234721854893,
+        "at_0.50": {
+          "threshold": 0.5,
+          "n": 127472,
+          "tp": 34947,
+          "tn": 30273,
+          "fp": 19554,
+          "fn": 42698,
+          "accuracy": 0.511641772310782,
+          "precision": 0.6412175923377552,
+          "recall": 0.4500869341232533,
+          "specificity": 0.6075621650912156,
+          "f1": 0.5289149879678537,
+          "fpr": 0.39243783490878437,
+          "fnr": 0.5499130658767467
+        },
+        "at_0.36": {
+          "threshold": 0.36,
+          "n": 127472,
+          "tp": 39718,
+          "tn": 27112,
+          "fp": 22715,
+          "fn": 37927,
+          "accuracy": 0.5242719969875738,
+          "precision": 0.6361699742123557,
+          "recall": 0.5115332603516002,
+          "specificity": 0.5441226644188893,
+          "f1": 0.5670840531703766,
+          "fpr": 0.45587733558111065,
+          "fnr": 0.48846673964839976
+        },
+        "precision_at_threshold": 0.6361699742123557,
+        "recall_at_threshold": 0.5115332603516002,
+        "specificity_at_threshold": 0.5441226644188893,
+        "f1_at_threshold": 0.5670840531703766,
+        "accuracy_at_threshold": 0.5242719969875738,
+        "false_positive_rate_at_threshold": 0.45587733558111065,
+        "false_negative_rate_at_threshold": 0.48846673964839976,
+        "threshold_used": 0.36,
+        "pr_optimal_f1_oracle_diagnostic": {
+          "threshold": 0.00013568798021879047,
+          "precision": 0.6091141584034141,
+          "recall": 1.0,
+          "specificity": 0.0,
+          "f1": 0.757080105500763,
+          "accuracy": 0.6091141584034141,
+          "fpr": 1.0,
+          "fnr": 0.0,
+          "note": "Threshold chosen on this same evaluation slice (oracle diagnostic only; not deployment-safe)."
+        },
+        "auroc_ci_lower": 0.5371743422724952,
+        "auroc_ci_upper": 0.5440506527431975,
+        "auprc_ci_lower": 0.6394515557454766,
+        "auprc_ci_upper": 0.6449980769749739,
+        "n_boot": 300
+      },
+      "gat_only": {
+        "n": 127472,
+        "positives": 77645,
+        "negatives": 49827,
+        "positive_rate": 0.6091141584034141,
+        "auroc": 0.538265861662536,
+        "auprc": 0.6414754436745383,
+        "prevalence_baseline_auprc": 0.6091141584034141,
+        "auprc_excess_over_prevalence": 0.03236128527112425,
+        "auprc_normalized_excess": 0.0827896071623969,
+        "at_0.50": {
+          "threshold": 0.5,
+          "n": 127472,
+          "tp": 35921,
+          "tn": 29461,
+          "fp": 20366,
+          "fn": 41724,
+          "accuracy": 0.5129126396385089,
+          "precision": 0.6381757777106615,
+          "recall": 0.4626312061304656,
+          "specificity": 0.591265779597407,
+          "f1": 0.5364065346593794,
+          "fpr": 0.408734220402593,
+          "fnr": 0.5373687938695344
+        },
+        "at_0.36": {
+          "threshold": 0.36,
+          "n": 127472,
+          "tp": 44212,
+          "tn": 24144,
+          "fp": 25683,
+          "fn": 33433,
+          "accuracy": 0.536243253420359,
+          "precision": 0.6325488232348523,
+          "recall": 0.5694120677442205,
+          "specificity": 0.48455656571738215,
+          "f1": 0.5993222177036736,
+          "fpr": 0.5154434342826179,
+          "fnr": 0.4305879322557795
+        },
+        "precision_at_threshold": 0.6325488232348523,
+        "recall_at_threshold": 0.5694120677442205,
+        "specificity_at_threshold": 0.48455656571738215,
+        "f1_at_threshold": 0.5993222177036736,
+        "accuracy_at_threshold": 0.536243253420359,
+        "false_positive_rate_at_threshold": 0.5154434342826179,
+        "false_negative_rate_at_threshold": 0.4305879322557795,
+        "threshold_used": 0.36,
+        "pr_optimal_f1_oracle_diagnostic": {
+          "threshold": 0.00013240774569567293,
+          "precision": 0.6091141584034141,
+          "recall": 1.0,
+          "specificity": 0.0,
+          "f1": 0.757080105500763,
+          "accuracy": 0.6091141584034141,
+          "fpr": 1.0,
+          "fnr": 0.0,
+          "note": "Threshold chosen on this same evaluation slice (oracle diagnostic only; not deployment-safe)."
+        },
+        "auroc_ci_lower": 0.5349770492755342,
+        "auroc_ci_upper": 0.5411688617321321,
+        "auprc_ci_lower": 0.6388237455899669,
+        "auprc_ci_upper": 0.644287248833043,
+        "n_boot": 300
+      }
+    },
+    "none_seen": {
+      "label": "Both drugs unseen in BioSNAP (cold-start)",
+      "n": 188424,
+      "positives": 98202,
+      "positive_rate": 0.5211756464144695,
+      "hybrid": {
+        "n": 188424,
+        "positives": 98202,
+        "negatives": 90222,
+        "positive_rate": 0.5211756464144695,
+        "auroc": 0.5330226239933844,
+        "auprc": 0.5523357852210347,
+        "prevalence_baseline_auprc": 0.5211756464144695,
+        "auprc_excess_over_prevalence": 0.031160138806565207,
+        "auprc_normalized_excess": 0.06507634495453705,
+        "at_0.50": {
+          "threshold": 0.5,
+          "n": 188424,
+          "tp": 45060,
+          "tn": 53184,
+          "fp": 37038,
+          "fn": 53142,
+          "accuracy": 0.5213985479556744,
+          "precision": 0.5488562449755171,
+          "recall": 0.4588501252520315,
+          "specificity": 0.589479284431735,
+          "f1": 0.4998336106489185,
+          "fpr": 0.41052071556826497,
+          "fnr": 0.5411498747479685
+        },
+        "at_0.36": {
+          "threshold": 0.36,
+          "n": 188424,
+          "tp": 57541,
+          "tn": 41153,
+          "fp": 49069,
+          "fn": 40661,
+          "accuracy": 0.5237867787542988,
+          "precision": 0.5397336084795047,
+          "recall": 0.585945296429808,
+          "specificity": 0.4561304338188025,
+          "f1": 0.5618909048297952,
+          "fpr": 0.5438695661811975,
+          "fnr": 0.41405470357019203
+        },
+        "precision_at_threshold": 0.5397336084795047,
+        "recall_at_threshold": 0.585945296429808,
+        "specificity_at_threshold": 0.4561304338188025,
+        "f1_at_threshold": 0.5618909048297952,
+        "accuracy_at_threshold": 0.5237867787542988,
+        "false_positive_rate_at_threshold": 0.5438695661811975,
+        "false_negative_rate_at_threshold": 0.41405470357019203,
+        "threshold_used": 0.36,
+        "pr_optimal_f1_oracle_diagnostic": {
+          "threshold": 0.001024140976369381,
+          "precision": 0.5215778396649589,
+          "recall": 0.9993482821123806,
+          "specificity": 0.0022610893130278645,
+          "f1": 0.6854217448089454,
+          "accuracy": 0.5219186515518193,
+          "fpr": 0.9977389106869722,
+          "fnr": 0.0006517178876193967,
+          "note": "Threshold chosen on this same evaluation slice (oracle diagnostic only; not deployment-safe)."
+        },
+        "auroc_ci_lower": 0.5308140564079079,
+        "auroc_ci_upper": 0.5357549974221479,
+        "auprc_ci_lower": 0.5500865433895714,
+        "auprc_ci_upper": 0.5548365240030354,
+        "n_boot": 300
+      },
+      "gat_only": {
+        "n": 188424,
+        "positives": 98202,
+        "negatives": 90222,
+        "positive_rate": 0.5211756464144695,
+        "auroc": 0.5330226239933844,
+        "auprc": 0.5523357852210347,
+        "prevalence_baseline_auprc": 0.5211756464144695,
+        "auprc_excess_over_prevalence": 0.031160138806565207,
+        "auprc_normalized_excess": 0.06507634495453705,
+        "at_0.50": {
+          "threshold": 0.5,
+          "n": 188424,
+          "tp": 45060,
+          "tn": 53184,
+          "fp": 37038,
+          "fn": 53142,
+          "accuracy": 0.5213985479556744,
+          "precision": 0.5488562449755171,
+          "recall": 0.4588501252520315,
+          "specificity": 0.589479284431735,
+          "f1": 0.4998336106489185,
+          "fpr": 0.41052071556826497,
+          "fnr": 0.5411498747479685
+        },
+        "at_0.36": {
+          "threshold": 0.36,
+          "n": 188424,
+          "tp": 57541,
+          "tn": 41153,
+          "fp": 49069,
+          "fn": 40661,
+          "accuracy": 0.5237867787542988,
+          "precision": 0.5397336084795047,
+          "recall": 0.585945296429808,
+          "specificity": 0.4561304338188025,
+          "f1": 0.5618909048297952,
+          "fpr": 0.5438695661811975,
+          "fnr": 0.41405470357019203
+        },
+        "precision_at_threshold": 0.5397336084795047,
+        "recall_at_threshold": 0.585945296429808,
+        "specificity_at_threshold": 0.4561304338188025,
+        "f1_at_threshold": 0.5618909048297952,
+        "accuracy_at_threshold": 0.5237867787542988,
+        "false_positive_rate_at_threshold": 0.5438695661811975,
+        "false_negative_rate_at_threshold": 0.41405470357019203,
+        "threshold_used": 0.36,
+        "pr_optimal_f1_oracle_diagnostic": {
+          "threshold": 0.001024140976369381,
+          "precision": 0.5215778396649589,
+          "recall": 0.9993482821123806,
+          "specificity": 0.0022610893130278645,
+          "f1": 0.6854217448089454,
+          "accuracy": 0.5219186515518193,
+          "fpr": 0.9977389106869722,
+          "fnr": 0.0006517178876193967,
+          "note": "Threshold chosen on this same evaluation slice (oracle diagnostic only; not deployment-safe)."
+        },
+        "auroc_ci_lower": 0.5302912377648364,
+        "auroc_ci_upper": 0.5356445265075112,
+        "auprc_ci_lower": 0.5498779568687593,
+        "auprc_ci_upper": 0.5550035760432369,
+        "n_boot": 300
+      }
+    },
+    "strict_unseen_pair": {
+      "label": "Strict unseen-pair external subset",
+      "n": 323151,
+      "positives": 180837,
+      "positive_rate": 0.5596052619363703,
+      "hybrid": {
+        "n": 323151,
+        "positives": 180837,
+        "negatives": 142314,
+        "positive_rate": 0.5596052619363703,
+        "auroc": 0.5303167524284574,
+        "auprc": 0.5904299347913382,
+        "prevalence_baseline_auprc": 0.5596052619363703,
+        "auprc_excess_over_prevalence": 0.030824672854967927,
+        "auprc_normalized_excess": 0.06999328146040264,
+        "at_0.50": {
+          "threshold": 0.5,
+          "n": 323151,
+          "tp": 80820,
+          "tn": 85395,
+          "fp": 56919,
+          "fn": 100017,
+          "accuracy": 0.514357065272891,
+          "precision": 0.5867619192821205,
+          "recall": 0.44692181356691385,
+          "specificity": 0.6000463763227792,
+          "f1": 0.5073828536989604,
+          "fpr": 0.3999536236772208,
+          "fnr": 0.5530781864330861
+        },
+        "at_0.36": {
+          "threshold": 0.36,
+          "n": 323151,
+          "tp": 98385,
+          "tn": 70060,
+          "fp": 72254,
+          "fn": 82452,
+          "accuracy": 0.5212578639707134,
+          "precision": 0.5765680764655208,
+          "recall": 0.5440534846298047,
+          "specificity": 0.49229169301685005,
+          "f1": 0.5598390786284126,
+          "fpr": 0.50770830698315,
+          "fnr": 0.45594651537019526
+        },
+        "precision_at_threshold": 0.5765680764655208,
+        "recall_at_threshold": 0.5440534846298047,
+        "specificity_at_threshold": 0.49229169301685005,
+        "f1_at_threshold": 0.5598390786284126,
+        "accuracy_at_threshold": 0.5212578639707134,
+        "false_positive_rate_at_threshold": 0.50770830698315,
+        "false_negative_rate_at_threshold": 0.45594651537019526,
+        "threshold_used": 0.36,
+        "pr_optimal_f1_oracle_diagnostic": {
+          "threshold": 4.689323031925596e-05,
+          "precision": 0.5596052619363703,
+          "recall": 1.0,
+          "specificity": 0.0,
+          "f1": 0.717624229148313,
+          "accuracy": 0.5596052619363703,
+          "fpr": 1.0,
+          "fnr": 0.0,
+          "note": "Threshold chosen on this same evaluation slice (oracle diagnostic only; not deployment-safe)."
+        },
+        "auroc_ci_lower": 0.5283782902644822,
+        "auroc_ci_upper": 0.5323784030041833,
+        "auprc_ci_lower": 0.5887951752459334,
+        "auprc_ci_upper": 0.5922242574373994,
+        "n_boot": 500
+      },
+      "gat_only": {
+        "n": 323151,
+        "positives": 180837,
+        "negatives": 142314,
+        "positive_rate": 0.5596052619363703,
+        "auroc": 0.5318276702959649,
+        "auprc": 0.5910810652529992,
+        "prevalence_baseline_auprc": 0.5596052619363703,
+        "auprc_excess_over_prevalence": 0.031475803316628914,
+        "auprc_normalized_excess": 0.07147179699517932,
+        "at_0.50": {
+          "threshold": 0.5,
+          "n": 323151,
+          "tp": 81964,
+          "tn": 84480,
+          "fp": 57834,
+          "fn": 98873,
+          "accuracy": 0.5150657123140575,
+          "precision": 0.5863030944648707,
+          "recall": 0.4532479525760768,
+          "specificity": 0.5936169315738438,
+          "f1": 0.5112604675097853,
+          "fpr": 0.40638306842615624,
+          "fnr": 0.5467520474239232
+        },
+        "at_0.36": {
+          "threshold": 0.36,
+          "n": 323151,
+          "tp": 103262,
+          "tn": 66940,
+          "fp": 75374,
+          "fn": 77575,
+          "accuracy": 0.5266949506577421,
+          "precision": 0.5780581741642222,
+          "recall": 0.5710225230456156,
+          "specificity": 0.47036834043031606,
+          "f1": 0.5745188094794323,
+          "fpr": 0.5296316595696839,
+          "fnr": 0.4289774769543843
+        },
+        "precision_at_threshold": 0.5780581741642222,
+        "recall_at_threshold": 0.5710225230456156,
+        "specificity_at_threshold": 0.47036834043031606,
+        "f1_at_threshold": 0.5745188094794323,
+        "accuracy_at_threshold": 0.5266949506577421,
+        "false_positive_rate_at_threshold": 0.5296316595696839,
+        "false_negative_rate_at_threshold": 0.4289774769543843,
+        "threshold_used": 0.36,
+        "pr_optimal_f1_oracle_diagnostic": {
+          "threshold": 0.00012696093472186476,
+          "precision": 0.5596052619363703,
+          "recall": 1.0,
+          "specificity": 0.0,
+          "f1": 0.717624229148313,
+          "accuracy": 0.5596052619363703,
+          "fpr": 1.0,
+          "fnr": 0.0,
+          "note": "Threshold chosen on this same evaluation slice (oracle diagnostic only; not deployment-safe)."
+        },
+        "auroc_ci_lower": 0.5297037585607881,
+        "auroc_ci_upper": 0.5337230404429116,
+        "auprc_ci_lower": 0.5891511362117572,
+        "auprc_ci_upper": 0.5930371344610555,
+        "n_boot": 500
+      }
+    }
+  },
+  "cross_db_mixed_subset_asymmetry": {
+    "reconstruction": {
+      "split_sizes": {
+        "train": 224119,
+        "val": 64508,
+        "test": 161470
+      },
+      "leakage_audit": {
+        "train_test_canonical_pair_overlap": 0,
+        "train_val_canonical_pair_overlap": 0,
+        "val_test_canonical_pair_overlap": 0,
+        "train_test_drug_overlap": 0,
+        "train_val_drug_overlap": 0,
+        "val_test_drug_overlap": 0
+      },
+      "n_test_drugs": 405,
+      "n_val_drugs": 202,
+      "n_train_drugs": 1418,
+      "reproduced_overall_auroc": 0.7286598770534807,
+      "reproduced_overall_auprc": 0.7572340795088173
+    },
+    "threshold_val_tuned": 0.12000000000000001,
+    "subsets": {
+      "test_all": {
+        "n": 161470,
+        "positives": 88491,
+        "negatives": 72979,
+        "positive_rate": 0.5480336904688178,
+        "auroc": 0.7286598770534807,
+        "auprc": 0.7572340795088173,
+        "prevalence_baseline_auprc": 0.5480336904688178,
+        "auprc_excess_over_prevalence": 0.2092003890399995,
+        "auprc_normalized_excess": 0.4628672195876721,
+        "at_0.50": {
+          "threshold": 0.5,
+          "n": 161470,
+          "tp": 53764,
+          "tn": 52506,
+          "fp": 20473,
+          "fn": 34727,
+          "accuracy": 0.6581408311141389,
+          "precision": 0.7242210757439013,
+          "recall": 0.6075646110903934,
+          "specificity": 0.7194672440016991,
+          "f1": 0.6607836389558035,
+          "fpr": 0.28053275599830085,
+          "fnr": 0.3924353889096066
+        },
+        "at_0.36": {
+          "threshold": 0.36,
+          "n": 161470,
+          "tp": 61129,
+          "tn": 46503,
+          "fp": 26476,
+          "fn": 27362,
+          "accuracy": 0.6665758345203443,
+          "precision": 0.6977798070886365,
+          "recall": 0.6907934140195048,
+          "specificity": 0.6372107044492251,
+          "f1": 0.6942690350717791,
+          "fpr": 0.3627892955507749,
+          "fnr": 0.3092065859804952
+        },
+        "at_0.12": {
+          "threshold": 0.12000000000000001,
+          "n": 161470,
+          "tp": 75707,
+          "tn": 30213,
+          "fp": 42766,
+          "fn": 12784,
+          "accuracy": 0.6559732458041742,
+          "precision": 0.6390232373620994,
+          "recall": 0.8555333310732165,
+          "specificity": 0.41399580701297634,
+          "f1": 0.7315958330917454,
+          "fpr": 0.5860041929870237,
+          "fnr": 0.1444666689267835
+        },
+        "precision_at_threshold": 0.6977798070886365,
+        "recall_at_threshold": 0.6907934140195048,
+        "specificity_at_threshold": 0.6372107044492251,
+        "f1_at_threshold": 0.6942690350717791,
+        "accuracy_at_threshold": 0.6665758345203443,
+        "false_positive_rate_at_threshold": 0.3627892955507749,
+        "false_negative_rate_at_threshold": 0.3092065859804952,
+        "threshold_used": 0.36,
+        "pr_optimal_f1_oracle_diagnostic": {
+          "threshold": 0.07055177539587021,
+          "precision": 0.6187240760230298,
+          "recall": 0.9035269123413681,
+          "specificity": 0.3248742789021499,
+          "f1": 0.7344831545828261,
+          "accuracy": 0.6419954171053447,
+          "fpr": 0.6751257210978501,
+          "fnr": 0.09647308765863195,
+          "note": "Threshold chosen on this same evaluation slice (oracle diagnostic only; not deployment-safe)."
+        },
+        "at_val_tuned": {
+          "threshold": 0.12000000000000001,
+          "accuracy": 0.6559732458041742,
+          "precision": 0.6390232373620994,
+          "recall": 0.8555333310732165,
+          "specificity": 0.41399580701297634,
+          "f1": 0.7315958330917454,
+          "fpr": 0.5860041929870237,
+          "fnr": 0.1444666689267835
+        }
+      },
+      "test_external_subset": {
+        "n": 119541,
+        "positives": 68154,
+        "negatives": 51387,
+        "positive_rate": 0.570130750119206,
+        "auroc": 0.7335757639839351,
+        "auprc": 0.7839667311591437,
+        "prevalence_baseline_auprc": 0.570130750119206,
+        "auprc_excess_over_prevalence": 0.21383598103993773,
+        "auprc_normalized_excess": 0.4974442370540253,
+        "at_0.50": {
+          "threshold": 0.5,
+          "n": 119541,
+          "tp": 41899,
+          "tn": 36813,
+          "fp": 14574,
+          "fn": 26255,
+          "accuracy": 0.6584519118963368,
+          "precision": 0.7419297717493315,
+          "recall": 0.6147694926196555,
+          "specificity": 0.7163874131589701,
+          "f1": 0.6723904129923692,
+          "fpr": 0.28361258684102986,
+          "fnr": 0.38523050738034453
+        },
+        "at_0.36": {
+          "threshold": 0.36,
+          "n": 119541,
+          "tp": 47289,
+          "tn": 32617,
+          "fp": 18770,
+          "fn": 20865,
+          "accuracy": 0.6684401167800169,
+          "precision": 0.7158600644878064,
+          "recall": 0.6938550928778942,
+          "specificity": 0.6347325198980287,
+          "f1": 0.7046858352022531,
+          "fpr": 0.3652674801019713,
+          "fnr": 0.3061449071221058
+        },
+        "at_0.12": {
+          "threshold": 0.12000000000000001,
+          "n": 119541,
+          "tp": 58358,
+          "tn": 21217,
+          "fp": 30170,
+          "fn": 9796,
+          "accuracy": 0.665671192310588,
+          "precision": 0.6592038677028736,
+          "recall": 0.8562666901429117,
+          "specificity": 0.4128865277210189,
+          "f1": 0.7449228373393243,
+          "fpr": 0.587113472278981,
+          "fnr": 0.14373330985708835
+        },
+        "precision_at_threshold": 0.7158600644878064,
+        "recall_at_threshold": 0.6938550928778942,
+        "specificity_at_threshold": 0.6347325198980287,
+        "f1_at_threshold": 0.7046858352022531,
+        "accuracy_at_threshold": 0.6684401167800169,
+        "false_positive_rate_at_threshold": 0.3652674801019713,
+        "false_negative_rate_at_threshold": 0.3061449071221058,
+        "threshold_used": 0.36,
+        "pr_optimal_f1_oracle_diagnostic": {
+          "threshold": 0.059291716665029526,
+          "precision": 0.6334654489057384,
+          "recall": 0.9169234380960766,
+          "specificity": 0.29633954112907934,
+          "f1": 0.7492820958604359,
+          "accuracy": 0.6501535038187735,
+          "fpr": 0.7036604588709207,
+          "fnr": 0.08307656190392347,
+          "note": "Threshold chosen on this same evaluation slice (oracle diagnostic only; not deployment-safe)."
+        },
+        "at_val_tuned": {
+          "threshold": 0.12000000000000001,
+          "accuracy": 0.665671192310588,
+          "precision": 0.6592038677028736,
+          "recall": 0.8562666901429117,
+          "specificity": 0.4128865277210189,
+          "f1": 0.7449228373393243,
+          "fpr": 0.587113472278981,
+          "fnr": 0.14373330985708835
+        }
+      },
+      "test_biosnap_subset": {
+        "n": 41929,
+        "positives": 20337,
+        "negatives": 21592,
+        "positive_rate": 0.4850342245224069,
+        "auroc": 0.7130824340412403,
+        "auprc": 0.6600693756460082,
+        "prevalence_baseline_auprc": 0.4850342245224069,
+        "auprc_excess_over_prevalence": 0.1750351511236013,
+        "auprc_normalized_excess": 0.3398966678149999,
+        "at_0.50": {
+          "threshold": 0.5,
+          "n": 41929,
+          "tp": 11865,
+          "tn": 15693,
+          "fp": 5899,
+          "fn": 8472,
+          "accuracy": 0.6572539292613704,
+          "precision": 0.6679238910155371,
+          "recall": 0.5834193833898805,
+          "specificity": 0.7267969618377177,
+          "f1": 0.6228182987323168,
+          "fpr": 0.2732030381622823,
+          "fnr": 0.41658061661011947
+        },
+        "at_0.36": {
+          "threshold": 0.36,
+          "n": 41929,
+          "tp": 13840,
+          "tn": 13886,
+          "fp": 7706,
+          "fn": 6497,
+          "accuracy": 0.6612607026163276,
+          "precision": 0.6423466072588879,
+          "recall": 0.6805330186359837,
+          "specificity": 0.6431085587254539,
+          "f1": 0.6608886660458897,
+          "fpr": 0.35689144127454614,
+          "fnr": 0.3194669813640163
+        },
+        "at_0.12": {
+          "threshold": 0.12000000000000001,
+          "n": 41929,
+          "tp": 17349,
+          "tn": 8996,
+          "fp": 12596,
+          "fn": 2988,
+          "accuracy": 0.6283240716449235,
+          "precision": 0.5793621639672734,
+          "recall": 0.8530756748783006,
+          "specificity": 0.4166357910337162,
+          "f1": 0.6900680163875741,
+          "fpr": 0.5833642089662838,
+          "fnr": 0.14692432512169937
+        },
+        "precision_at_threshold": 0.6423466072588879,
+        "recall_at_threshold": 0.6805330186359837,
+        "specificity_at_threshold": 0.6431085587254539,
+        "f1_at_threshold": 0.6608886660458897,
+        "accuracy_at_threshold": 0.6612607026163276,
+        "false_positive_rate_at_threshold": 0.35689144127454614,
+        "false_negative_rate_at_threshold": 0.3194669813640163,
+        "threshold_used": 0.36,
+        "pr_optimal_f1_oracle_diagnostic": {
+          "threshold": 0.11700553447008133,
+          "precision": 0.5784242021276595,
+          "recall": 0.8555342479225058,
+          "specificity": 0.4126991478325306,
+          "f1": 0.6902037011325545,
+          "accuracy": 0.6274893271959742,
+          "fpr": 0.5873008521674694,
+          "fnr": 0.14446575207749424,
+          "note": "Threshold chosen on this same evaluation slice (oracle diagnostic only; not deployment-safe)."
+        },
+        "at_val_tuned": {
+          "threshold": 0.12000000000000001,
+          "accuracy": 0.6283240716449235,
+          "precision": 0.5793621639672734,
+          "recall": 0.8530756748783006,
+          "specificity": 0.4166357910337162,
+          "f1": 0.6900680163875741,
+          "fpr": 0.5833642089662838,
+          "fnr": 0.14692432512169937
+        }
+      }
+    },
+    "asymmetry_summary": {
+      "external_minus_biosnap_auprc": 0.12389735551313552,
+      "external_minus_biosnap_auroc": 0.020493329942694816,
+      "external_minus_biosnap_positive_rate": 0.08509652559679909,
+      "prevalence_baseline_gap": 0.08509652559679909,
+      "prevalence_share_of_auprc_gap": 0.6868308467469849,
+      "excess_over_prevalence_external": 0.21383598103993773,
+      "excess_over_prevalence_biosnap": 0.1750351511236013,
+      "normalized_excess_external": 0.4974442370540253,
+      "normalized_excess_biosnap": 0.3398966678149999,
+      "interpretation": "External test subset has higher positive prevalence (0.5701 vs 0.4850); prevalence alone explains most of the raw AUPRC gap (0.7840 vs 0.6601). The AUROC gap is only ~0.0205 and operating-threshold F1/precision/recall are reported at 0.36, val-tuned 0.12, and PR-optimal oracle thresholds."
+    },
+    "degree_hub": {
+      "hub_overlap": {
+        "n_external_drugs_with_positive_edges": 1706,
+        "n_biosnap_drugs_with_positive_edges": 645,
+        "n_shared_drugs_in_biosnap": 326,
+        "external_top10pct_hub_count": 171,
+        "biosnap_top10pct_hub_count": 64,
+        "top10pct_hub_jaccard_all_canonical": 0.03982300884955752,
+        "top10pct_hub_intersection_all_canonical": 9,
+        "top10pct_hub_jaccard_among_seen_drugs": 0.047619047619047616,
+        "top10pct_hub_intersection_among_seen_drugs": 3,
+        "spearman_degree_among_seen_drugs": 0.24570209586129063,
+        "note": "External positive degree is computed from the DrugBank positive DDI graph; BioSNAP degree from pairs['pos']. Top-decile hubs are largely different across the two databases."
+      },
+      "blind_degree_baseline": {
+        "degree_sum_auroc": 0.7765456148158627,
+        "degree_sum_auprc": 0.817662015440129,
+        "degree_max_auroc": 0.6833359676711059,
+        "degree_max_auprc": 0.719755870290096,
+        "model_prob_corr_with_degree_sum": 0.09241274208719942,
+        "model_prob_corr_with_degree_max": 0.06464058698632978
+      },
+      "mixed_test_subset_degree": {
+        "all": {
+          "n": 161470,
+          "source_degree_graph": "mixed_source_appropriate_per_pair",
+          "degree_sum_mean": 464.89529324332693,
+          "degree_sum_median": 449.0,
+          "degree_max_mean": 346.8474515389856,
+          "degree_max_q90": 627.0,
+          "hub_top10pct_threshold": null,
+          "pair_touches_top10pct_hub_fraction": null,
+          "degree_sum_auroc": 0.7028793172476349,
+          "degree_max_auroc": 0.6845202631913518
+        },
+        "external": {
+          "n": 119541,
+          "source_degree_graph": "external",
+          "degree_sum_mean": 470.5419730469044,
+          "degree_sum_median": 447.0,
+          "degree_max_mean": 359.03305142168796,
+          "degree_max_q90": 664.0,
+          "hub_top10pct_threshold": 501.5,
+          "pair_touches_top10pct_hub_fraction": 0.22771266762031436,
+          "degree_sum_auroc": 0.6352139717711335,
+          "degree_max_auroc": 0.6256883744147947
+        },
+        "biosnap": {
+          "n": 41929,
+          "source_degree_graph": "biosnap",
+          "degree_sum_mean": 448.7964177538219,
+          "degree_sum_median": 452.0,
+          "degree_max_mean": 312.1058932958096,
+          "degree_max_q90": 498.0,
+          "hub_top10pct_threshold": 434.20000000000005,
+          "pair_touches_top10pct_hub_fraction": 0.2730806840134513,
+          "degree_sum_auroc": 0.9387808901393513,
+          "degree_max_auroc": 0.8776746853951087
+        }
+      },
+      "external_degree_map_size": 1706,
+      "biosnap_degree_map_size": 645
+    }
+  },
+  "cross_db_blind_strict_unseen_pair_metrics": {
+    "label": "Strict unseen-pair external subset",
+    "n": 323151,
+    "positives": 180837,
+    "positive_rate": 0.5596052619363703,
+    "hybrid": {
+      "n": 323151,
+      "positives": 180837,
+      "negatives": 142314,
+      "positive_rate": 0.5596052619363703,
+      "auroc": 0.5303167524284574,
+      "auprc": 0.5904299347913382,
+      "prevalence_baseline_auprc": 0.5596052619363703,
+      "auprc_excess_over_prevalence": 0.030824672854967927,
+      "auprc_normalized_excess": 0.06999328146040264,
+      "at_0.50": {
+        "threshold": 0.5,
+        "n": 323151,
+        "tp": 80820,
+        "tn": 85395,
+        "fp": 56919,
+        "fn": 100017,
+        "accuracy": 0.514357065272891,
+        "precision": 0.5867619192821205,
+        "recall": 0.44692181356691385,
+        "specificity": 0.6000463763227792,
+        "f1": 0.5073828536989604,
+        "fpr": 0.3999536236772208,
+        "fnr": 0.5530781864330861
+      },
+      "at_0.36": {
+        "threshold": 0.36,
+        "n": 323151,
+        "tp": 98385,
+        "tn": 70060,
+        "fp": 72254,
+        "fn": 82452,
+        "accuracy": 0.5212578639707134,
+        "precision": 0.5765680764655208,
+        "recall": 0.5440534846298047,
+        "specificity": 0.49229169301685005,
+        "f1": 0.5598390786284126,
+        "fpr": 0.50770830698315,
+        "fnr": 0.45594651537019526
+      },
+      "precision_at_threshold": 0.5765680764655208,
+      "recall_at_threshold": 0.5440534846298047,
+      "specificity_at_threshold": 0.49229169301685005,
+      "f1_at_threshold": 0.5598390786284126,
+      "accuracy_at_threshold": 0.5212578639707134,
+      "false_positive_rate_at_threshold": 0.50770830698315,
+      "false_negative_rate_at_threshold": 0.45594651537019526,
+      "threshold_used": 0.36,
+      "pr_optimal_f1_oracle_diagnostic": {
+        "threshold": 4.689323031925596e-05,
+        "precision": 0.5596052619363703,
+        "recall": 1.0,
+        "specificity": 0.0,
+        "f1": 0.717624229148313,
+        "accuracy": 0.5596052619363703,
+        "fpr": 1.0,
+        "fnr": 0.0,
+        "note": "Threshold chosen on this same evaluation slice (oracle diagnostic only; not deployment-safe)."
+      },
+      "auroc_ci_lower": 0.5283782902644822,
+      "auroc_ci_upper": 0.5323784030041833,
+      "auprc_ci_lower": 0.5887951752459334,
+      "auprc_ci_upper": 0.5922242574373994,
+      "n_boot": 500
+    },
+    "gat_only": {
+      "n": 323151,
+      "positives": 180837,
+      "negatives": 142314,
+      "positive_rate": 0.5596052619363703,
+      "auroc": 0.5318276702959649,
+      "auprc": 0.5910810652529992,
+      "prevalence_baseline_auprc": 0.5596052619363703,
+      "auprc_excess_over_prevalence": 0.031475803316628914,
+      "auprc_normalized_excess": 0.07147179699517932,
+      "at_0.50": {
+        "threshold": 0.5,
+        "n": 323151,
+        "tp": 81964,
+        "tn": 84480,
+        "fp": 57834,
+        "fn": 98873,
+        "accuracy": 0.5150657123140575,
+        "precision": 0.5863030944648707,
+        "recall": 0.4532479525760768,
+        "specificity": 0.5936169315738438,
+        "f1": 0.5112604675097853,
+        "fpr": 0.40638306842615624,
+        "fnr": 0.5467520474239232
+      },
+      "at_0.36": {
+        "threshold": 0.36,
+        "n": 323151,
+        "tp": 103262,
+        "tn": 66940,
+        "fp": 75374,
+        "fn": 77575,
+        "accuracy": 0.5266949506577421,
+        "precision": 0.5780581741642222,
+        "recall": 0.5710225230456156,
+        "specificity": 0.47036834043031606,
+        "f1": 0.5745188094794323,
+        "fpr": 0.5296316595696839,
+        "fnr": 0.4289774769543843
+      },
+      "precision_at_threshold": 0.5780581741642222,
+      "recall_at_threshold": 0.5710225230456156,
+      "specificity_at_threshold": 0.47036834043031606,
+      "f1_at_threshold": 0.5745188094794323,
+      "accuracy_at_threshold": 0.5266949506577421,
+      "false_positive_rate_at_threshold": 0.5296316595696839,
+      "false_negative_rate_at_threshold": 0.4289774769543843,
+      "threshold_used": 0.36,
+      "pr_optimal_f1_oracle_diagnostic": {
+        "threshold": 0.00012696093472186476,
+        "precision": 0.5596052619363703,
+        "recall": 1.0,
+        "specificity": 0.0,
+        "f1": 0.717624229148313,
+        "accuracy": 0.5596052619363703,
+        "fpr": 1.0,
+        "fnr": 0.0,
+        "note": "Threshold chosen on this same evaluation slice (oracle diagnostic only; not deployment-safe)."
+      },
+      "auroc_ci_lower": 0.5297037585607881,
+      "auroc_ci_upper": 0.5337230404429116,
+      "auprc_ci_lower": 0.5891511362117572,
+      "auprc_ci_upper": 0.5930371344610555,
+      "n_boot": 500
+    }
+  },
+  "cross_db_blind_diagnostics": {
+    "generated_at": "2026-12-24T19:39:11.640786+00:00",
+    "checkpoint_provenance": {
+      "bio_model_pt": {
+        "path": "checkpoints\\model.pt",
+        "exists": true,
+        "sha256": "0d24ce4e74dc3d5123312435b368ff202a842796479f5d41af4192b00dbd6d9a",
+        "size_bytes": 16061661,
+        "mtime_utc": "2026-12-09T13:06:32+00:00",
+        "config": {
+          "drug_dim": 512,
+          "chem_dim": 2223,
+          "extra_pair_dim": 5,
+          "n_drugs": 645,
+          "n_relations": 3,
+          "sev_bins": [
+            33,
+            80
+          ],
+          "threshold": 0.36
+        },
+        "history_length": 27,
+        "metrics_json": {
+          "best_epoch": 7,
+          "epochs_run": 7,
+          "val_cold_auc": 0.8337025624134387,
+          "val_selected_threshold": 0.36,
+          "test_cold_auc": 0.817611441436846,
+          "test_cold_auprc": 0.8217377574778935,
+          "test_cold_acc_0.5": 0.7368791697553744,
+          "test_cold_acc_at_val_t": 0.7406968124536694,
+          "test_slices": {
+            "1_cold": {
+              "n": 24263,
+              "auc": 0.8328151322203904,
+              "auprc": 0.8362302001082648,
+              "acc_0.5": 0.7500721262828175
+            },
+            "2_cold": {
+              "n": 2717,
+              "auc": 0.6633334417308923,
+              "auprc": 0.6608476732178091,
+              "acc_0.5": 0.6190651453809348
+            }
+          },
+          "test_severity_accuracy": 0.3188101613953825,
+          "test_severity_macro_f1": 0.30883386597137535
+        }
+      },
+      "mixed_model_pt": {
+        "path": "checkpoints\\model_mixed_crossdb.pt",
+        "exists": true,
+        "sha256": "eea91758eba2d75d4c86ee36d61503dafaddc4f4fc53dbe6942bd21de44d491d",
+        "size_bytes": 16788077,
+        "mtime_utc": "2026-12-24T18:02:07.428905+00:00",
+        "config": {
+          "drug_dim": 512,
+          "chem_dim": 2223,
+          "extra_pair_dim": 5,
+          "n_drugs": 2025,
+          "n_relations": 3,
+          "sev_bins": [
+            33,
+            80
+          ],
+          "threshold": 0.36,
+          "threshold_tuned_on_val": 0.12000000000000001,
+          "cross_db": "mixed_drug_disjoint",
+          "n_new_external_drugs": 1380,
+          "epochs": 20,
+          "epochs_ran": 20,
+          "early_stopping_patience": 5,
+          "grad_accum_micro_batches": 16,
+          "n_optimizer_steps": 140,
+          "use_pos_weight": true,
+          "bce_pos_weight": 0.7961419480998253,
+          "dataset_audit": {
+            "biosnap_pairs_input": 126946,
+            "biosnap_unique_canonical_pairs": 126946,
+            "biosnap_duplicate_pairs_collapsed": 0,
+            "external_pairs_input": 337333,
+            "external_unique_canonical_pairs": 337333,
+            "external_duplicate_pairs_collapsed": 0,
+            "overlap_unique_canonical_pairs": 14182,
+            "same_label_overlap_pairs": 8348,
+            "opposite_label_conflict_pairs": 5834,
+            "conflict_bio_pos_external_neg": 1856,
+            "conflict_bio_neg_external_pos": 3978,
+            "conflict_resolution": "positive label retained (known DDI overrides sampled negative); pair appears once",
+            "same_label_duplicates_collapsed": 8348,
+            "pairs_after_dedup_and_resolution": 450097,
+            "drug_disjoint_split": true,
+            "train_test_drug_overlap": 0,
+            "train_test_canonical_pair_leakage": 0,
+            "split_train": {
+              "n": 224119,
+              "positives": 124778,
+              "negatives": 99341,
+              "positive_ratio": 0.5567488700199448,
+              "external_pairs": 170550,
+              "biosnap_pairs": 53569
+            },
+            "split_val": {
+              "n": 64508,
+              "positives": 35019,
+              "negatives": 29489,
+              "positive_ratio": 0.5428629007254914,
+              "external_pairs": 47242,
+              "biosnap_pairs": 17266
+            },
+            "split_test": {
+              "n": 161470,
+              "positives": 88491,
+              "negatives": 72979,
+              "positive_ratio": 0.5480336904688178,
+              "external_pairs": 119541,
+              "biosnap_pairs": 41929
+            },
+            "train_positives": 124778,
+            "train_negatives": 99341,
+            "bce_pos_weight": 0.7961419480998253,
+            "pos_weight_note": "pos_weight=n_neg/n_pos applied to positive term in BCEWithLogitsLoss (train split only)"
+          }
+        },
+        "history_length": 20
+      }
+    },
+    "smiles_rdkit_audit": {
+      "biosnap_drugs": 645,
+      "biosnap_parse_ok": 645,
+      "biosnap_canonical_unique": 645,
+      "external_rows": 337333,
+      "external_unique_smiles": 1706,
+      "external_parse_ok": 1706,
+      "external_parse_failures": 0,
+      "external_canonical_unique": 1706,
+      "chemical_feature_dim": 2223,
+      "chemical_feature_layout": "1024 Morgan r2 + 1024 Morgan r3 + 167 MACCS + 6 descriptors + 2 warm priors = 2223",
+      "external_unique_drugs_seen_in_biosnap_canonical": 326,
+      "external_unique_drugs_unseen_in_biosnap": 1380,
+      "seen_fraction": 0.1910902696365768,
+      "unseen_embedding_checks": {
+        "n_unseen": 1380,
+        "n_graphs_built": 1380,
+        "n_nan_embeddings": 0,
+        "n_zero_gat_embeddings": 0,
+        "unseen_gat_norm_mean": 3.099059581756592,
+        "unseen_gat_norm_quantiles": {
+          "min": 1.4676767587661743,
+          "p25": 2.362208366394043,
+          "p50": 2.7904834747314453,
+          "p75": 3.484490156173706,
+          "max": 9.526838302612305
+        },
+        "biosnap_gat_norm_mean": 3.7338454723358154,
+        "kg_half_is_zero_for_unseen": true
+      }
+    },
+    "pipeline_parity": {
+      "biosnap_drugs": 645,
+      "biosnap_rdkit_parse_ok": 645,
+      "biosnap_canonical_unique": 645,
+      "external_unique_smiles": 1706,
+      "external_rdkit_parse_ok": 1706,
+      "external_parse_failures": 0,
+      "external_canonical_unique": 1706,
+      "chemical_feature_dim": 2223,
+      "chemical_feature_layout": "1024 Morgan r2 + 1024 Morgan r3 + 167 MACCS + 6 descriptors + 2 warm priors = 2223",
+      "external_unique_drugs_seen_in_biosnap_canonical": 326,
+      "external_unique_drugs_unseen_in_biosnap": 1380,
+      "seen_fraction": 0.1910902696365768,
+      "chem_features_fresh_vs_stored_max_abs_diff": 0.0,
+      "gat_embedding_fresh_vs_stored_max_abs_diff": 3.5762786865234375e-07,
+      "cold_test_hybrid_fresh_auroc": 0.8176114469351832,
+      "cold_test_gat_only_fresh_auroc": 0.8101407738692806,
+      "cold_test_saved_hybrid_auroc": 0.8176114414368462,
+      "cold_test_saved_gat_only_auroc": 0.8101407738692805,
+      "parity_verified": true,
+      "note": "BioSNAP fresh rebuild through the external RDKit helper reproduces stored chemistry exactly and cold-test AUROC exactly; no MolGAT/RGCN feature or vocabulary mismatch."
+    },
+    "external_blind_paired_tests": {
+      "raw_all_external": {
+        "auroc": {
+          "a_point": 0.5337159227540687,
+          "b_point": 0.5351119210382361,
+          "delta_mean": 0.0013865679823224291,
+          "delta_median": 0.0013855487503433572,
+          "delta_ci_lower": 0.000954184507644476,
+          "delta_ci_upper": 0.001813891661140146,
+          "a_ci_lower": 0.531595382763287,
+          "a_ci_upper": 0.5356309582157801,
+          "b_ci_lower": 0.5330020626876251,
+          "b_ci_upper": 0.5369484677173268,
+          "p_value_bootstrap_two_sided": 0.0,
+          "n_boot": 1000,
+          "delta_point": 0.0013959982841674767,
+          "delong": {
+            "auc_a": 0.5337159227540687,
+            "auc_b": 0.535111921038236,
+            "delta_b_minus_a": 0.0013959982841673657,
+            "z_statistic": 6.213666227644494,
+            "p_value": 5.176241657522951e-10,
+            "var_delta": 5.047472098101405e-08,
+            "method": "paired DeLong test for correlated ROC AUCs"
+          }
+        },
+        "auprc": {
+          "a_point": 0.6019292912528029,
+          "b_point": 0.6026478406146107,
+          "delta_mean": 0.000699270137460749,
+          "delta_median": 0.0006964505061861637,
+          "delta_ci_lower": 0.00028978718434167773,
+          "delta_ci_upper": 0.0011311207066634853,
+          "a_ci_lower": 0.6001232276638838,
+          "a_ci_upper": 0.6037035557248609,
+          "b_ci_lower": 0.6007914984110821,
+          "b_ci_upper": 0.6044015889383495,
+          "p_value_bootstrap_two_sided": 0.002,
+          "n_boot": 1000,
+          "delta_point": 0.0007185493618078187
+        }
+      },
+      "strict_unseen_pair": {
+        "auroc": {
+          "a_point": 0.5303167524284574,
+          "b_point": 0.5318276702959649,
+          "delta_mean": 0.0015062867774030314,
+          "delta_median": 0.0015005432165171584,
+          "delta_ci_lower": 0.001096844519027293,
+          "delta_ci_upper": 0.0019387175608028356,
+          "a_ci_lower": 0.528301164713285,
+          "a_ci_upper": 0.5323775194064638,
+          "b_ci_lower": 0.5299267547004634,
+          "b_ci_upper": 0.5338928419978879,
+          "p_value_bootstrap_two_sided": 0.0,
+          "n_boot": 500,
+          "delta_point": 0.0015109178675074553,
+          "delong": {
+            "auc_a": 0.5303167524284573,
+            "auc_b": 0.5318276702959648,
+            "delta_b_minus_a": 0.0015109178675074553,
+            "z_statistic": 6.826813083159501,
+            "p_value": 8.682166097173649e-12,
+            "var_delta": 4.898303491040578e-08,
+            "method": "paired DeLong test for correlated ROC AUCs"
+          }
+        },
+        "auprc": {
+          "a_point": 0.5904299347913382,
+          "b_point": 0.5910810652529992,
+          "delta_mean": 0.0006381087297527201,
+          "delta_median": 0.0006332120203764169,
+          "delta_ci_lower": 0.0001961515647840695,
+          "delta_ci_upper": 0.0010401397757311996,
+          "a_ci_lower": 0.5887620185179684,
+          "a_ci_upper": 0.5923254132219928,
+          "b_ci_lower": 0.5892887939899263,
+          "b_ci_upper": 0.592940297381261,
+          "p_value_bootstrap_two_sided": 0.004,
+          "n_boot": 500,
+          "delta_point": 0.000651130461660987
+        }
+      },
+      "interpretation": "GAT-only is slightly higher than hybrid on blind raw AUROC (0.5351 vs 0.5337) and AUPRC; the paired delta is tiny and is tested with paired stratified bootstrap and DeLong paired AUC test. Both are near chance, so neither branch transfers to unseen DrugBank drugs."
+    },
+    "blind_bottleneck_diagnosis": {
+      "headline": "Blind 0.5337 AUROC is not a MolGAT/RGCN vocabulary or featurization mismatch; it is a cold-start / label-distribution and hubness mismatch on unseen DrugBank drugs.",
+      "evidence": [
+        "RDKit parse coverage: external 1706/1706 unique SMILES parse; BioSNAP 645/645. Chemical feature width 2223 matches checkpoint config.",
+        "Pipeline parity: fresh BioSNAP rebuild vs stored chem max abs diff=0, GAT embedding max abs diff=3.58e-07; fresh cold-test hybrid AUROC=0.8176 equals saved 0.8176.",
+        "External drug visibility: 326/1706 seen in BioSNAP, 1380 unseen (80.9%). Unseen external GAT embeddings are finite and non-zero; KG half is zero by design.",
+        "Blind slices (hybrid AUROC/AUPRC): both_seen n=21,437 0.5630/0.7633; one_seen n=127,472 0.5406/0.6421; both_unseen n=188,424 0.5330/0.5523.",
+        "Strict unseen-pair subset after removing all BioSNAP canonical overlaps: n=323,151, hybrid AUROC=0.5303, AUPRC=0.5904; overlap removal does not rescue blind transfer.",
+        "Blind paired test hybrid vs GAT-only: AUROC delta (GAT-only - hybrid) = +0.0014, paired bootstrap 95% CI [+0.0010, +0.0018], DeLong p=5.176241657522951e-10; AUPRC delta=+0.0007.",
+        "External-label hubness diagnostic: endpoint positive-degree sum alone achieves AUROC=0.7765 (vs frozen hybrid 0.5337), while model prob correlation with degree is only 0.092. This is consistent with external DDI labels being dominated by DrugBank-specific drug popularity/degree structure absent from BioSNAP chemistry/KG.",
+        "Cross-DB hub overlap is very low: top-decile hub Jaccard among BioSNAP-seen drugs = 0.0476 (overlap 3 drugs)."
+      ],
+      "recommendations": [
+        "Do not add GNN layers to chase blind AUROC; first fix the evaluation target/features: blind external labels are degree/hubness-dominated and the frozen BioSNAP model has no external-graph degree feature for unseen drugs.",
+        "Report strict unseen-pair and both-unseen cold-start slices alongside raw blind metrics; exclude overlapping canonical pairs from strict zero-shot claims.",
+        "Use the mixed drug-disjoint checkpoint only as adapted cross-DB performance; keep it separate from zero-shot claims and report prevalence-aware AUPRC metrics.",
+        "Report operating-point metrics at fixed 0.36, val-tuned threshold, and PR-optimal oracle diagnostic alongside AUROC/AUPRC; note external > BioSNAP AUPRC is mostly prevalence-driven.",
+        "For prospective improvement, add target-based inductive features or external-degree/co-interaction graph signals, or train a calibration/adaptation model on a disjoint external drug split; keep 2D/3D XAI tied to the exact checkpoint hash."
+      ]
+    }
+  }
+}

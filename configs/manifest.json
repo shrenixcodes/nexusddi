@@ -1,0 +1,14 @@
+{
+  "multisource_dir": "data/processed/multisource",
+  "structure_cache_dir": "data/structure_cache",
+  "biosnap_processed_dir": "data/processed",
+  "splits_dir": "data/splits",
+  "audit_dir": "results/shift_audit",
+  "ablations_dir": "results/ablations",
+  "checkpoint_dir": "checkpoints",
+  "data_dir": "data",
+  "output_manifest": "data_manifest.json",
+  "output_card": "dataset_card.md",
+  "hash_raw_sources": true,
+  "row_count_raw_sources": true
+}

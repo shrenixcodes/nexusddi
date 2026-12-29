@@ -1,0 +1,32 @@
+{
+  "generated_at": "2026-12-24T12:51:49.086572+00:00",
+  "history_source": "checkpoints/model.pt::history (results/training_history.json not present)",
+  "epochs_logged": 27,
+  "final_train_loss": 0.2302,
+  "final_train_bce": 0.2302,
+  "final_train_sev": 0.0,
+  "final_val_loss": 0.7244585990905762,
+  "best_epoch": 7,
+  "best_val_cold_auc": 0.8337,
+  "best_test_cold_auc_at_best_epoch": 0.8176,
+  "train_sev_definition": "inferred as max(logged total loss - logged BCE, 0); checkpoint history did not log a separate severity-loss field",
+  "val_loss_source": "per-epoch validation loss was not logged; measured on frozen best checkpoint over exact cold-validation split",
+  "measured_val_loss_breakdown": {
+    "n_val_pairs": 8283,
+    "val_bce": 0.6675772070884705,
+    "val_severity_ce_weighted_classes": 1.1376278400421143,
+    "val_severity_accuracy": 0.2928713858127594,
+    "val_total_loss": 0.7244585990905762,
+    "sev_weight": 0.05,
+    "train_severity_class_weights": [
+      0.99318927526474,
+      1.0091978311538696,
+      0.9977484941482544
+    ]
+  },
+  "notes": [
+    "History in checkpoints/model.pt logs epoch, loss, bce, val_auc, test_auc only.",
+    "logged loss equals logged bce to 4 decimals at every epoch, hence inferred 0.05*Train Sev = 0.",
+    "final_val_loss is measured directly from the frozen checkpoint on the cold-validation split."
+  ]
+}

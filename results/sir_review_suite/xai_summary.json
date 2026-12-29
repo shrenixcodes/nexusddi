@@ -1,0 +1,1125 @@
+{
+  "generated_at": "2026-12-24T19:17:51.805340+00:00",
+  "checkpoint": "checkpoints/model.pt",
+  "checkpoint_provenance": {
+    "path": "checkpoints/model.pt",
+    "sha256": "0d24ce4e74dc3d5123312435b368ff202a842796479f5d41af4192b00dbd6d9a",
+    "size_bytes": 16061661,
+    "config": {
+      "drug_dim": 512,
+      "chem_dim": 2223,
+      "n_drugs": 645,
+      "n_relations": 3,
+      "threshold": 0.36
+    },
+    "metrics": {
+      "best_epoch": 7,
+      "test_cold_auc": 0.817611441436846,
+      "test_cold_auprc": 0.8217377574778935,
+      "val_selected_threshold": 0.36
+    },
+    "model_level_attribution_loaded_from_this_checkpoint": true,
+    "mixed_checkpoint_separate": {
+      "path": "checkpoints/model_mixed_crossdb.pt",
+      "sha256": "eea91758eba2d75d4c86ee36d61503dafaddc4f4fc53dbe6942bd21de44d491d",
+      "used_by_xai": false
+    }
+  },
+  "logistic_regression": {
+    "n_features": 209,
+    "top_standardized_coefficients": [
+      {
+        "feature": "svd_sum_1",
+        "standardized_coef": -0.8389992117881775,
+        "std_scale": 3.3168594629363497,
+        "mean_abs_linear_attribution_cold_test": 0.704475998878479
+      },
+      {
+        "feature": "svd_sum_4",
+        "standardized_coef": -0.5001451969146729,
+        "std_scale": 2.2686395650860627,
+        "mean_abs_linear_attribution_cold_test": 0.41573813557624817
+      },
+      {
+        "feature": "svd_sum_5",
+        "standardized_coef": -0.49557217955589294,
+        "std_scale": 1.9999398814267426,
+        "mean_abs_linear_attribution_cold_test": 0.3982333540916443
+      },
+      {
+        "feature": "desc_MolWt_sum",
+        "standardized_coef": 0.44681355357170105,
+        "std_scale": 1.372078506019241,
+        "mean_abs_linear_attribution_cold_test": 0.3205398917198181
+      },
+      {
+        "feature": "desc_RotatableBonds_sum",
+        "standardized_coef": 0.43154698610305786,
+        "std_scale": 1.355355568564786,
+        "mean_abs_linear_attribution_cold_test": 0.3238513171672821
+      },
+      {
+        "feature": "svd_sum_3",
+        "standardized_coef": -0.39717304706573486,
+        "std_scale": 2.4683932007699294,
+        "mean_abs_linear_attribution_cold_test": 0.3191322386264801
+      },
+      {
+        "feature": "svd_absdiff_11",
+        "standardized_coef": 0.3537457585334778,
+        "std_scale": 1.0302053525571366,
+        "mean_abs_linear_attribution_cold_test": 0.2844482362270355
+      },
+      {
+        "feature": "desc_TPSA_sum",
+        "standardized_coef": 0.334501177072525,
+        "std_scale": 1.2075098528488306,
+        "mean_abs_linear_attribution_cold_test": 0.25584718585014343
+      },
+      {
+        "feature": "svd_sum_14",
+        "standardized_coef": -0.2789202630519867,
+        "std_scale": 1.4808622311121349,
+        "mean_abs_linear_attribution_cold_test": 0.2205006629228592
+      },
+      {
+        "feature": "svd_sum_17",
+        "standardized_coef": -0.25134438276290894,
+        "std_scale": 1.3932181459796737,
+        "mean_abs_linear_attribution_cold_test": 0.20074208080768585
+      },
+      {
+        "feature": "svd_absdiff_45",
+        "standardized_coef": 0.2495720535516739,
+        "std_scale": 0.6267974355848757,
+        "mean_abs_linear_attribution_cold_test": 0.18995988368988037
+      },
+      {
+        "feature": "svd_absdiff_23",
+        "standardized_coef": 0.2443825900554657,
+        "std_scale": 0.825201321242879,
+        "mean_abs_linear_attribution_cold_test": 0.19104719161987305
+      },
+      {
+        "feature": "svd_sum_24",
+        "standardized_coef": -0.23815792798995972,
+        "std_scale": 1.2200204681824185,
+        "mean_abs_linear_attribution_cold_test": 0.19311437010765076
+      },
+      {
+        "feature": "svd_sum_22",
+        "standardized_coef": 0.2352266162633896,
+        "std_scale": 1.2073411481385614,
+        "mean_abs_linear_attribution_cold_test": 0.21014843881130219
+      },
+      {
+        "feature": "svd_absdiff_18",
+        "standardized_coef": -0.23096603155136108,
+        "std_scale": 0.8856791723532588,
+        "mean_abs_linear_attribution_cold_test": 0.19480381906032562
+      },
+      {
+        "feature": "svd_sum_49",
+        "standardized_coef": 0.22777202725410461,
+        "std_scale": 1.0003291438092325,
+        "mean_abs_linear_attribution_cold_test": 0.1705368459224701
+      },
+      {
+        "feature": "svd_prod_11",
+        "standardized_coef": 0.22408360242843628,
+        "std_scale": 1.435894257180504,
+        "mean_abs_linear_attribution_cold_test": 0.14494867622852325
+      },
+      {
+        "feature": "svd_absdiff_54",
+        "standardized_coef": -0.22090470790863037,
+        "std_scale": 0.5892708464383201,
+        "mean_abs_linear_attribution_cold_test": 0.16850653290748596
+      },
+      {
+        "feature": "svd_sum_54",
+        "standardized_coef": -0.19721060991287231,
+        "std_scale": 0.9261093895562675,
+        "mean_abs_linear_attribution_cold_test": 0.15434816479682922
+      },
+      {
+        "feature": "svd_absdiff_20",
+        "standardized_coef": -0.1841103732585907,
+        "std_scale": 0.8381975286935313,
+        "mean_abs_linear_attribution_cold_test": 0.13973307609558105
+      }
+    ],
+    "top_named_non_svd_coefficients": [
+      {
+        "feature": "desc_MolWt_sum",
+        "standardized_coef": 0.44681355357170105,
+        "coef_per_raw_unit": 0.3256472217963855,
+        "mean_abs_linear_attribution_cold_test": 0.3205398917198181
+      },
+      {
+        "feature": "desc_RotatableBonds_sum",
+        "standardized_coef": 0.43154698610305786,
+        "coef_per_raw_unit": 0.31840130819695667,
+        "mean_abs_linear_attribution_cold_test": 0.3238513171672821
+      },
+      {
+        "feature": "desc_TPSA_sum",
+        "standardized_coef": 0.334501177072525,
+        "coef_per_raw_unit": 0.2770173479606394,
+        "mean_abs_linear_attribution_cold_test": 0.25584718585014343
+      },
+      {
+        "feature": "tanimoto_ab",
+        "standardized_coef": 0.13954047858715057,
+        "coef_per_raw_unit": 2.6484594092898663,
+        "mean_abs_linear_attribution_cold_test": 0.10549885034561157
+      },
+      {
+        "feature": "desc_MolLogP_sum",
+        "standardized_coef": 0.1354474425315857,
+        "coef_per_raw_unit": 0.10480260455198134,
+        "mean_abs_linear_attribution_cold_test": 0.10767889767885208
+      },
+      {
+        "feature": "desc_MolLogP_absdiff",
+        "standardized_coef": -0.1319415420293808,
+        "coef_per_raw_unit": -0.1519933003604331,
+        "mean_abs_linear_attribution_cold_test": 0.1073688194155693
+      },
+      {
+        "feature": "desc_HAcceptors_sum",
+        "standardized_coef": -0.12858222424983978,
+        "coef_per_raw_unit": -0.09764596414107721,
+        "mean_abs_linear_attribution_cold_test": 0.1013679951429367
+      },
+      {
+        "feature": "desc_TPSA_absdiff",
+        "standardized_coef": -0.1037183552980423,
+        "coef_per_raw_unit": -0.11326069911653114,
+        "mean_abs_linear_attribution_cold_test": 0.07522866129875183
+      },
+      {
+        "feature": "top5_warm_min",
+        "standardized_coef": -0.1002054288983345,
+        "coef_per_raw_unit": -1.4936384842670585,
+        "mean_abs_linear_attribution_cold_test": 0.17353445291519165
+      },
+      {
+        "feature": "top5_warm_max",
+        "standardized_coef": -0.052079468965530396,
+        "coef_per_raw_unit": -0.6065351883344684,
+        "mean_abs_linear_attribution_cold_test": 0.05473995953798294
+      },
+      {
+        "feature": "desc_MolWt_absdiff",
+        "standardized_coef": 0.03928905725479126,
+        "coef_per_raw_unit": 0.0380615355554376,
+        "mean_abs_linear_attribution_cold_test": 0.027199944481253624
+      },
+      {
+        "feature": "desc_HDonors_sum",
+        "standardized_coef": -0.021354440599679947,
+        "coef_per_raw_unit": -0.016171727497514665,
+        "mean_abs_linear_attribution_cold_test": 0.016578124836087227
+      },
+      {
+        "feature": "desc_HDonors_absdiff",
+        "standardized_coef": -0.010082224383950233,
+        "coef_per_raw_unit": -0.00977032752584064,
+        "mean_abs_linear_attribution_cold_test": 0.007046500686556101
+      },
+      {
+        "feature": "desc_HAcceptors_absdiff",
+        "standardized_coef": 0.005923592019826174,
+        "coef_per_raw_unit": 0.006203082049116873,
+        "mean_abs_linear_attribution_cold_test": 0.0045613572001457214
+      },
+      {
+        "feature": "desc_RotatableBonds_absdiff",
+        "standardized_coef": 0.0005709562101401389,
+        "coef_per_raw_unit": 0.000593762224858051,
+        "mean_abs_linear_attribution_cold_test": 0.00040173542220145464
+      },
+      {
+        "feature": "max_warm_min",
+        "standardized_coef": 0.0,
+        "coef_per_raw_unit": 0.0,
+        "mean_abs_linear_attribution_cold_test": 0.0
+      },
+      {
+        "feature": "max_warm_max",
+        "standardized_coef": 0.0,
+        "coef_per_raw_unit": 0.0,
+        "mean_abs_linear_attribution_cold_test": 0.0
+      }
+    ],
+    "top_projected_original_fingerprint_descriptor_weights": [
+      {
+        "feature": "Descriptor_MolWt",
+        "source_index": 2215,
+        "projected_weight_additive_svd_branch": -0.26883729464783646
+      },
+      {
+        "feature": "Descriptor_RotatableBonds",
+        "source_index": 2220,
+        "projected_weight_additive_svd_branch": -0.2669086391789892
+      },
+      {
+        "feature": "Descriptor_MolLogP",
+        "source_index": 2216,
+        "projected_weight_additive_svd_branch": -0.2213098820728101
+      },
+      {
+        "feature": "Descriptor_HAcceptors",
+        "source_index": 2219,
+        "projected_weight_additive_svd_branch": -0.12705767837725399
+      },
+      {
+        "feature": "Descriptor_TPSA",
+        "source_index": 2217,
+        "projected_weight_additive_svd_branch": -0.10329753423692863
+      },
+      {
+        "feature": "Descriptor_HDonors",
+        "source_index": 2218,
+        "projected_weight_additive_svd_branch": -0.08004208534604489
+      },
+      {
+        "feature": "Morgan_r2_bit_128",
+        "source_index": 128,
+        "projected_weight_additive_svd_branch": -0.07510217581114675
+      },
+      {
+        "feature": "MACCS_bit_93",
+        "source_index": 2141,
+        "projected_weight_additive_svd_branch": 0.07397376361988389
+      },
+      {
+        "feature": "Morgan_r3_bit_128",
+        "source_index": 1152,
+        "projected_weight_additive_svd_branch": -0.07369433302148033
+      },
+      {
+        "feature": "MACCS_bit_133",
+        "source_index": 2181,
+        "projected_weight_additive_svd_branch": -0.07188609559889167
+      },
+      {
+        "feature": "Morgan_r3_bit_694",
+        "source_index": 1718,
+        "projected_weight_additive_svd_branch": -0.06297889348690419
+      },
+      {
+        "feature": "Morgan_r3_bit_15",
+        "source_index": 1039,
+        "projected_weight_additive_svd_branch": -0.06288515460928094
+      },
+      {
+        "feature": "Morgan_r2_bit_694",
+        "source_index": 694,
+        "projected_weight_additive_svd_branch": -0.062056236091106706
+      },
+      {
+        "feature": "Morgan_r3_bit_389",
+        "source_index": 1413,
+        "projected_weight_additive_svd_branch": -0.061626529714782205
+      },
+      {
+        "feature": "MACCS_bit_98",
+        "source_index": 2146,
+        "projected_weight_additive_svd_branch": 0.060882388317797013
+      },
+      {
+        "feature": "MACCS_bit_99",
+        "source_index": 2147,
+        "projected_weight_additive_svd_branch": -0.059889659355262186
+      },
+      {
+        "feature": "Morgan_r3_bit_932",
+        "source_index": 1956,
+        "projected_weight_additive_svd_branch": -0.05932925981675871
+      },
+      {
+        "feature": "MACCS_bit_146",
+        "source_index": 2194,
+        "projected_weight_additive_svd_branch": 0.059095842459460916
+      },
+      {
+        "feature": "MACCS_bit_159",
+        "source_index": 2207,
+        "projected_weight_additive_svd_branch": 0.05839561397622687
+      },
+      {
+        "feature": "MACCS_bit_114",
+        "source_index": 2162,
+        "projected_weight_additive_svd_branch": -0.058043430941005295
+      }
+    ],
+    "caveat": "LR features use 64-D TruncatedSVD of 2221-D RDKit features plus descriptor/pairwise terms. Original-bit weights are exact for the additive SVD branch (z_a + z_b); absdiff/product branches are non-linear and are represented via their linear feature importance above."
+  },
+  "pairwise_structural_xai": {
+    "alert_pair": {
+      "pair_name": "Aspirin + Ibuprofen",
+      "drug_ids": [
+        "cid000002244",
+        "cid000003672"
+      ],
+      "graph_indices": [
+        61,
+        233
+      ],
+      "smiles": [
+        "CC(=O)OC1=CC=CC=C1C(=O)O",
+        "CC(C)CC1=CC=C(C=C1)C(C)C(=O)O"
+      ],
+      "dataset_label_note": "positive DDI (in pairs['pos'])",
+      "tanimoto_morgan_r2_2048": 0.1951219512195122,
+      "n_shared_radius2_bits": 8,
+      "shared_radius2_motifs_top": [
+        {
+          "bit": 389,
+          "max_radius": 1,
+          "motif_smiles_drug_a": [
+            "CO"
+          ],
+          "motif_smiles_drug_b": [
+            "CO"
+          ],
+          "n_atoms_a": 2,
+          "n_atoms_b": 2
+        },
+        {
+          "bit": 1750,
+          "max_radius": 1,
+          "motif_smiles_drug_a": [
+            "ccc"
+          ],
+          "motif_smiles_drug_b": [
+            "ccc"
+          ],
+          "n_atoms_a": 6,
+          "n_atoms_b": 6
+        },
+        {
+          "bit": 1917,
+          "max_radius": 1,
+          "motif_smiles_drug_a": [
+            "C=O"
+          ],
+          "motif_smiles_drug_b": [
+            "C=O"
+          ],
+          "n_atoms_a": 4,
+          "n_atoms_b": 2
+        },
+        {
+          "bit": 807,
+          "max_radius": 0,
+          "motif_smiles_drug_a": [
+            "C",
+            "O"
+          ],
+          "motif_smiles_drug_b": [
+            "C",
+            "O"
+          ],
+          "n_atoms_a": 3,
+          "n_atoms_b": 2
+        },
+        {
+          "bit": 650,
+          "max_radius": 0,
+          "motif_smiles_drug_a": [
+            "O"
+          ],
+          "motif_smiles_drug_b": [
+            "O"
+          ],
+          "n_atoms_a": 2,
+          "n_atoms_b": 1
+        },
+        {
+          "bit": 1057,
+          "max_radius": 0,
+          "motif_smiles_drug_a": [
+            "C"
+          ],
+          "motif_smiles_drug_b": [
+            "C"
+          ],
+          "n_atoms_a": 1,
+          "n_atoms_b": 3
+        },
+        {
+          "bit": 1380,
+          "max_radius": 0,
+          "motif_smiles_drug_a": [
+            "C"
+          ],
+          "motif_smiles_drug_b": [
+            "C"
+          ],
+          "n_atoms_a": 2,
+          "n_atoms_b": 2
+        },
+        {
+          "bit": 1873,
+          "max_radius": 0,
+          "motif_smiles_drug_a": [
+            "C"
+          ],
+          "motif_smiles_drug_b": [
+            "C"
+          ],
+          "n_atoms_a": 4,
+          "n_atoms_b": 4
+        }
+      ],
+      "highlight_atoms": {
+        "drug_a": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "drug_b": [
+          0,
+          2,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          11,
+          12,
+          13,
+          14
+        ]
+      },
+      "highlight_png": "results\\sir_review_suite\\xai_aspirin_ibuprofen.png",
+      "png_generated": true,
+      "split_membership": [
+        "warm",
+        "warm"
+      ]
+    },
+    "clear_pair": {
+      "pair_name": "cid000000158 + cid000000298",
+      "drug_ids": [
+        "cid000000158",
+        "cid000000298"
+      ],
+      "graph_indices": [
+        3,
+        9
+      ],
+      "smiles": [
+        "CCCCCC(C=CC1C(CC(=O)C1CC=CCCCC(=O)O)O)O",
+        "C1=CC(=CC=C1C(C(CO)NC(=O)C(Cl)Cl)O)[N+](=O)[O-]"
+      ],
+      "dataset_label_note": "not listed in pairs['pos']/pairs['neg'] (clear/unlabelled negative control; absent from sampled pairs)",
+      "tanimoto_morgan_r2_2048": 0.08974358974358974,
+      "n_shared_radius2_bits": 7,
+      "shared_radius2_motifs_top": [
+        {
+          "bit": 80,
+          "max_radius": 2,
+          "motif_smiles_drug_a": [
+            "C"
+          ],
+          "motif_smiles_drug_b": [
+            "C",
+            "CNC(=O)C(Cl)Cl"
+          ],
+          "n_atoms_a": 8,
+          "n_atoms_b": 8
+        },
+        {
+          "bit": 227,
+          "max_radius": 1,
+          "motif_smiles_drug_a": [
+            "CO"
+          ],
+          "motif_smiles_drug_b": [
+            "CO"
+          ],
+          "n_atoms_a": 2,
+          "n_atoms_b": 2
+        },
+        {
+          "bit": 1917,
+          "max_radius": 1,
+          "motif_smiles_drug_a": [
+            "C=O"
+          ],
+          "motif_smiles_drug_b": [
+            "C=O"
+          ],
+          "n_atoms_a": 2,
+          "n_atoms_b": 2
+        },
+        {
+          "bit": 807,
+          "max_radius": 0,
+          "motif_smiles_drug_a": [
+            "C",
+            "O"
+          ],
+          "motif_smiles_drug_b": [
+            "O",
+            "C"
+          ],
+          "n_atoms_a": 4,
+          "n_atoms_b": 3
+        },
+        {
+          "bit": 1,
+          "max_radius": 0,
+          "motif_smiles_drug_a": [
+            "C"
+          ],
+          "motif_smiles_drug_b": [
+            "C"
+          ],
+          "n_atoms_a": 1,
+          "n_atoms_b": 3
+        },
+        {
+          "bit": 650,
+          "max_radius": 0,
+          "motif_smiles_drug_a": [
+            "O"
+          ],
+          "motif_smiles_drug_b": [
+            "O"
+          ],
+          "n_atoms_a": 2,
+          "n_atoms_b": 2
+        },
+        {
+          "bit": 1380,
+          "max_radius": 0,
+          "motif_smiles_drug_a": [
+            "C"
+          ],
+          "motif_smiles_drug_b": [
+            "C"
+          ],
+          "n_atoms_a": 1,
+          "n_atoms_b": 2
+        }
+      ],
+      "highlight_atoms": {
+        "drug_a": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          11,
+          12,
+          14,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24
+        ],
+        "drug_b": [
+          2,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          18
+        ]
+      },
+      "highlight_png": "results\\sir_review_suite\\xai_cid000000158_cid000000298.png",
+      "png_generated": true,
+      "split_membership": [
+        "warm",
+        "warm"
+      ]
+    }
+  },
+  "model_level_attribution": {
+    "Aspirin + Ibuprofen": {
+      "drug_ids": [
+        "cid000002244",
+        "cid000003672"
+      ],
+      "graph_indices": [
+        61,
+        233
+      ],
+      "is_positive_label_from_dataset": true,
+      "predicted_prob": 0.9999947547912598,
+      "predicted_logit": 12.16679859161377,
+      "grad_logit_l2": {
+        "drug_a": 0.8369477391242981,
+        "drug_b": 0.8552099466323853,
+        "combined": 1.196605920791626
+      },
+      "grad_prob_l2_dy_dz": {
+        "drug_a": 4.389942660054658e-06,
+        "drug_b": 4.485732006287435e-06,
+        "combined": 6.276414751482662e-06
+      },
+      "grad_x_input_attribution_l2": {
+        "drug_a_gat": 9.621542176319053e-07,
+        "drug_a_rgcn": 2.7604571641859366e-06,
+        "drug_b_gat": 1.0803294117067708e-06,
+        "drug_b_rgcn": 2.3397205950459465e-06,
+        "combined": 3.897085207427153e-06
+      },
+      "explain_gate": {
+        "mean": 0.4957362413406372,
+        "std": 0.29287970066070557,
+        "min": 0.006809978745877743,
+        "max": 0.9915288686752319,
+        "l2": 13.028616905212402,
+        "gat_half_mean": 0.4946344792842865,
+        "rgcn_half_mean": 0.4968379735946655,
+        "top_dims": [
+          {
+            "dim": 419,
+            "gate_value": 0.9915288686752319
+          },
+          {
+            "dim": 198,
+            "gate_value": 0.9899011254310608
+          },
+          {
+            "dim": 137,
+            "gate_value": 0.9879328608512878
+          },
+          {
+            "dim": 195,
+            "gate_value": 0.9853039383888245
+          },
+          {
+            "dim": 422,
+            "gate_value": 0.9840139746665955
+          },
+          {
+            "dim": 340,
+            "gate_value": 0.983834981918335
+          },
+          {
+            "dim": 414,
+            "gate_value": 0.9836090207099915
+          },
+          {
+            "dim": 399,
+            "gate_value": 0.9805048108100891
+          },
+          {
+            "dim": 364,
+            "gate_value": 0.9773916006088257
+          },
+          {
+            "dim": 494,
+            "gate_value": 0.9768519997596741
+          }
+        ]
+      },
+      "top_attribution_dims": [
+        {
+          "dim": 419,
+          "attribution": -2.2605236154049635e-06,
+          "gate_value": 0.9915288686752319,
+          "modality": "RGCN",
+          "gated_importance": 2.24137443183281e-06
+        },
+        {
+          "dim": 320,
+          "attribution": -2.088685050694039e-06,
+          "gate_value": 0.32159581780433655,
+          "modality": "RGCN",
+          "gated_importance": 6.717123710586748e-07
+        },
+        {
+          "dim": 387,
+          "attribution": -1.7162519725388847e-06,
+          "gate_value": 0.28889602422714233,
+          "modality": "RGCN",
+          "gated_importance": 4.958183694725449e-07
+        },
+        {
+          "dim": 355,
+          "attribution": -8.996685210149735e-07,
+          "gate_value": 0.4364272356033325,
+          "modality": "RGCN",
+          "gated_importance": 3.9263983353521326e-07
+        },
+        {
+          "dim": 440,
+          "attribution": -8.416584478254663e-07,
+          "gate_value": 0.579423725605011,
+          "modality": "RGCN",
+          "gated_importance": 4.876768571193679e-07
+        },
+        {
+          "dim": 264,
+          "attribution": -7.948863185447408e-07,
+          "gate_value": 0.2421761006116867,
+          "modality": "RGCN",
+          "gated_importance": 1.9250246907631663e-07
+        },
+        {
+          "dim": 442,
+          "attribution": -6.359783242260164e-07,
+          "gate_value": 0.8742231130599976,
+          "modality": "RGCN",
+          "gated_importance": 5.559869578064536e-07
+        },
+        {
+          "dim": 301,
+          "attribution": -6.019545253366232e-07,
+          "gate_value": 0.6302037835121155,
+          "modality": "RGCN",
+          "gated_importance": 3.793540201968426e-07
+        },
+        {
+          "dim": 263,
+          "attribution": -5.913764198339777e-07,
+          "gate_value": 0.04935761168599129,
+          "modality": "RGCN",
+          "gated_importance": 2.9188926831125173e-08
+        },
+        {
+          "dim": 306,
+          "attribution": -5.880080493625428e-07,
+          "gate_value": 0.8922564387321472,
+          "modality": "RGCN",
+          "gated_importance": 5.246539558356744e-07
+        }
+      ],
+      "top_gated_dims": [
+        {
+          "dim": 419,
+          "gated_importance": 2.24137443183281e-06,
+          "attribution": -2.2605236154049635e-06,
+          "gate_value": 0.9915288686752319,
+          "modality": "RGCN"
+        },
+        {
+          "dim": 320,
+          "gated_importance": 6.717123710586748e-07,
+          "attribution": -2.088685050694039e-06,
+          "gate_value": 0.32159581780433655,
+          "modality": "RGCN"
+        },
+        {
+          "dim": 442,
+          "gated_importance": 5.559869578064536e-07,
+          "attribution": -6.359783242260164e-07,
+          "gate_value": 0.8742231130599976,
+          "modality": "RGCN"
+        },
+        {
+          "dim": 306,
+          "gated_importance": 5.246539558356744e-07,
+          "attribution": -5.880080493625428e-07,
+          "gate_value": 0.8922564387321472,
+          "modality": "RGCN"
+        },
+        {
+          "dim": 387,
+          "gated_importance": 4.958183694725449e-07,
+          "attribution": -1.7162519725388847e-06,
+          "gate_value": 0.28889602422714233,
+          "modality": "RGCN"
+        },
+        {
+          "dim": 440,
+          "gated_importance": 4.876768571193679e-07,
+          "attribution": -8.416584478254663e-07,
+          "gate_value": 0.579423725605011,
+          "modality": "RGCN"
+        },
+        {
+          "dim": 355,
+          "gated_importance": 3.9263983353521326e-07,
+          "attribution": -8.996685210149735e-07,
+          "gate_value": 0.4364272356033325,
+          "modality": "RGCN"
+        },
+        {
+          "dim": 301,
+          "gated_importance": 3.793540201968426e-07,
+          "attribution": -6.019545253366232e-07,
+          "gate_value": 0.6302037835121155,
+          "modality": "RGCN"
+        },
+        {
+          "dim": 290,
+          "gated_importance": 3.659890523977083e-07,
+          "attribution": -3.7477241221495206e-07,
+          "gate_value": 0.9765634536743164,
+          "modality": "RGCN"
+        },
+        {
+          "dim": 336,
+          "gated_importance": 3.3090125839407847e-07,
+          "attribution": -3.512793966820027e-07,
+          "gate_value": 0.9419887661933899,
+          "modality": "RGCN"
+        }
+      ]
+    },
+    "cid000000158 + cid000000298": {
+      "drug_ids": [
+        "cid000000158",
+        "cid000000298"
+      ],
+      "graph_indices": [
+        3,
+        9
+      ],
+      "is_positive_label_from_dataset": false,
+      "predicted_prob": 0.0006691377493552864,
+      "predicted_logit": -7.30885124206543,
+      "grad_logit_l2": {
+        "drug_a": 0.9627861976623535,
+        "drug_b": 0.7928763031959534,
+        "combined": 1.2472410202026367
+      },
+      "grad_prob_l2_dy_dz": {
+        "drug_a": 0.0006438054842874408,
+        "drug_b": 0.00053018843755126,
+        "combined": 0.0008340176427736878
+      },
+      "grad_x_input_attribution_l2": {
+        "drug_a_gat": 0.00020088003657292575,
+        "drug_a_rgcn": 0.00024650394334457815,
+        "drug_b_gat": 0.00011145573807880282,
+        "drug_b_rgcn": 0.00023702511680312455,
+        "combined": 0.0004119712102692574
+      },
+      "explain_gate": {
+        "mean": 0.5136169195175171,
+        "std": 0.23094826936721802,
+        "min": 0.04598241671919823,
+        "max": 0.9899207353591919,
+        "l2": 12.742660522460938,
+        "gat_half_mean": 0.49452275037765503,
+        "rgcn_half_mean": 0.5327111482620239,
+        "top_dims": [
+          {
+            "dim": 492,
+            "gate_value": 0.9899207353591919
+          },
+          {
+            "dim": 28,
+            "gate_value": 0.9665958881378174
+          },
+          {
+            "dim": 213,
+            "gate_value": 0.9606152176856995
+          },
+          {
+            "dim": 489,
+            "gate_value": 0.9524799585342407
+          },
+          {
+            "dim": 17,
+            "gate_value": 0.9467463493347168
+          },
+          {
+            "dim": 108,
+            "gate_value": 0.9404570460319519
+          },
+          {
+            "dim": 466,
+            "gate_value": 0.9388930201530457
+          },
+          {
+            "dim": 43,
+            "gate_value": 0.9376742243766785
+          },
+          {
+            "dim": 231,
+            "gate_value": 0.9345595240592957
+          },
+          {
+            "dim": 270,
+            "gate_value": 0.9290856122970581
+          }
+        ]
+      },
+      "top_attribution_dims": [
+        {
+          "dim": 360,
+          "attribution": 0.00014657663996331394,
+          "gate_value": 0.44564151763916016,
+          "modality": "RGCN",
+          "gated_importance": 6.532063707709312e-05
+        },
+        {
+          "dim": 357,
+          "attribution": 0.00011638693104032427,
+          "gate_value": 0.39854374527931213,
+          "modality": "RGCN",
+          "gated_importance": 4.63852848042734e-05
+        },
+        {
+          "dim": 426,
+          "attribution": 0.0001115376508096233,
+          "gate_value": 0.36585482954978943,
+          "modality": "RGCN",
+          "gated_importance": 4.080658982275054e-05
+        },
+        {
+          "dim": 374,
+          "attribution": -9.010909707285464e-05,
+          "gate_value": 0.540492832660675,
+          "modality": "RGCN",
+          "gated_importance": 4.870332122663967e-05
+        },
+        {
+          "dim": 498,
+          "attribution": 6.487678911071271e-05,
+          "gate_value": 0.4418935179710388,
+          "modality": "RGCN",
+          "gated_importance": 2.8668631784967147e-05
+        },
+        {
+          "dim": 443,
+          "attribution": 5.9193436754867435e-05,
+          "gate_value": 0.7583521604537964,
+          "modality": "RGCN",
+          "gated_importance": 4.4889471610076725e-05
+        },
+        {
+          "dim": 377,
+          "attribution": 5.577432602876797e-05,
+          "gate_value": 0.15845902264118195,
+          "modality": "RGCN",
+          "gated_importance": 8.837945642881095e-06
+        },
+        {
+          "dim": 285,
+          "attribution": 5.396575579652563e-05,
+          "gate_value": 0.6359193325042725,
+          "modality": "RGCN",
+          "gated_importance": 3.431786899454892e-05
+        },
+        {
+          "dim": 272,
+          "attribution": -5.293647336657159e-05,
+          "gate_value": 0.9182680249214172,
+          "modality": "RGCN",
+          "gated_importance": 4.860987246502191e-05
+        },
+        {
+          "dim": 321,
+          "attribution": 5.263650382403284e-05,
+          "gate_value": 0.5525896549224854,
+          "modality": "RGCN",
+          "gated_importance": 2.9086388167343102e-05
+        }
+      ],
+      "top_gated_dims": [
+        {
+          "dim": 360,
+          "gated_importance": 6.532063707709312e-05,
+          "attribution": 0.00014657663996331394,
+          "gate_value": 0.44564151763916016,
+          "modality": "RGCN"
+        },
+        {
+          "dim": 374,
+          "gated_importance": 4.870332122663967e-05,
+          "attribution": -9.010909707285464e-05,
+          "gate_value": 0.540492832660675,
+          "modality": "RGCN"
+        },
+        {
+          "dim": 272,
+          "gated_importance": 4.860987246502191e-05,
+          "attribution": -5.293647336657159e-05,
+          "gate_value": 0.9182680249214172,
+          "modality": "RGCN"
+        },
+        {
+          "dim": 357,
+          "gated_importance": 4.63852848042734e-05,
+          "attribution": 0.00011638693104032427,
+          "gate_value": 0.39854374527931213,
+          "modality": "RGCN"
+        },
+        {
+          "dim": 471,
+          "gated_importance": 4.5412300096359104e-05,
+          "attribution": 5.1485683798091486e-05,
+          "gate_value": 0.8820374011993408,
+          "modality": "RGCN"
+        },
+        {
+          "dim": 443,
+          "gated_importance": 4.4889471610076725e-05,
+          "attribution": 5.9193436754867435e-05,
+          "gate_value": 0.7583521604537964,
+          "modality": "RGCN"
+        },
+        {
+          "dim": 445,
+          "gated_importance": 4.15380927734077e-05,
+          "attribution": 5.185274494579062e-05,
+          "gate_value": 0.8010780215263367,
+          "modality": "RGCN"
+        },
+        {
+          "dim": 426,
+          "gated_importance": 4.080658982275054e-05,
+          "attribution": 0.0001115376508096233,
+          "gate_value": 0.36585482954978943,
+          "modality": "RGCN"
+        },
+        {
+          "dim": 324,
+          "gated_importance": 3.8975351344561204e-05,
+          "attribution": 5.079307811683975e-05,
+          "gate_value": 0.7673358917236328,
+          "modality": "RGCN"
+        },
+        {
+          "dim": 301,
+          "gated_importance": 3.7071680708322674e-05,
+          "attribution": 4.05434075219091e-05,
+          "gate_value": 0.9143701195716858,
+          "modality": "RGCN"
+        }
+      ]
+    }
+  },
+  "notes": [
+    "Alert pair Aspirin+Ibuprofen is a positive BioSNAP DDI pair; clear pair cid000000158+cid000000298 is not in the positive set and absent from sampled neg list.",
+    "Structural motifs are shared radius-2 Morgan fingerprint bits (2048-bit folded) with fragment SMILES decoded from RDKit bitInfo.",
+    "2D highlight PNGs show shared radius-2 Morgan substructures only (structure-only visual similarity cue), not model saliency or a confirmed binding site.",
+    "Model-level attribution uses gradient of predicted probability wrt drug embeddings (gradient x input) and the PairDecoder explain_gate on the frozen hybrid checkpoint checkpoints/model.pt (SHA256 above).",
+    "The separate mixed cross-DB checkpoint checkpoints/model_mixed_crossdb.pt is not used for these XAI explanations.",
+    "3D RDKit conformers shown in the dashboard are structure-only visualizations (MMFF embedding); they are not model inputs or attributions."
+  ]
+}

@@ -1,0 +1,9 @@
+basis,metric,test,stat,p_value,cohens_d,n_per_group
+epoch_history_trajectory,val_cold_auroc,kruskal_wallis_abc,31.976781283232896,1.1384924891355896e-07,,"[36, 13, 13]"
+epoch_history_trajectory,val_cold_auroc,welch_t_a_vs_b,5.383077801294827,5.701043172321084e-05,2.069548737601561,"[36, 13]"
+epoch_history_trajectory,val_cold_auroc,welch_t_a_vs_c,4.995683272531097,3.367009488403118e-05,1.4640410558142212,"[36, 13]"
+epoch_history_trajectory,val_cold_auroc,welch_t_b_vs_c,-2.0486147610687158,0.054687471064290956,-0.8035328186556617,"[13, 13]"
+epoch_history_trajectory,loss,kruskal_wallis_abc,32.4144511402576,9.147267253169176e-08,,"[36, 13, 13]"
+epoch_history_trajectory,loss,welch_t_a_vs_b,-4.795591698546177,0.00012346445956955791,-1.649744520325046,"[36, 13]"
+epoch_history_trajectory,loss,welch_t_a_vs_c,-4.825448707212924,0.0001179903822447387,-1.6686649504937947,"[36, 13]"
+epoch_history_trajectory,loss,welch_t_b_vs_c,-0.056854030642631045,0.9551322253139727,-0.02229998551332137,"[13, 13]"

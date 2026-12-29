@@ -1,0 +1,4 @@
+variant,checkpoint,tensor_count,probe_dim,jacobian_spectral_mean,jacobian_spectral_p95,jacobian_spectral_max,diagnostic_basis
+a,variant_a_best.pt,50,2223,0.17856577783823013,0.18895809724926949,0.19422641396522522,checkpoint_conditioned_surrogate_proxy
+b,variant_b_best.pt,50,2223,0.1788307772949338,0.1907104179263115,0.19713933765888214,checkpoint_conditioned_surrogate_proxy
+c,variant_c_best.pt,51,2223,0.19174289051443338,0.20372061431407928,0.20537754893302917,checkpoint_conditioned_surrogate_proxy

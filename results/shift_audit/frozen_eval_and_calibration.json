@@ -1,0 +1,1770 @@
+{
+  "generated_at": "2026-12-26T09:14:19.623431+00:00",
+  "checkpoint": "checkpoints\\model.pt",
+  "checkpoint_threshold": 0.36,
+  "calibration": {
+    "fit_source": "biosnap_warm_val (frozen model.pt predictions)",
+    "platt_scaling": {
+      "a": 0.8570848492577405,
+      "b": -0.15183835022625444,
+      "nll": 0.26754343153121946,
+      "success": true,
+      "raw_threshold_equivalent_for_0.5": 0.5441737123275384
+    },
+    "temperature_scaling": {
+      "temperature": 1.1577985658339112,
+      "nll": 0.2685138989289907,
+      "success": true,
+      "raw_threshold_equivalent_for_0.5": 0.5
+    },
+    "what_is_compared": "The existing 0.36 raw-score threshold is compared with the raw-score cutoff equivalent to a calibrated probability threshold of 0.5 after Platt scaling and temperature scaling. Calibration is monotone, so AUROC/AUPRC are unchanged; F1/precision/recall/Brier/ECE change."
+  },
+  "biosnap_warm_val": {
+    "n": 9167,
+    "pos_rate": 0.4978728046252864,
+    "raw_0.36": {
+      "n": 9167,
+      "pos_rate": 0.4978728046252864,
+      "threshold": 0.36,
+      "auroc": 0.9553766234458608,
+      "auprc": 0.959113073597468,
+      "f1": 0.8769953051643192,
+      "precision": 0.8370842461661023,
+      "recall": 0.9209027169149868,
+      "accuracy": 0.8713864950365441,
+      "brier": 0.08508624960641042,
+      "nll": 0.270761124505133
+    },
+    "platt": {
+      "n": 9167,
+      "pos_rate": 0.4978728046252864,
+      "threshold": 0.5,
+      "auroc": 0.9553766234458608,
+      "auprc": 0.959113073597468,
+      "f1": 0.8787307222900255,
+      "precision": 0.890087660148348,
+      "recall": 0.8676599474145487,
+      "accuracy": 0.8807679720737428,
+      "brier": 0.08451818054655977,
+      "nll": 0.26754343153121946
+    },
+    "temperature": {
+      "n": 9167,
+      "pos_rate": 0.4978728046252864,
+      "threshold": 0.5,
+      "auroc": 0.9553766234458608,
+      "auprc": 0.959113073597468,
+      "f1": 0.8795536593370529,
+      "precision": 0.8783045663098099,
+      "recall": 0.880806310254163,
+      "accuracy": 0.8798952765353987,
+      "brier": 0.08479892061665609,
+      "nll": 0.2685138989289907
+    }
+  },
+  "biosnap_cold_test": {
+    "n": 26980,
+    "pos_rate": 0.5121200889547813,
+    "thresholds": {
+      "existing_raw_0.36": 0.36,
+      "platt_raw_equivalent_for_calibrated_0.5": 0.5441737123275384,
+      "temperature_raw_equivalent_for_calibrated_0.5": 0.5
+    },
+    "calibration_params": {
+      "platt": {
+        "a": 0.8570848492577405,
+        "b": -0.15183835022625444,
+        "nll": 0.26754343153121946,
+        "success": true
+      },
+      "temperature": {
+        "temperature": 1.1577985658339112,
+        "nll": 0.2685138989289907,
+        "success": true
+      },
+      "fit_source": "biosnap_warm_val_logits"
+    },
+    "metrics_raw_at_existing_0.36": {
+      "n": 26980,
+      "pos_rate": 0.5121200889547813,
+      "threshold": 0.36,
+      "auroc": 0.817611441436846,
+      "auprc": 0.8217377492448008,
+      "f1": 0.7423773751657092,
+      "precision": 0.7556788364944899,
+      "recall": 0.7295360787435767,
+      "accuracy": 0.7406968124536694,
+      "brier": 0.19683033533747238,
+      "nll": 0.714266713449801
+    },
+    "metrics_calibrated_platt_at_0.5": {
+      "n": 26980,
+      "pos_rate": 0.5121200889547813,
+      "threshold": 0.5,
+      "auroc": 0.817611441436846,
+      "auprc": 0.8217377492448008,
+      "f1": 0.7125114811708798,
+      "precision": 0.7948146828225232,
+      "recall": 0.6456539046102627,
+      "accuracy": 0.7331727205337287,
+      "brier": 0.1944742736461168,
+      "nll": 0.6652882183394185
+    },
+    "metrics_raw_at_platt_equivalent_threshold": {
+      "n": 26980,
+      "pos_rate": 0.5121200889547813,
+      "threshold": 0.5441737123275384,
+      "auroc": 0.817611441436846,
+      "auprc": 0.8217377492448008,
+      "f1": 0.7125114811708798,
+      "precision": 0.7948146828225232,
+      "recall": 0.6456539046102627,
+      "accuracy": 0.7331727205337287,
+      "brier": 0.19683033533747238,
+      "nll": 0.714266713449801
+    },
+    "metrics_calibrated_temperature_at_0.5": {
+      "n": 26980,
+      "pos_rate": 0.5121200889547813,
+      "threshold": 0.5,
+      "auroc": 0.817611441436846,
+      "auprc": 0.8217377492448008,
+      "f1": 0.7216624191335033,
+      "precision": 0.7873887748117727,
+      "recall": 0.6660635449084461,
+      "accuracy": 0.7368791697553744,
+      "brier": 0.19198528694743466,
+      "nll": 0.6584296728485662
+    },
+    "metrics_raw_at_temperature_equivalent_threshold": {
+      "n": 26980,
+      "pos_rate": 0.5121200889547813,
+      "threshold": 0.5,
+      "auroc": 0.817611441436846,
+      "auprc": 0.8217377492448008,
+      "f1": 0.7216624191335033,
+      "precision": 0.7873887748117727,
+      "recall": 0.6660635449084461,
+      "accuracy": 0.7368791697553744,
+      "brier": 0.19683033533747238,
+      "nll": 0.714266713449801
+    },
+    "calibration_error": {
+      "raw": {
+        "brier": 0.19683033533747238,
+        "ece_10bin": 0.13744614748072628
+      },
+      "platt": {
+        "brier": 0.1944742736461168,
+        "ece_10bin": 0.129507157633537
+      },
+      "temperature": {
+        "brier": 0.19198528694743466,
+        "ece_10bin": 0.12136534902434372
+      }
+    },
+    "bootstrap": {
+      "n_boot": 500,
+      "point": {
+        "auroc": 0.817611441436846,
+        "auprc": 0.8217377492448008,
+        "f1@raw_0.36": 0.7423773751657092,
+        "precision@raw_0.36": 0.7556788364944899,
+        "recall@raw_0.36": 0.7295360787435767,
+        "accuracy@raw_0.36": 0.7406968124536694,
+        "f1@platt_equiv": 0.7125114811708798,
+        "precision@platt_equiv": 0.7948146828225232,
+        "recall@platt_equiv": 0.6456539046102627,
+        "accuracy@platt_equiv": 0.7331727205337287,
+        "f1@temperature_equiv": 0.7216624191335033,
+        "precision@temperature_equiv": 0.7873887748117727,
+        "recall@temperature_equiv": 0.6660635449084461,
+        "accuracy@temperature_equiv": 0.7368791697553744
+      },
+      "ci95": {
+        "auroc": {
+          "point": 0.817611441436846,
+          "ci_lower": 0.8128435299151408,
+          "ci_upper": 0.8230859220571901,
+          "bootstrap_mean": 0.8176638656176506
+        },
+        "auprc": {
+          "point": 0.8217377492448008,
+          "ci_lower": 0.8165426033392273,
+          "ci_upper": 0.8274458167496973,
+          "bootstrap_mean": 0.821885851212513
+        },
+        "f1@raw_0.36": {
+          "point": 0.7423773751657092,
+          "ci_lower": 0.7364294565655571,
+          "ci_upper": 0.7478625348365278,
+          "bootstrap_mean": 0.7424975040456994
+        },
+        "precision@raw_0.36": {
+          "point": 0.7556788364944899,
+          "ci_lower": 0.7501666696698914,
+          "ci_upper": 0.7615144285139905,
+          "bootstrap_mean": 0.7558590370480256
+        },
+        "recall@raw_0.36": {
+          "point": 0.7295360787435767,
+          "ci_lower": 0.7213541289715568,
+          "ci_upper": 0.736529275530144,
+          "bootstrap_mean": 0.7296104798436709
+        },
+        "accuracy@raw_0.36": {
+          "point": 0.7406968124536694,
+          "ci_lower": 0.735544848035582,
+          "ci_upper": 0.7457570422535211,
+          "bootstrap_mean": 0.7408366197183098
+        },
+        "f1@platt_equiv": {
+          "point": 0.7125114811708798,
+          "ci_lower": 0.7065407580773236,
+          "ci_upper": 0.7189950797371604,
+          "bootstrap_mean": 0.7126440198085708
+        },
+        "precision@platt_equiv": {
+          "point": 0.7948146828225232,
+          "ci_lower": 0.7887026014054138,
+          "ci_upper": 0.8014210895314298,
+          "bootstrap_mean": 0.7950660618120966
+        },
+        "recall@platt_equiv": {
+          "point": 0.6456539046102627,
+          "ci_lower": 0.6380165737859159,
+          "ci_upper": 0.653839473112832,
+          "bootstrap_mean": 0.6457177390171528
+        },
+        "accuracy@platt_equiv": {
+          "point": 0.7331727205337287,
+          "ci_lower": 0.7280578206078576,
+          "ci_upper": 0.7385915492957746,
+          "bootstrap_mean": 0.7333251297257227
+        },
+        "f1@temperature_equiv": {
+          "point": 0.7216624191335033,
+          "ci_lower": 0.715825407951605,
+          "ci_upper": 0.7278334358875801,
+          "bootstrap_mean": 0.7217981930776165
+        },
+        "precision@temperature_equiv": {
+          "point": 0.7873887748117727,
+          "ci_lower": 0.7816718047091168,
+          "ci_upper": 0.794075085670222,
+          "bootstrap_mean": 0.7876098793215999
+        },
+        "recall@temperature_equiv": {
+          "point": 0.6660635449084461,
+          "ci_lower": 0.658753709198813,
+          "ci_upper": 0.6741351233987117,
+          "bootstrap_mean": 0.6661480784540782
+        },
+        "accuracy@temperature_equiv": {
+          "point": 0.7368791697553744,
+          "ci_lower": 0.7320042624166049,
+          "ci_upper": 0.7425129725722758,
+          "bootstrap_mean": 0.7370290585618977
+        }
+      }
+    }
+  },
+  "biosnap_warm_test": {
+    "n": 9170,
+    "pos_rate": 0.49781897491821153,
+    "thresholds": {
+      "existing_raw_0.36": 0.36,
+      "platt_raw_equivalent_for_calibrated_0.5": 0.5441737123275384,
+      "temperature_raw_equivalent_for_calibrated_0.5": 0.5
+    },
+    "calibration_params": {
+      "platt": {
+        "a": 0.8570848492577405,
+        "b": -0.15183835022625444,
+        "nll": 0.26754343153121946,
+        "success": true
+      },
+      "temperature": {
+        "temperature": 1.1577985658339112,
+        "nll": 0.2685138989289907,
+        "success": true
+      },
+      "fit_source": "biosnap_warm_val_logits"
+    },
+    "metrics_raw_at_existing_0.36": {
+      "n": 9170,
+      "pos_rate": 0.49781897491821153,
+      "threshold": 0.36,
+      "auroc": 0.954996010099028,
+      "auprc": 0.9586522124887497,
+      "f1": 0.875578947368421,
+      "precision": 0.8427558257345491,
+      "recall": 0.9110624315443593,
+      "accuracy": 0.8711014176663031,
+      "brier": 0.08563249721606107,
+      "nll": 0.2713274589109756
+    },
+    "metrics_calibrated_platt_at_0.5": {
+      "n": 9170,
+      "pos_rate": 0.49781897491821153,
+      "threshold": 0.5,
+      "auroc": 0.954996010099028,
+      "auprc": 0.9586522124887497,
+      "f1": 0.8760053619302949,
+      "precision": 0.8937770686118076,
+      "recall": 0.8589266155531216,
+      "accuracy": 0.8789531079607416,
+      "brier": 0.08517645569993604,
+      "nll": 0.2687190745942514
+    },
+    "metrics_raw_at_platt_equivalent_threshold": {
+      "n": 9170,
+      "pos_rate": 0.49781897491821153,
+      "threshold": 0.5441737123275384,
+      "auroc": 0.954996010099028,
+      "auprc": 0.9586522124887497,
+      "f1": 0.8760053619302949,
+      "precision": 0.8937770686118076,
+      "recall": 0.8589266155531216,
+      "accuracy": 0.8789531079607416,
+      "brier": 0.08563249721606107,
+      "nll": 0.2713274589109756
+    },
+    "metrics_calibrated_temperature_at_0.5": {
+      "n": 9170,
+      "pos_rate": 0.49781897491821153,
+      "threshold": 0.5,
+      "auroc": 0.954996010099028,
+      "auprc": 0.9586522124887497,
+      "f1": 0.8754268091199471,
+      "precision": 0.8803721754541427,
+      "recall": 0.8705366922234392,
+      "accuracy": 0.8766630316248637,
+      "brier": 0.0851536710555711,
+      "nll": 0.2687742811370982
+    },
+    "metrics_raw_at_temperature_equivalent_threshold": {
+      "n": 9170,
+      "pos_rate": 0.49781897491821153,
+      "threshold": 0.5,
+      "auroc": 0.954996010099028,
+      "auprc": 0.9586522124887497,
+      "f1": 0.8754268091199471,
+      "precision": 0.8803721754541427,
+      "recall": 0.8705366922234392,
+      "accuracy": 0.8766630316248637,
+      "brier": 0.08563249721606107,
+      "nll": 0.2713274589109756
+    },
+    "calibration_error": {
+      "raw": {
+        "brier": 0.08563249721606107,
+        "ece_10bin": 0.01904646147934765
+      },
+      "platt": {
+        "brier": 0.08517645569993604,
+        "ece_10bin": 0.008306876853763545
+      },
+      "temperature": {
+        "brier": 0.0851536710555711,
+        "ece_10bin": 0.00934236969429831
+      }
+    },
+    "bootstrap": {
+      "n_boot": 500,
+      "point": {
+        "auroc": 0.954996010099028,
+        "auprc": 0.9586522124887497,
+        "f1@raw_0.36": 0.875578947368421,
+        "precision@raw_0.36": 0.8427558257345491,
+        "recall@raw_0.36": 0.9110624315443593,
+        "accuracy@raw_0.36": 0.8711014176663031,
+        "f1@platt_equiv": 0.8760053619302949,
+        "precision@platt_equiv": 0.8937770686118076,
+        "recall@platt_equiv": 0.8589266155531216,
+        "accuracy@platt_equiv": 0.8789531079607416,
+        "f1@temperature_equiv": 0.8754268091199471,
+        "precision@temperature_equiv": 0.8803721754541427,
+        "recall@temperature_equiv": 0.8705366922234392,
+        "accuracy@temperature_equiv": 0.8766630316248637
+      },
+      "ci95": {
+        "auroc": {
+          "point": 0.954996010099028,
+          "ci_lower": 0.9514218187526534,
+          "ci_upper": 0.9586329505169033,
+          "bootstrap_mean": 0.9550019758988575
+        },
+        "auprc": {
+          "point": 0.9586522124887497,
+          "ci_lower": 0.9553691864116473,
+          "ci_upper": 0.9618855604845791,
+          "bootstrap_mean": 0.9586614828456496
+        },
+        "f1@raw_0.36": {
+          "point": 0.875578947368421,
+          "ci_lower": 0.8687959235236268,
+          "ci_upper": 0.8816277262586453,
+          "bootstrap_mean": 0.875699747963414
+        },
+        "precision@raw_0.36": {
+          "point": 0.8427558257345491,
+          "ci_lower": 0.8338990010726737,
+          "ci_upper": 0.8515602402943947,
+          "bootstrap_mean": 0.8429579792085213
+        },
+        "recall@raw_0.36": {
+          "point": 0.9110624315443593,
+          "ci_lower": 0.9025191675794085,
+          "ci_upper": 0.9191675794085432,
+          "bootstrap_mean": 0.9111084337349397
+        },
+        "accuracy@raw_0.36": {
+          "point": 0.8711014176663031,
+          "ci_lower": 0.8639040348964013,
+          "ci_upper": 0.877592693565976,
+          "bootstrap_mean": 0.8712362050163577
+        },
+        "f1@platt_equiv": {
+          "point": 0.8760053619302949,
+          "ci_lower": 0.8692492864090948,
+          "ci_upper": 0.882907105892984,
+          "bootstrap_mean": 0.8760886213979212
+        },
+        "precision@platt_equiv": {
+          "point": 0.8937770686118076,
+          "ci_lower": 0.8857578913599342,
+          "ci_upper": 0.9026511998388042,
+          "bootstrap_mean": 0.894060452618257
+        },
+        "recall@platt_equiv": {
+          "point": 0.8589266155531216,
+          "ci_lower": 0.8488499452354874,
+          "ci_upper": 0.8688992332968236,
+          "bootstrap_mean": 0.8588477546549836
+        },
+        "accuracy@platt_equiv": {
+          "point": 0.8789531079607416,
+          "ci_lower": 0.8726226826608506,
+          "ci_upper": 0.8858287895310796,
+          "bootstrap_mean": 0.8790615049073065
+        },
+        "f1@temperature_equiv": {
+          "point": 0.8754268091199471,
+          "ci_lower": 0.8686986567883009,
+          "ci_upper": 0.8822470579065119,
+          "bootstrap_mean": 0.8755626549353196
+        },
+        "precision@temperature_equiv": {
+          "point": 0.8803721754541427,
+          "ci_lower": 0.8723116145999895,
+          "ci_upper": 0.888645809910632,
+          "bootstrap_mean": 0.880737988613024
+        },
+        "recall@temperature_equiv": {
+          "point": 0.8705366922234392,
+          "ci_lower": 0.8606790799561884,
+          "ci_upper": 0.8801752464403066,
+          "bootstrap_mean": 0.8704705366922235
+        },
+        "accuracy@temperature_equiv": {
+          "point": 0.8766630316248637,
+          "ci_lower": 0.8702808069792802,
+          "ci_upper": 0.8833724100327154,
+          "bootstrap_mean": 0.8768287895310796
+        }
+      }
+    }
+  },
+  "blind_cross_db": {
+    "n": 337333,
+    "pos_rate": 0.5673977938713378,
+    "thresholds": {
+      "existing_raw_0.36": 0.36,
+      "platt_raw_equivalent_for_calibrated_0.5": 0.5441737123275384,
+      "temperature_raw_equivalent_for_calibrated_0.5": 0.5
+    },
+    "calibration_params": {
+      "platt": {
+        "a": 0.8570848492577405,
+        "b": -0.15183835022625444,
+        "nll": 0.26754343153121946,
+        "success": true
+      },
+      "temperature": {
+        "temperature": 1.1577985658339112,
+        "nll": 0.2685138989289907,
+        "success": true
+      },
+      "fit_source": "biosnap_warm_val_logits"
+    },
+    "metrics_raw_at_existing_0.36": {
+      "n": 337333,
+      "pos_rate": 0.5673977938713378,
+      "threshold": 0.36,
+      "auroc": 0.5337159227540687,
+      "auprc": 0.601929291252803,
+      "f1": 0.5670099200034523,
+      "precision": 0.5860373319060681,
+      "recall": 0.5491792144282713,
+      "accuracy": 0.5240963676841578,
+      "brier": 0.37309697875196324,
+      "nll": 1.531102101488441
+    },
+    "metrics_calibrated_platt_at_0.5": {
+      "n": 337333,
+      "pos_rate": 0.5673977938713378,
+      "threshold": 0.5,
+      "auroc": 0.5337159227540687,
+      "auprc": 0.601929291252803,
+      "f1": 0.49847649404336647,
+      "precision": 0.5996679693238915,
+      "recall": 0.42650547016227625,
+      "accuracy": 0.5130449733645982,
+      "brier": 0.3660655505834416,
+      "nll": 1.3797339010290515
+    },
+    "metrics_raw_at_platt_equivalent_threshold": {
+      "n": 337333,
+      "pos_rate": 0.5673977938713378,
+      "threshold": 0.5441737123275384,
+      "auroc": 0.5337159227540687,
+      "auprc": 0.601929291252803,
+      "f1": 0.49847649404336647,
+      "precision": 0.5996679693238915,
+      "recall": 0.42650547016227625,
+      "accuracy": 0.5130449733645982,
+      "brier": 0.37309697875196324,
+      "nll": 1.531102101488441
+    },
+    "metrics_calibrated_temperature_at_0.5": {
+      "n": 337333,
+      "pos_rate": 0.5673977938713378,
+      "threshold": 0.5,
+      "auroc": 0.5337159227540687,
+      "auprc": 0.601929291252803,
+      "f1": 0.5162220192410348,
+      "precision": 0.5969655815740017,
+      "recall": 0.4547183415011337,
+      "accuracy": 0.5164184944846784,
+      "brier": 0.3623254982915371,
+      "nll": 1.371109359102689
+    },
+    "metrics_raw_at_temperature_equivalent_threshold": {
+      "n": 337333,
+      "pos_rate": 0.5673977938713378,
+      "threshold": 0.5,
+      "auroc": 0.5337159227540687,
+      "auprc": 0.601929291252803,
+      "f1": 0.5162220192410348,
+      "precision": 0.5969655815740017,
+      "recall": 0.4547183415011337,
+      "accuracy": 0.5164184944846784,
+      "brier": 0.37309697875196324,
+      "nll": 1.531102101488441
+    },
+    "calibration_error": {
+      "raw": {
+        "brier": 0.37309697875196324,
+        "ece_10bin": 0.32202008084930245
+      },
+      "platt": {
+        "brier": 0.3660655505834416,
+        "ece_10bin": 0.3123771880742779
+      },
+      "temperature": {
+        "brier": 0.3623254982915371,
+        "ece_10bin": 0.3051890370575232
+      }
+    },
+    "bootstrap": {
+      "n_boot": 500,
+      "point": {
+        "auroc": 0.5337159227540687,
+        "auprc": 0.601929291252803,
+        "f1@raw_0.36": 0.5670099200034523,
+        "precision@raw_0.36": 0.5860373319060681,
+        "recall@raw_0.36": 0.5491792144282713,
+        "accuracy@raw_0.36": 0.5240963676841578,
+        "f1@platt_equiv": 0.49847649404336647,
+        "precision@platt_equiv": 0.5996679693238915,
+        "recall@platt_equiv": 0.42650547016227625,
+        "accuracy@platt_equiv": 0.5130449733645982,
+        "f1@temperature_equiv": 0.5162220192410348,
+        "precision@temperature_equiv": 0.5969655815740017,
+        "recall@temperature_equiv": 0.4547183415011337,
+        "accuracy@temperature_equiv": 0.5164184944846784
+      },
+      "ci95": {
+        "auroc": {
+          "point": 0.5337159227540687,
+          "ci_lower": 0.5317984628034923,
+          "ci_upper": 0.5354401351191026,
+          "bootstrap_mean": 0.5337454866418553
+        },
+        "auprc": {
+          "point": 0.601929291252803,
+          "ci_lower": 0.6002148627683792,
+          "ci_upper": 0.6035777608447573,
+          "bootstrap_mean": 0.6019654120119714
+        },
+        "f1@raw_0.36": {
+          "point": 0.5670099200034523,
+          "ci_lower": 0.565144326178415,
+          "ci_upper": 0.5687878817597882,
+          "bootstrap_mean": 0.5670087605398201
+        },
+        "precision@raw_0.36": {
+          "point": 0.5860373319060681,
+          "ci_lower": 0.5844850187184748,
+          "ci_upper": 0.5875331036110615,
+          "bootstrap_mean": 0.5860714075223148
+        },
+        "recall@raw_0.36": {
+          "point": 0.5491792144282713,
+          "ci_lower": 0.5466994858987889,
+          "ci_upper": 0.5513971902069988,
+          "bootstrap_mean": 0.5491477414029111
+        },
+        "accuracy@raw_0.36": {
+          "point": 0.5240963676841578,
+          "ci_lower": 0.52244132652305,
+          "ci_upper": 0.5257420708913744,
+          "bootstrap_mean": 0.5241220870771611
+        },
+        "f1@platt_equiv": {
+          "point": 0.49847649404336647,
+          "ci_lower": 0.49658200732604124,
+          "ci_upper": 0.5004486655047383,
+          "bootstrap_mean": 0.49846773298935926
+        },
+        "precision@platt_equiv": {
+          "point": 0.5996679693238915,
+          "ci_lower": 0.597836990974555,
+          "ci_upper": 0.6015369218218989,
+          "bootstrap_mean": 0.5996915740640164
+        },
+        "recall@platt_equiv": {
+          "point": 0.42650547016227625,
+          "ci_lower": 0.42442059121639275,
+          "ci_upper": 0.4286687181952122,
+          "bootstrap_mean": 0.42648141607715695
+        },
+        "accuracy@platt_equiv": {
+          "point": 0.5130449733645982,
+          "ci_lower": 0.5114351397580432,
+          "ci_upper": 0.5145689867282478,
+          "bootstrap_mean": 0.5130562796998811
+        },
+        "f1@temperature_equiv": {
+          "point": 0.5162220192410348,
+          "ci_lower": 0.5143745250321391,
+          "ci_upper": 0.5180209449272233,
+          "bootstrap_mean": 0.516202106981471
+        },
+        "precision@temperature_equiv": {
+          "point": 0.5969655815740017,
+          "ci_lower": 0.5950467449874951,
+          "ci_upper": 0.5985981542332006,
+          "bootstrap_mean": 0.596978352500118
+        },
+        "recall@temperature_equiv": {
+          "point": 0.4547183415011337,
+          "ci_lower": 0.45269367613713546,
+          "ci_upper": 0.4568575563473736,
+          "bootstrap_mean": 0.454680713890137
+        },
+        "accuracy@temperature_equiv": {
+          "point": 0.5164184944846784,
+          "ci_lower": 0.5148042883441584,
+          "ci_upper": 0.5178933724242811,
+          "bootstrap_mean": 0.5164207296647526
+        }
+      }
+    },
+    "blind_saved_npz": "results\\sir_review_suite\\cross_db_blind_probs.npz",
+    "alignment_verified_against_external_csv": true,
+    "blind_saved_npz_sha256": "f2a3ca0501417eb13a1c00ae368894f6cb15d4f41c8f6be0bdf2d707201c5f45",
+    "gat_only_ablation": {
+      "auroc": 0.5351119210382362,
+      "auprc": 0.6026478406146107
+    }
+  },
+  "split_protocol_evaluations": {
+    "random_split_biosnap_test_subset": {
+      "n": 12722,
+      "pos_rate": 0.5022009118063198,
+      "thresholds": {
+        "existing_raw_0.36": 0.36,
+        "platt_raw_equivalent_for_calibrated_0.5": 0.5441737123275384,
+        "temperature_raw_equivalent_for_calibrated_0.5": 0.5
+      },
+      "calibration_params": {
+        "platt": {
+          "a": 0.8570848492577405,
+          "b": -0.15183835022625444,
+          "nll": 0.26754343153121946,
+          "success": true
+        },
+        "temperature": {
+          "temperature": 1.1577985658339112,
+          "nll": 0.2685138989289907,
+          "success": true
+        },
+        "fit_source": "biosnap_warm_val_logits"
+      },
+      "metrics_raw_at_existing_0.36": {
+        "n": 12722,
+        "pos_rate": 0.5022009118063198,
+        "threshold": 0.36,
+        "auroc": 0.9219332177124167,
+        "auprc": 0.9258908566497549,
+        "f1": 0.8446932445722066,
+        "precision": 0.8174231332357248,
+        "recall": 0.8738456722491783,
+        "accuracy": 0.8386260022009118,
+        "brier": 0.11432982481347556,
+        "nll": 0.3874905271355665
+      },
+      "metrics_calibrated_platt_at_0.5": {
+        "n": 12722,
+        "pos_rate": 0.5022009118063198,
+        "threshold": 0.5,
+        "auroc": 0.9219332177124167,
+        "auprc": 0.9258908566497549,
+        "f1": 0.8372093023255814,
+        "precision": 0.8679435483870968,
+        "recall": 0.8085772421349194,
+        "accuracy": 0.8420845778965571,
+        "brier": 0.11340116933188917,
+        "nll": 0.3721384124710448
+      },
+      "metrics_raw_at_platt_equivalent_threshold": {
+        "n": 12722,
+        "pos_rate": 0.5022009118063198,
+        "threshold": 0.5441737123275384,
+        "auroc": 0.9219332177124167,
+        "auprc": 0.9258908566497549,
+        "f1": 0.8372093023255814,
+        "precision": 0.8679435483870968,
+        "recall": 0.8085772421349194,
+        "accuracy": 0.8420845778965571,
+        "brier": 0.11432982481347556,
+        "nll": 0.3874905271355665
+      },
+      "metrics_calibrated_temperature_at_0.5": {
+        "n": 12722,
+        "pos_rate": 0.5022009118063198,
+        "threshold": 0.5,
+        "auroc": 0.9219332177124167,
+        "auprc": 0.9258908566497549,
+        "f1": 0.8403575989782887,
+        "precision": 0.8574686431014823,
+        "recall": 0.8239161058068555,
+        "accuracy": 0.8427920138343028,
+        "brier": 0.11285306351837233,
+        "nll": 0.3710539699491508
+      },
+      "metrics_raw_at_temperature_equivalent_threshold": {
+        "n": 12722,
+        "pos_rate": 0.5022009118063198,
+        "threshold": 0.5,
+        "auroc": 0.9219332177124167,
+        "auprc": 0.9258908566497549,
+        "f1": 0.8403575989782887,
+        "precision": 0.8574686431014823,
+        "recall": 0.8239161058068555,
+        "accuracy": 0.8427920138343028,
+        "brier": 0.11432982481347556,
+        "nll": 0.3874905271355665
+      },
+      "calibration_error": {
+        "raw": {
+          "brier": 0.11432982481347556,
+          "ece_10bin": 0.04458022846542738
+        },
+        "platt": {
+          "brier": 0.11340116933188917,
+          "ece_10bin": 0.03644354777658341
+        },
+        "temperature": {
+          "brier": 0.11285306351837233,
+          "ece_10bin": 0.03047146909201854
+        }
+      },
+      "bootstrap": {
+        "n_boot": 200,
+        "point": {
+          "auroc": 0.9219332177124167,
+          "auprc": 0.9258908566497549,
+          "f1@raw_0.36": 0.8446932445722066,
+          "precision@raw_0.36": 0.8174231332357248,
+          "recall@raw_0.36": 0.8738456722491783,
+          "accuracy@raw_0.36": 0.8386260022009118,
+          "f1@platt_equiv": 0.8372093023255814,
+          "precision@platt_equiv": 0.8679435483870968,
+          "recall@platt_equiv": 0.8085772421349194,
+          "accuracy@platt_equiv": 0.8420845778965571,
+          "f1@temperature_equiv": 0.8403575989782887,
+          "precision@temperature_equiv": 0.8574686431014823,
+          "recall@temperature_equiv": 0.8239161058068555,
+          "accuracy@temperature_equiv": 0.8427920138343028
+        },
+        "ci95": {
+          "auroc": {
+            "point": 0.9219332177124167,
+            "ci_lower": 0.9172729310184139,
+            "ci_upper": 0.925862103928479,
+            "bootstrap_mean": 0.9217932317425311
+          },
+          "auprc": {
+            "point": 0.9258908566497549,
+            "ci_lower": 0.9214557399402132,
+            "ci_upper": 0.9302370714339832,
+            "bootstrap_mean": 0.9259558699459096
+          },
+          "f1@raw_0.36": {
+            "point": 0.8446932445722066,
+            "ci_lower": 0.838151802234152,
+            "ci_upper": 0.8498329180807841,
+            "bootstrap_mean": 0.8443110212953855
+          },
+          "precision@raw_0.36": {
+            "point": 0.8174231332357248,
+            "ci_lower": 0.8103525570563815,
+            "ci_upper": 0.824505292540336,
+            "bootstrap_mean": 0.8171583077369367
+          },
+          "recall@raw_0.36": {
+            "point": 0.8738456722491783,
+            "ci_lower": 0.8658592894036625,
+            "ci_upper": 0.8815307559868524,
+            "bootstrap_mean": 0.8733455939896697
+          },
+          "accuracy@raw_0.36": {
+            "point": 0.8386260022009118,
+            "ci_lower": 0.831706885709794,
+            "ci_upper": 0.8443012105014934,
+            "bootstrap_mean": 0.8382475239742179
+          },
+          "f1@platt_equiv": {
+            "point": 0.8372093023255814,
+            "ci_lower": 0.8299008289218434,
+            "ci_upper": 0.8428050280758914,
+            "bootstrap_mean": 0.8371145517066313
+          },
+          "precision@platt_equiv": {
+            "point": 0.8679435483870968,
+            "ci_lower": 0.8601544172092921,
+            "ci_upper": 0.8758687082671379,
+            "bootstrap_mean": 0.868266483299043
+          },
+          "recall@platt_equiv": {
+            "point": 0.8085772421349194,
+            "ci_lower": 0.7994678353419941,
+            "ci_upper": 0.8168923149162624,
+            "bootstrap_mean": 0.8081382062920645
+          },
+          "accuracy@platt_equiv": {
+            "point": 0.8420845778965571,
+            "ci_lower": 0.835403238484515,
+            "ci_upper": 0.8472763716396793,
+            "bootstrap_mean": 0.8420637478383901
+          },
+          "f1@temperature_equiv": {
+            "point": 0.8403575989782887,
+            "ci_lower": 0.8335557744516257,
+            "ci_upper": 0.8456369022340143,
+            "bootstrap_mean": 0.8401010800393215
+          },
+          "precision@temperature_equiv": {
+            "point": 0.8574686431014823,
+            "ci_lower": 0.8497760425446939,
+            "ci_upper": 0.8649809476474486,
+            "bootstrap_mean": 0.8576355529171461
+          },
+          "recall@temperature_equiv": {
+            "point": 0.8239161058068555,
+            "ci_lower": 0.8151510408514635,
+            "ci_upper": 0.8305290342776647,
+            "bootstrap_mean": 0.8232861167631867
+          },
+          "accuracy@temperature_equiv": {
+            "point": 0.8427920138343028,
+            "ci_lower": 0.8359495362364407,
+            "ci_upper": 0.8482942933501022,
+            "bootstrap_mean": 0.8426139757899702
+          }
+        }
+      },
+      "protocol": "frozen BioSNAP model on BioSNAP pairs in unified random test split",
+      "n_total_pairs": 12722,
+      "n_eligible_with_smiles": 12722,
+      "n_evaluated": 12722,
+      "bootstrap_note": "bootstrap capped at min(--bootstrap, 200) for sampled split audits",
+      "eval_file": "data\\splits\\random_split_biosnap_eval.parquet",
+      "eval_sha256": "51eefc78e8fca5bc05896a917018345870a8e7789a24c71fdaaca586ce8c38c7"
+    },
+    "cold_start_96_biosnap_test_subset": {
+      "n": 2725,
+      "pos_rate": 0.6763302752293578,
+      "thresholds": {
+        "existing_raw_0.36": 0.36,
+        "platt_raw_equivalent_for_calibrated_0.5": 0.5441737123275384,
+        "temperature_raw_equivalent_for_calibrated_0.5": 0.5
+      },
+      "calibration_params": {
+        "platt": {
+          "a": 0.8570848492577405,
+          "b": -0.15183835022625444,
+          "nll": 0.26754343153121946,
+          "success": true
+        },
+        "temperature": {
+          "temperature": 1.1577985658339112,
+          "nll": 0.2685138989289907,
+          "success": true
+        },
+        "fit_source": "biosnap_warm_val_logits"
+      },
+      "metrics_raw_at_existing_0.36": {
+        "n": 2725,
+        "pos_rate": 0.6763302752293578,
+        "threshold": 0.36,
+        "auroc": 0.9223900448224145,
+        "auprc": 0.9584899955959632,
+        "f1": 0.8953996401953226,
+        "precision": 0.8505859375,
+        "recall": 0.9451980466630494,
+        "accuracy": 0.8506422018348624,
+        "brier": 0.10334751820777274,
+        "nll": 0.3465766836339476
+      },
+      "metrics_calibrated_platt_at_0.5": {
+        "n": 2725,
+        "pos_rate": 0.6763302752293578,
+        "threshold": 0.5,
+        "auroc": 0.9223900448224145,
+        "auprc": 0.9584899955959632,
+        "f1": 0.891877353415815,
+        "precision": 0.8842666666666666,
+        "recall": 0.8996201844818231,
+        "accuracy": 0.8524770642201834,
+        "brier": 0.10282618065539186,
+        "nll": 0.3364647674970206
+      },
+      "metrics_raw_at_platt_equivalent_threshold": {
+        "n": 2725,
+        "pos_rate": 0.6763302752293578,
+        "threshold": 0.5441737123275384,
+        "auroc": 0.9223900448224145,
+        "auprc": 0.9584899955959632,
+        "f1": 0.891877353415815,
+        "precision": 0.8842666666666666,
+        "recall": 0.8996201844818231,
+        "accuracy": 0.8524770642201834,
+        "brier": 0.10334751820777274,
+        "nll": 0.3465766836339476
+      },
+      "metrics_calibrated_temperature_at_0.5": {
+        "n": 2725,
+        "pos_rate": 0.6763302752293578,
+        "threshold": 0.5,
+        "auroc": 0.9223900448224145,
+        "auprc": 0.9584899955959632,
+        "f1": 0.8934469898774641,
+        "precision": 0.8775510204081632,
+        "recall": 0.9099294628323386,
+        "accuracy": 0.8532110091743119,
+        "brier": 0.1026662421261401,
+        "nll": 0.33660900615333716
+      },
+      "metrics_raw_at_temperature_equivalent_threshold": {
+        "n": 2725,
+        "pos_rate": 0.6763302752293578,
+        "threshold": 0.5,
+        "auroc": 0.9223900448224145,
+        "auprc": 0.9584899955959632,
+        "f1": 0.8934469898774641,
+        "precision": 0.8775510204081632,
+        "recall": 0.9099294628323386,
+        "accuracy": 0.8532110091743119,
+        "brier": 0.10334751820777274,
+        "nll": 0.3465766836339476
+      },
+      "calibration_error": {
+        "raw": {
+          "brier": 0.10334751820777274,
+          "ece_10bin": 0.03419007692714607
+        },
+        "platt": {
+          "brier": 0.10282618065539186,
+          "ece_10bin": 0.023749275024218554
+        },
+        "temperature": {
+          "brier": 0.1026662421261401,
+          "ece_10bin": 0.02583000817074993
+        }
+      },
+      "bootstrap": {
+        "n_boot": 200,
+        "point": {
+          "auroc": 0.9223900448224145,
+          "auprc": 0.9584899955959632,
+          "f1@raw_0.36": 0.8953996401953226,
+          "precision@raw_0.36": 0.8505859375,
+          "recall@raw_0.36": 0.9451980466630494,
+          "accuracy@raw_0.36": 0.8506422018348624,
+          "f1@platt_equiv": 0.891877353415815,
+          "precision@platt_equiv": 0.8842666666666666,
+          "recall@platt_equiv": 0.8996201844818231,
+          "accuracy@platt_equiv": 0.8524770642201834,
+          "f1@temperature_equiv": 0.8934469898774641,
+          "precision@temperature_equiv": 0.8775510204081632,
+          "recall@temperature_equiv": 0.9099294628323386,
+          "accuracy@temperature_equiv": 0.8532110091743119
+        },
+        "ci95": {
+          "auroc": {
+            "point": 0.9223900448224145,
+            "ci_lower": 0.9128095767154755,
+            "ci_upper": 0.9315871139557287,
+            "bootstrap_mean": 0.9223552622351165
+          },
+          "auprc": {
+            "point": 0.9584899955959632,
+            "ci_lower": 0.9519862933978771,
+            "ci_upper": 0.9651205673459942,
+            "bootstrap_mean": 0.9588193326286785
+          },
+          "f1@raw_0.36": {
+            "point": 0.8953996401953226,
+            "ci_lower": 0.8873477969130001,
+            "ci_upper": 0.9028675600406767,
+            "bootstrap_mean": 0.8949002781225428
+          },
+          "precision@raw_0.36": {
+            "point": 0.8505859375,
+            "ci_lower": 0.8388427371239872,
+            "ci_upper": 0.8623037804269259,
+            "bootstrap_mean": 0.8502393294193922
+          },
+          "recall@raw_0.36": {
+            "point": 0.9451980466630494,
+            "ci_lower": 0.9359603906673901,
+            "ci_upper": 0.9544221378187737,
+            "bootstrap_mean": 0.9445496473141617
+          },
+          "accuracy@raw_0.36": {
+            "point": 0.8506422018348624,
+            "ci_lower": 0.8388990825688073,
+            "ci_upper": 0.8616788990825688,
+            "bootstrap_mean": 0.8499357798165138
+          },
+          "f1@platt_equiv": {
+            "point": 0.891877353415815,
+            "ci_lower": 0.882806883239359,
+            "ci_upper": 0.9013165388581966,
+            "bootstrap_mean": 0.8917454254881214
+          },
+          "precision@platt_equiv": {
+            "point": 0.8842666666666666,
+            "ci_lower": 0.8712315896748615,
+            "ci_upper": 0.8950047800520077,
+            "bootstrap_mean": 0.884037073506637
+          },
+          "recall@platt_equiv": {
+            "point": 0.8996201844818231,
+            "ci_lower": 0.8865979381443299,
+            "ci_upper": 0.914270211611503,
+            "bootstrap_mean": 0.8996310363537711
+          },
+          "accuracy@platt_equiv": {
+            "point": 0.8524770642201834,
+            "ci_lower": 0.84,
+            "ci_upper": 0.8645963302752293,
+            "bootstrap_mean": 0.852275229357798
+          },
+          "f1@temperature_equiv": {
+            "point": 0.8934469898774641,
+            "ci_lower": 0.8849641230889576,
+            "ci_upper": 0.9010409053750573,
+            "bootstrap_mean": 0.8934681208164461
+          },
+          "precision@temperature_equiv": {
+            "point": 0.8775510204081632,
+            "ci_lower": 0.8652793248563764,
+            "ci_upper": 0.888659125721692,
+            "bootstrap_mean": 0.8775701440689851
+          },
+          "recall@temperature_equiv": {
+            "point": 0.9099294628323386,
+            "ci_lower": 0.8979788388497016,
+            "ci_upper": 0.9218936516549104,
+            "bootstrap_mean": 0.909991861096039
+          },
+          "accuracy@temperature_equiv": {
+            "point": 0.8532110091743119,
+            "ci_lower": 0.8418256880733945,
+            "ci_upper": 0.8635045871559632,
+            "bootstrap_mean": 0.8532311926605505
+          }
+        }
+      },
+      "protocol": "frozen BioSNAP model on BioSNAP pairs in unified 96-drug cold-start test split",
+      "n_total_pairs": 2725,
+      "n_eligible_with_smiles": 2725,
+      "n_evaluated": 2725,
+      "bootstrap_note": "bootstrap capped at min(--bootstrap, 200) for sampled split audits",
+      "eval_file": "data\\splits\\cold_start_96_biosnap_eval.parquet",
+      "eval_sha256": "280e12e5ad53dbe678800134deae4de95336f148491296289ab7cc53fccfd34c"
+    },
+    "loso_biosnap": {
+      "n": 6000,
+      "pos_rate": 0.5071666666666667,
+      "thresholds": {
+        "existing_raw_0.36": 0.36,
+        "platt_raw_equivalent_for_calibrated_0.5": 0.5441737123275384,
+        "temperature_raw_equivalent_for_calibrated_0.5": 0.5
+      },
+      "calibration_params": {
+        "platt": {
+          "a": 0.8570848492577405,
+          "b": -0.15183835022625444,
+          "nll": 0.26754343153121946,
+          "success": true
+        },
+        "temperature": {
+          "temperature": 1.1577985658339112,
+          "nll": 0.2685138989289907,
+          "success": true
+        },
+        "fit_source": "biosnap_warm_val_logits"
+      },
+      "metrics_raw_at_existing_0.36": {
+        "n": 6000,
+        "pos_rate": 0.5071666666666667,
+        "threshold": 0.36,
+        "auroc": 0.7533231549459438,
+        "auprc": 0.7818072600223078,
+        "f1": 0.6959157165536153,
+        "precision": 0.6204323211528564,
+        "recall": 0.7923102201774564,
+        "accuracy": 0.6488333333333334,
+        "brier": 0.2378206906990788,
+        "nll": 0.8951172096147155
+      },
+      "metrics_calibrated_platt_at_0.5": {
+        "n": 6000,
+        "pos_rate": 0.5071666666666667,
+        "threshold": 0.5,
+        "auroc": 0.7533231549459438,
+        "auprc": 0.7818072600223078,
+        "f1": 0.7053231939163498,
+        "precision": 0.6809421841541756,
+        "recall": 0.7315149523496549,
+        "accuracy": 0.69,
+        "brier": 0.2282594400786113,
+        "nll": 0.8066206558999528
+      },
+      "metrics_raw_at_platt_equivalent_threshold": {
+        "n": 6000,
+        "pos_rate": 0.5071666666666667,
+        "threshold": 0.5441737123275384,
+        "auroc": 0.7533231549459438,
+        "auprc": 0.7818072600223078,
+        "f1": 0.7053231939163498,
+        "precision": 0.6809421841541756,
+        "recall": 0.7315149523496549,
+        "accuracy": 0.69,
+        "brier": 0.2378206906990788,
+        "nll": 0.8951172096147155
+      },
+      "metrics_calibrated_temperature_at_0.5": {
+        "n": 6000,
+        "pos_rate": 0.5071666666666667,
+        "threshold": 0.5,
+        "auroc": 0.7533231549459438,
+        "auprc": 0.7818072600223078,
+        "f1": 0.702928870292887,
+        "precision": 0.6651026392961877,
+        "recall": 0.7453171212619126,
+        "accuracy": 0.6805,
+        "brier": 0.23205875649940455,
+        "nll": 0.8195870753680865
+      },
+      "metrics_raw_at_temperature_equivalent_threshold": {
+        "n": 6000,
+        "pos_rate": 0.5071666666666667,
+        "threshold": 0.5,
+        "auroc": 0.7533231549459438,
+        "auprc": 0.7818072600223078,
+        "f1": 0.702928870292887,
+        "precision": 0.6651026392961877,
+        "recall": 0.7453171212619126,
+        "accuracy": 0.6805,
+        "brier": 0.2378206906990788,
+        "nll": 0.8951172096147155
+      },
+      "calibration_error": {
+        "raw": {
+          "brier": 0.2378206906990788,
+          "ece_10bin": 0.18650867078895197
+        },
+        "platt": {
+          "brier": 0.2282594400786113,
+          "ece_10bin": 0.16534150225348346
+        },
+        "temperature": {
+          "brier": 0.23205875649940455,
+          "ece_10bin": 0.1719354326494515
+        }
+      },
+      "bootstrap": {
+        "n_boot": 200,
+        "point": {
+          "auroc": 0.7533231549459438,
+          "auprc": 0.7818072600223078,
+          "f1@raw_0.36": 0.6959157165536153,
+          "precision@raw_0.36": 0.6204323211528564,
+          "recall@raw_0.36": 0.7923102201774564,
+          "accuracy@raw_0.36": 0.6488333333333334,
+          "f1@platt_equiv": 0.7053231939163498,
+          "precision@platt_equiv": 0.6809421841541756,
+          "recall@platt_equiv": 0.7315149523496549,
+          "accuracy@platt_equiv": 0.69,
+          "f1@temperature_equiv": 0.702928870292887,
+          "precision@temperature_equiv": 0.6651026392961877,
+          "recall@temperature_equiv": 0.7453171212619126,
+          "accuracy@temperature_equiv": 0.6805
+        },
+        "ci95": {
+          "auroc": {
+            "point": 0.7533231549459438,
+            "ci_lower": 0.7416557621115716,
+            "ci_upper": 0.7652614075936267,
+            "bootstrap_mean": 0.753696187416726
+          },
+          "auprc": {
+            "point": 0.7818072600223078,
+            "ci_lower": 0.7697396736460032,
+            "ci_upper": 0.7944418571470785,
+            "bootstrap_mean": 0.782612935111706
+          },
+          "f1@raw_0.36": {
+            "point": 0.6959157165536153,
+            "ci_lower": 0.6875307218482383,
+            "ci_upper": 0.7059599766205572,
+            "bootstrap_mean": 0.6965094504658722
+          },
+          "precision@raw_0.36": {
+            "point": 0.6204323211528564,
+            "ci_lower": 0.6129494787283986,
+            "ci_upper": 0.6295363341289156,
+            "bootstrap_mean": 0.6209777763818833
+          },
+          "recall@raw_0.36": {
+            "point": 0.7923102201774564,
+            "ci_lower": 0.7794774893197502,
+            "ci_upper": 0.8087413736444299,
+            "bootstrap_mean": 0.7929986855077226
+          },
+          "accuracy@raw_0.36": {
+            "point": 0.6488333333333334,
+            "ci_lower": 0.6396583333333333,
+            "ci_upper": 0.6608333333333334,
+            "bootstrap_mean": 0.64952
+          },
+          "f1@platt_equiv": {
+            "point": 0.7053231939163498,
+            "ci_lower": 0.6950308713389913,
+            "ci_upper": 0.7166962882545569,
+            "bootstrap_mean": 0.7055554827362323
+          },
+          "precision@platt_equiv": {
+            "point": 0.6809421841541756,
+            "ci_lower": 0.6695384119818617,
+            "ci_upper": 0.6938489727077584,
+            "bootstrap_mean": 0.6815085444466379
+          },
+          "recall@platt_equiv": {
+            "point": 0.7315149523496549,
+            "ci_lower": 0.7144265527440026,
+            "ci_upper": 0.7489319750246467,
+            "bootstrap_mean": 0.7314147223135063
+          },
+          "accuracy@platt_equiv": {
+            "point": 0.69,
+            "ci_lower": 0.6788208333333333,
+            "ci_upper": 0.70285,
+            "bootstrap_mean": 0.6903999999999999
+          },
+          "f1@temperature_equiv": {
+            "point": 0.702928870292887,
+            "ci_lower": 0.693245555632239,
+            "ci_upper": 0.7135176409095871,
+            "bootstrap_mean": 0.7033347968365422
+          },
+          "precision@temperature_equiv": {
+            "point": 0.6651026392961877,
+            "ci_lower": 0.6552843509639212,
+            "ci_upper": 0.6771602916643128,
+            "bootstrap_mean": 0.6657807146450682
+          },
+          "recall@temperature_equiv": {
+            "point": 0.7453171212619126,
+            "ci_lower": 0.7292063752875452,
+            "ci_upper": 0.760787052251068,
+            "bootstrap_mean": 0.745428853105488
+          },
+          "accuracy@temperature_equiv": {
+            "point": 0.6805,
+            "ci_lower": 0.6693250000000001,
+            "ci_upper": 0.6931666666666667,
+            "bootstrap_mean": 0.6810833333333335
+          }
+        }
+      },
+      "protocol": "frozen BioSNAP model zero-shot on leave-one-source-out (biosnap) sampled positives + degree-matched hard negatives",
+      "n_total_pairs": 40000,
+      "n_eligible_with_smiles": 6000,
+      "n_evaluated": 6000,
+      "bootstrap_note": "bootstrap capped at min(--bootstrap, 200) for sampled split audits",
+      "hard_negative_eval_file": "data\\splits\\loso_biosnap_hard_negative_eval.parquet",
+      "split_file": "data\\splits\\loso_biosnap.parquet"
+    },
+    "loso_mendeley": {
+      "n": 6000,
+      "pos_rate": 0.5066666666666667,
+      "thresholds": {
+        "existing_raw_0.36": 0.36,
+        "platt_raw_equivalent_for_calibrated_0.5": 0.5441737123275384,
+        "temperature_raw_equivalent_for_calibrated_0.5": 0.5
+      },
+      "calibration_params": {
+        "platt": {
+          "a": 0.8570848492577405,
+          "b": -0.15183835022625444,
+          "nll": 0.26754343153121946,
+          "success": true
+        },
+        "temperature": {
+          "temperature": 1.1577985658339112,
+          "nll": 0.2685138989289907,
+          "success": true
+        },
+        "fit_source": "biosnap_warm_val_logits"
+      },
+      "metrics_raw_at_existing_0.36": {
+        "n": 6000,
+        "pos_rate": 0.5066666666666667,
+        "threshold": 0.36,
+        "auroc": 0.5381984019381223,
+        "auprc": 0.5429616081777529,
+        "f1": 0.5406275140788415,
+        "precision": 0.5291338582677165,
+        "recall": 0.5526315789473685,
+        "accuracy": 0.5241666666666667,
+        "brier": 0.3616934183509787,
+        "nll": 1.5121376648769898
+      },
+      "metrics_calibrated_platt_at_0.5": {
+        "n": 6000,
+        "pos_rate": 0.5066666666666667,
+        "threshold": 0.5,
+        "auroc": 0.5381984019381223,
+        "auprc": 0.5429616081777529,
+        "f1": 0.4830900018480872,
+        "precision": 0.5512442007591734,
+        "recall": 0.4299342105263158,
+        "accuracy": 0.5338333333333334,
+        "brier": 0.3533926473727394,
+        "nll": 1.3557474588201681
+      },
+      "metrics_raw_at_platt_equivalent_threshold": {
+        "n": 6000,
+        "pos_rate": 0.5066666666666667,
+        "threshold": 0.5441737123275384,
+        "auroc": 0.5381984019381223,
+        "auprc": 0.5429616081777529,
+        "f1": 0.4830900018480872,
+        "precision": 0.5512442007591734,
+        "recall": 0.4299342105263158,
+        "accuracy": 0.5338333333333334,
+        "brier": 0.3616934183509787,
+        "nll": 1.5121376648769898
+      },
+      "metrics_calibrated_temperature_at_0.5": {
+        "n": 6000,
+        "pos_rate": 0.5066666666666667,
+        "threshold": 0.5,
+        "auroc": 0.5381984019381223,
+        "auprc": 0.5429616081777529,
+        "f1": 0.4972296693476318,
+        "precision": 0.5444227005870842,
+        "recall": 0.4575657894736842,
+        "accuracy": 0.5311666666666667,
+        "brier": 0.3517274086185063,
+        "nll": 1.355749394329034
+      },
+      "metrics_raw_at_temperature_equivalent_threshold": {
+        "n": 6000,
+        "pos_rate": 0.5066666666666667,
+        "threshold": 0.5,
+        "auroc": 0.5381984019381223,
+        "auprc": 0.5429616081777529,
+        "f1": 0.4972296693476318,
+        "precision": 0.5444227005870842,
+        "recall": 0.4575657894736842,
+        "accuracy": 0.5311666666666667,
+        "brier": 0.3616934183509787,
+        "nll": 1.5121376648769898
+      },
+      "calibration_error": {
+        "raw": {
+          "brier": 0.3616934183509787,
+          "ece_10bin": 0.30187288435029036
+        },
+        "platt": {
+          "brier": 0.3533926473727394,
+          "ece_10bin": 0.2860812643213697
+        },
+        "temperature": {
+          "brier": 0.3517274086185063,
+          "ece_10bin": 0.2845034718687206
+        }
+      },
+      "bootstrap": {
+        "n_boot": 200,
+        "point": {
+          "auroc": 0.5381984019381223,
+          "auprc": 0.5429616081777529,
+          "f1@raw_0.36": 0.5406275140788415,
+          "precision@raw_0.36": 0.5291338582677165,
+          "recall@raw_0.36": 0.5526315789473685,
+          "accuracy@raw_0.36": 0.5241666666666667,
+          "f1@platt_equiv": 0.4830900018480872,
+          "precision@platt_equiv": 0.5512442007591734,
+          "recall@platt_equiv": 0.4299342105263158,
+          "accuracy@platt_equiv": 0.5338333333333334,
+          "f1@temperature_equiv": 0.4972296693476318,
+          "precision@temperature_equiv": 0.5444227005870842,
+          "recall@temperature_equiv": 0.4575657894736842,
+          "accuracy@temperature_equiv": 0.5311666666666667
+        },
+        "ci95": {
+          "auroc": {
+            "point": 0.5381984019381223,
+            "ci_lower": 0.5224347703480618,
+            "ci_upper": 0.5523485855818813,
+            "bootstrap_mean": 0.5381169466238442
+          },
+          "auprc": {
+            "point": 0.5429616081777529,
+            "ci_lower": 0.5285321077616071,
+            "ci_upper": 0.5576826498702641,
+            "bootstrap_mean": 0.5436752183331
+          },
+          "f1@raw_0.36": {
+            "point": 0.5406275140788415,
+            "ci_lower": 0.5279645609202441,
+            "ci_upper": 0.5515214716881139,
+            "bootstrap_mean": 0.5403563719599291
+          },
+          "precision@raw_0.36": {
+            "point": 0.5291338582677165,
+            "ci_lower": 0.516998370346334,
+            "ci_upper": 0.5403170945255145,
+            "bootstrap_mean": 0.5287447093581611
+          },
+          "recall@raw_0.36": {
+            "point": 0.5526315789473685,
+            "ci_lower": 0.5358552631578948,
+            "ci_upper": 0.5674588815789474,
+            "bootstrap_mean": 0.5525263157894738
+          },
+          "accuracy@raw_0.36": {
+            "point": 0.5241666666666667,
+            "ci_lower": 0.5113333333333333,
+            "ci_upper": 0.5361708333333334,
+            "bootstrap_mean": 0.5237641666666666
+          },
+          "f1@platt_equiv": {
+            "point": 0.4830900018480872,
+            "ci_lower": 0.4687211576517179,
+            "ci_upper": 0.4976245567901873,
+            "bootstrap_mean": 0.4830803903296653
+          },
+          "precision@platt_equiv": {
+            "point": 0.5512442007591734,
+            "ci_lower": 0.5350398646867586,
+            "ci_upper": 0.5664847448353827,
+            "bootstrap_mean": 0.5511158297489228
+          },
+          "recall@platt_equiv": {
+            "point": 0.4299342105263158,
+            "ci_lower": 0.41511513157894736,
+            "ci_upper": 0.4470476973684211,
+            "bootstrap_mean": 0.4300378289473684
+          },
+          "accuracy@platt_equiv": {
+            "point": 0.5338333333333334,
+            "ci_lower": 0.5213125,
+            "ci_upper": 0.5450208333333334,
+            "bootstrap_mean": 0.5337466666666667
+          },
+          "f1@temperature_equiv": {
+            "point": 0.4972296693476318,
+            "ci_lower": 0.4822037330664764,
+            "ci_upper": 0.5133441525856934,
+            "bootstrap_mean": 0.4973661440287369
+          },
+          "precision@temperature_equiv": {
+            "point": 0.5444227005870842,
+            "ci_lower": 0.529077752494183,
+            "ci_upper": 0.5588177024682716,
+            "bootstrap_mean": 0.544309116188325
+          },
+          "recall@temperature_equiv": {
+            "point": 0.4575657894736842,
+            "ci_lower": 0.4421052631578947,
+            "ci_upper": 0.4746792763157895,
+            "bootstrap_mean": 0.45791940789473684
+          },
+          "accuracy@temperature_equiv": {
+            "point": 0.5311666666666667,
+            "ci_lower": 0.5183125,
+            "ci_upper": 0.5433375,
+            "bootstrap_mean": 0.5311025
+          }
+        }
+      },
+      "protocol": "frozen BioSNAP model zero-shot on leave-one-source-out (mendeley) sampled positives + degree-matched hard negatives",
+      "n_total_pairs": 40000,
+      "n_eligible_with_smiles": 6000,
+      "n_evaluated": 6000,
+      "bootstrap_note": "bootstrap capped at min(--bootstrap, 200) for sampled split audits",
+      "hard_negative_eval_file": "data\\splits\\loso_mendeley_hard_negative_eval.parquet",
+      "split_file": "data\\splits\\loso_mendeley.parquet"
+    },
+    "loso_drugbank": {
+      "n": 6000,
+      "pos_rate": 0.471,
+      "thresholds": {
+        "existing_raw_0.36": 0.36,
+        "platt_raw_equivalent_for_calibrated_0.5": 0.5441737123275384,
+        "temperature_raw_equivalent_for_calibrated_0.5": 0.5
+      },
+      "calibration_params": {
+        "platt": {
+          "a": 0.8570848492577405,
+          "b": -0.15183835022625444,
+          "nll": 0.26754343153121946,
+          "success": true
+        },
+        "temperature": {
+          "temperature": 1.1577985658339112,
+          "nll": 0.2685138989289907,
+          "success": true
+        },
+        "fit_source": "biosnap_warm_val_logits"
+      },
+      "metrics_raw_at_existing_0.36": {
+        "n": 6000,
+        "pos_rate": 0.471,
+        "threshold": 0.36,
+        "auroc": 0.5023602175496147,
+        "auprc": 0.47989985980379607,
+        "f1": 0.5077958312817988,
+        "precision": 0.47352310988674623,
+        "recall": 0.5474168435951875,
+        "accuracy": 0.5001666666666666,
+        "brier": 0.3722020523433294,
+        "nll": 1.5084752868861941
+      },
+      "metrics_calibrated_platt_at_0.5": {
+        "n": 6000,
+        "pos_rate": 0.471,
+        "threshold": 0.5,
+        "auroc": 0.5023602175496147,
+        "auprc": 0.47989985980379607,
+        "f1": 0.43102450318348445,
+        "precision": 0.4739075095460331,
+        "recall": 0.39525831564048125,
+        "accuracy": 0.5085,
+        "brier": 0.3622281560705855,
+        "nll": 1.3516293257770988
+      },
+      "metrics_raw_at_platt_equivalent_threshold": {
+        "n": 6000,
+        "pos_rate": 0.471,
+        "threshold": 0.5441737123275384,
+        "auroc": 0.5023602175496147,
+        "auprc": 0.47989985980379607,
+        "f1": 0.43102450318348445,
+        "precision": 0.4739075095460331,
+        "recall": 0.39525831564048125,
+        "accuracy": 0.5085,
+        "brier": 0.3722020523433294,
+        "nll": 1.5084752868861941
+      },
+      "metrics_calibrated_temperature_at_0.5": {
+        "n": 6000,
+        "pos_rate": 0.471,
+        "threshold": 0.5,
+        "auroc": 0.5023602175496147,
+        "auprc": 0.47989985980379607,
+        "f1": 0.44997215518841654,
+        "precision": 0.4732526356891839,
+        "recall": 0.4288747346072187,
+        "accuracy": 0.5061666666666667,
+        "brier": 0.3618246825578997,
+        "nll": 1.3565505129693876
+      },
+      "metrics_raw_at_temperature_equivalent_threshold": {
+        "n": 6000,
+        "pos_rate": 0.471,
+        "threshold": 0.5,
+        "auroc": 0.5023602175496147,
+        "auprc": 0.47989985980379607,
+        "f1": 0.44997215518841654,
+        "precision": 0.4732526356891839,
+        "recall": 0.4288747346072187,
+        "accuracy": 0.5061666666666667,
+        "brier": 0.3722020523433294,
+        "nll": 1.5084752868861941
+      },
+      "calibration_error": {
+        "raw": {
+          "brier": 0.3722020523433294,
+          "ece_10bin": 0.30877002561842287
+        },
+        "platt": {
+          "brier": 0.3622281560705855,
+          "ece_10bin": 0.2926258536329074
+        },
+        "temperature": {
+          "brier": 0.3618246825578997,
+          "ece_10bin": 0.29098457397200883
+        }
+      },
+      "bootstrap": {
+        "n_boot": 200,
+        "point": {
+          "auroc": 0.5023602175496147,
+          "auprc": 0.47989985980379607,
+          "f1@raw_0.36": 0.5077958312817988,
+          "precision@raw_0.36": 0.47352310988674623,
+          "recall@raw_0.36": 0.5474168435951875,
+          "accuracy@raw_0.36": 0.5001666666666666,
+          "f1@platt_equiv": 0.43102450318348445,
+          "precision@platt_equiv": 0.4739075095460331,
+          "recall@platt_equiv": 0.39525831564048125,
+          "accuracy@platt_equiv": 0.5085,
+          "f1@temperature_equiv": 0.44997215518841654,
+          "precision@temperature_equiv": 0.4732526356891839,
+          "recall@temperature_equiv": 0.4288747346072187,
+          "accuracy@temperature_equiv": 0.5061666666666667
+        },
+        "ci95": {
+          "auroc": {
+            "point": 0.5023602175496147,
+            "ci_lower": 0.4867795667402921,
+            "ci_upper": 0.5165841529795119,
+            "bootstrap_mean": 0.5016220312352978
+          },
+          "auprc": {
+            "point": 0.47989985980379607,
+            "ci_lower": 0.4691952699115624,
+            "ci_upper": 0.493758107952151,
+            "bootstrap_mean": 0.4800212410518281
+          },
+          "f1@raw_0.36": {
+            "point": 0.5077958312817988,
+            "ci_lower": 0.49349866258495106,
+            "ci_upper": 0.5219810912555907,
+            "bootstrap_mean": 0.5080422259782247
+          },
+          "precision@raw_0.36": {
+            "point": 0.47352310988674623,
+            "ci_lower": 0.4623251167015187,
+            "ci_upper": 0.4861390615325511,
+            "bootstrap_mean": 0.47367027115676863
+          },
+          "recall@raw_0.36": {
+            "point": 0.5474168435951875,
+            "ci_lower": 0.5290074309978768,
+            "ci_upper": 0.5686571125265393,
+            "bootstrap_mean": 0.5478379334748762
+          },
+          "accuracy@raw_0.36": {
+            "point": 0.5001666666666666,
+            "ci_lower": 0.48749166666666666,
+            "ci_upper": 0.5136708333333334,
+            "bootstrap_mean": 0.5003116666666666
+          },
+          "f1@platt_equiv": {
+            "point": 0.43102450318348445,
+            "ci_lower": 0.4142481804264151,
+            "ci_upper": 0.4449152808277948,
+            "bootstrap_mean": 0.4300558928567915
+          },
+          "precision@platt_equiv": {
+            "point": 0.4739075095460331,
+            "ci_lower": 0.45785897901386974,
+            "ci_upper": 0.4890890339548122,
+            "bootstrap_mean": 0.4730017674308439
+          },
+          "recall@platt_equiv": {
+            "point": 0.39525831564048125,
+            "ci_lower": 0.3764950460014154,
+            "ci_upper": 0.4133050247699929,
+            "bootstrap_mean": 0.3943152866242038
+          },
+          "accuracy@platt_equiv": {
+            "point": 0.5085,
+            "ci_lower": 0.49566666666666664,
+            "ci_upper": 0.5205083333333334,
+            "bootstrap_mean": 0.5077908333333333
+          },
+          "f1@temperature_equiv": {
+            "point": 0.44997215518841654,
+            "ci_lower": 0.43276125931169557,
+            "ci_upper": 0.4641255557287116,
+            "bootstrap_mean": 0.4494344176363939
+          },
+          "precision@temperature_equiv": {
+            "point": 0.4732526356891839,
+            "ci_lower": 0.4582811405985319,
+            "ci_upper": 0.4888227003283429,
+            "bootstrap_mean": 0.4726772006279484
+          },
+          "recall@temperature_equiv": {
+            "point": 0.4288747346072187,
+            "ci_lower": 0.410102618542109,
+            "ci_upper": 0.4462402689313517,
+            "bootstrap_mean": 0.42842002830856335
+          },
+          "accuracy@temperature_equiv": {
+            "point": 0.5061666666666667,
+            "ci_lower": 0.4933208333333333,
+            "ci_upper": 0.5195083333333333,
+            "bootstrap_mean": 0.5056641666666666
+          }
+        }
+      },
+      "protocol": "frozen BioSNAP model zero-shot on leave-one-source-out (drugbank) sampled positives + degree-matched hard negatives",
+      "n_total_pairs": 40000,
+      "n_eligible_with_smiles": 6000,
+      "n_evaluated": 6000,
+      "bootstrap_note": "bootstrap capped at min(--bootstrap, 200) for sampled split audits",
+      "hard_negative_eval_file": "data\\splits\\loso_drugbank_hard_negative_eval.parquet",
+      "split_file": "data\\splits\\loso_drugbank.parquet"
+    }
+  },
+  "notes": [
+    "Frozen model.pt is evaluated without retraining; unseen structures get GAT embeddings with zero KG half.",
+    "Random/cold-start unified split evaluations restrict to BioSNAP pairs with original BioSNAP labels so the frozen BioSNAP model has defined embeddings; full unified split manifests are saved for future retraining.",
+    "Calibration fit uses BioSNAP warm validation only; blind probabilities come from saved row-aligned cross_db_blind_probs.npz."
+  ]
+}

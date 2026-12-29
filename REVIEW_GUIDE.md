@@ -363,21 +363,20 @@ not only good at cold start. Report: `split_type`, `val_auc`, `test_auc`, `test_
 
 ---
 
-## 6. Serving layer (scaffold only)
+## 6. Serving layer (wired to frozen `checkpoints/model.pt`)
 
-`api/main.py`:
-```python
-class PredictRequest(BaseModel):
-    smiles: list[str] = Field(..., min_length=2)
+`api/main.py` loads the frozen BioSNAP checkpoint (`CKPT_PATH = checkpoints/model.pt`) and
+serves `/health`, `/drugs`, and `/predict-regimen`; its default alert threshold comes from the
+checkpoint config (`0.36`). `app/dashboard.py` calls those endpoints and renders:
+- **2D diagrams** with shared Morgan radius-2 motif highlights (structure-only similarity cue,
+  not model saliency),
+- **3D conformers** generated live by RDKit ETKDG/MMFF embedding (structure-only visualization;
+  the GNN consumes the 2D molecular graph, not these 3D coordinates),
+- **model-level attribution** from the frozen BioSNAP checkpoint's PairDecoder `explain_gate`
+  (checkpoint SHA256 recorded in `xai_summary.json`).
 
-@app.post("/predict")
-async def predict(req: PredictRequest):
-    return {"n_drugs": len(req.smiles), "pairs": [], "note": "model not wired yet"}
-```
-`app/dashboard.py` posts SMILES lines to `http://localhost:8000/predict` with `requests`.
-**Honest caveat:** the API/dashboard are stubs — `TODO: load checkpoint, build graphs, run
-pairwise inference`. Good review talking point: "the serving path is scaffolded but not wired;
-next step is load `checkpoints/model.pt` and reuse `evaluate.build_embeddings`/`predict_pairs`."
+The separate mixed cross-DB checkpoint `checkpoints/model_mixed_crossdb.pt` is **not** used by
+the serving path, 2D/3D panels, or warm/cold benchmark numbers in the dashboard.
 
 ---
 
@@ -406,6 +405,10 @@ assertion in CI-style verification.
 | Warm/random split (hybrid) | **0.955** | 0.959 | 0.877 |
 | Warm — GAT-only | 0.939 | 0.943 | 0.852 |
 | Warm — RGCN-only | 0.907 | 0.907 | 0.799 |
+| Cross-DB blind zero-shot (frozen `model.pt`, raw external) | 0.5337 | 0.6019 | 0.5164 |
+| Cross-DB blind zero-shot — GAT-only | 0.5351 | 0.6026 | n/a |
+| Cross-DB blind strict unseen-pair (zero canonical overlap) | 0.5303 | 0.5904 | n/a |
+| Mixed adapted (separate `model_mixed_crossdb.pt`, test overall) | 0.7287 | 0.7572 | n/a |
 
 Severity (3-class) accuracy is only ~0.32 (near chance) — a known weak point; the severity head
 is a low-weight auxiliary task and the labels (side-effect count bins 33/80) are noisy.
@@ -429,8 +432,9 @@ is a low-weight auxiliary task and the labels (side-effect count bins 33/80) are
 7. **What is the explainability head for?** `explain_gate` is a 512-d sigmoid gate over drug
    embedding features, intended for feature attribution / flagging which chemical features drive
    the prediction.
-8. **Biggest limitation?** Severity prediction is weak, serving layer isn't wired, PPI layer
-   optional and absent, and the 2-cold-drug slice is much harder (0.66 AUC).
+8. **Biggest limitation?** Severity prediction is weak, zero-shot cross-database transfer to
+   external DrugBank labels is near chance (AUROC 0.534; adapted mixed checkpoint separate),
+   PPI layer optional and absent, and the 2-cold-drug slice is much harder (0.66 AUC).
 
 ---
 
@@ -445,6 +449,66 @@ is a low-weight auxiliary task and the labels (side-effect count bins 33/80) are
   deleted. (`results/ablation.json` was produced by a working earlier version.)
 - **`PIPELINE.md` is stale** — it says `train.py` is empty / no checkpoints, but training,
   checkpoints and metrics all now exist.
-- **`api/main.py` / `app/dashboard.py`** are scaffolds (`/predict` returns an empty list).
+- **Cross-DB caveat:** zero-shot blind transfer to external DrugBank labels is near chance
+  (hybrid AUROC 0.5337 / AUPRC 0.6019; GAT-only AUROC 0.5351 / AUPRC 0.6026). This is diagnosed
+  as unseen-drug cold start plus external label degree/hubness mismatch, **not** a SMILES/RDKit
+  or feature-vocabulary mismatch (see `README_RESULTS.md` §8a and `blind_bottleneck_diagnostics.json`).
+  The mixed drug-disjoint checkpoint achieves adapted AUROC ~0.729 / AUPRC ~0.757 on its own
+  test split and must not be presented as zero-shot transfer from `checkpoints/model.pt`.
 - **`mol_enc` / `kg_enc` `out_dim`** — train builds both at 256 then concatenates to 512; eval
   uses `enc_dim = drug_dim // 2 = 256`, keeping the contract `drug_dim = 2 × encoder_out`.
+
+---
+
+## 11. Cross-database evaluation addendum (`README_RESULTS.md` §8; `blind_bottleneck_diagnostics.json`)
+
+### 11.1 Why blind cross-DB AUROC is 0.5337 (root cause, not a bug)
+
+- **SMILES/RDKit:** BioSNAP 645/645 and external 1,706/1,706 unique SMILES parse (0 failures);
+  feature width 2,223 matches checkpoint config; 326 external drugs seen in BioSNAP, 1,380 unseen.
+- **Pipeline parity:** fresh BioSNAP chemistry max abs diff 0.0, GAT embedding max abs diff
+  3.58e-7; fresh cold-test AUROC hybrid 0.8176 equals saved 0.8176 (GAT-only 0.8101 equals saved).
+  No MolGAT/RGCN feature or vocabulary mismatch.
+- **Blind slices (hybrid AUROC / AUPRC):** both-seen 21,437: 0.5630 / 0.7633; one-seen 127,472:
+  0.5406 / 0.6421; both-unseen 188,424: 0.5330 / 0.5523; strict unseen-pair 323,151:
+  0.5303 / 0.5904. All near chance.
+- **Canonical overlap audit:** 14,182 overlapping pairs = 4.20% of external, 11.17% of BioSNAP;
+  8,348 same-label, 5,834 conflicts. Train overlap 9,776 (2.90% external), val 1,007 (0.30%),
+  test 3,399 (1.01%). Strict zero-overlap subset = 323,151 rows (95.80%).
+- **Blind paired test hybrid vs GAT-only:** AUROC 0.5337 vs 0.5351 (delta GAT-only−hybrid
+  +0.0014, paired-bootstrap 95% CI [+0.0010, +0.0018], B=1000, DeLong p≈5.18e-10; AUPRC 0.6019
+  vs 0.6026, delta +0.0007, 95% CI [+0.0003, +0.0011], bootstrap p=0.002). Strict unseen-pair
+  AUROC 0.5303 vs 0.5318 (delta +0.0015, 95% CI [+0.0011, +0.0019], B=500, DeLong p≈8.68e-12).
+  Full results are in `blind_paired_tests.csv`.
+- **Hubness/degree:** endpoint positive-degree-sum alone gives AUROC 0.7765 / AUPRC 0.8177;
+  model prob vs degree-sum correlation 0.092. Top-decile hub Jaccard 0.0398 all canonical
+  (9 hubs), 0.0476 among seen drugs (3 hubs); Spearman degree correlation 0.246. External labels
+  are degree/hubness-dominated with database-specific hubs.
+- **Implication:** do not add GNN layers to chase blind AUROC; report strict slices, and fix the
+  target/features (external degree or inductive signals, or disjoint adaptation data).
+
+### 11.2 Adapted mixed cross-DB (separate `checkpoints/model_mixed_crossdb.pt`, not zero-shot)
+
+- Deterministic reconstruction matches saved test overall: n=161,470, AUROC 0.7287, AUPRC 0.7572;
+  zero train/val/test drug overlap and canonical-pair overlap.
+- External subset n=119,541, pos rate 0.5701, AUROC 0.7336, AUPRC 0.7840; BioSNAP subset
+  n=41,929, pos rate 0.4850, AUROC 0.7131, AUPRC 0.6601. Raw AUPRC gap 0.1239; prevalence gap
+  0.0851 explains ~68.7%; AUROC gap only 0.0205.
+- Operating points (external / BioSNAP): @0.36 F1 0.7047 / 0.6609; val-tuned 0.12 F1 0.7449 /
+  0.6901; PR-optimal oracle F1 0.7493 / 0.6902 (oracle diagnostic only).
+- Always keep **zero-shot blind** (`model.pt`) separate from **adapted mixed** (`model_mixed_crossdb.pt`).
+
+---
+
+## 12. XAI, 3D conformers, and checkpoint provenance
+
+- **Model-level XAI** (`xai_summary.json`) is tied to `checkpoints/model.pt`
+  (SHA256 `0d24ce4e74dc3d5123312435b368ff202a842796479f5d41af4192b00dbd6d9a`, threshold 0.36):
+  gradient×input attributions and `PairDecoder.explain_gate` are computed from that frozen model.
+- **2D Morgan highlights** show shared radius-2 Morgan substructures (structure-only similarity cue),
+  not model saliency or a confirmed binding site.
+- **3D RDKit conformers** in the dashboard are MMFF-generated structure-only visualizations; the GNN
+  consumes the 2D molecular graph, not 3D coordinates, so 3D views are not model inputs/attributions.
+- **Warm/cold benchmark numbers** in the dashboard (`results/ablation.json`) come from the frozen
+  BioSNAP checkpoint `checkpoints/model.pt`; the separate mixed cross-DB checkpoint is not used there
+  or in the 2D/3D panels.

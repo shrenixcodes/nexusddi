@@ -1,0 +1,85 @@
+{
+  "generated_at": "2026-12-26T10:16:09.754779+00:00",
+  "phase": "phase2_unseen_kg_enrichment",
+  "elapsed_seconds": 13.917,
+  "fetch_elapsed_seconds": 11.93,
+  "config": {
+    "external_csv": "C:\\Users\\chand\\NEXUSDDI\\data\\external_ddi.csv",
+    "drugs_parquet": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\multisource_v2\\drugs.parquet",
+    "biosnap_kg": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\kg.pt",
+    "unified_kg": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\multisource_v2\\kg_unified.pt",
+    "cache_dir": "C:\\Users\\chand\\NEXUSDDI\\data\\kg_enrichment_cache",
+    "kg_output_dir": "data\\processed\\kg_enrichment_smoke",
+    "output_dir": "results\\phase2\\smoke_enrich",
+    "workers": 6,
+    "timeout": 25.0,
+    "retries": 3,
+    "sleep": 0.05,
+    "max_drugs": 12,
+    "refresh": false,
+    "force_build_kg": false
+  },
+  "device": "cpu",
+  "unseen_external_drugs": 1380,
+  "unseen_drugs_processed": 12,
+  "unseen_drugs_enriched": 12,
+  "unseen_drugs_with_zero_edges": 0,
+  "unseen_drugs_error_status": 0,
+  "drug_coverage_rate": 1.0,
+  "data_stats": {
+    "n_external_csv_rows": 337333,
+    "n_external_unique_raw_smiles": 1706,
+    "n_external_unique_canonical_smiles": 1706,
+    "n_biosnap_unified_drugs": 645,
+    "n_external_smiles_seen_in_biosnap": 326,
+    "n_external_smiles_unseen_in_biosnap": 1380,
+    "n_unseen_mapped_to_unified_drugs": 1373,
+    "n_unseen_unmapped_to_unified_drugs": 7
+  },
+  "chembl_molecule_hits": 12,
+  "chembl_drugs_with_mechanisms": 8,
+  "pubchem_fallback_cid_hits": 4,
+  "pubchem_fallback_gene_hits": 4,
+  "n_edge_rows": 29,
+  "n_unique_drug_protein_pairs": 29,
+  "n_unique_proteins": 23,
+  "edges_by_kind": {
+    "target": 24,
+    "enzyme": 5,
+    "transporter": 0
+  },
+  "edges_by_source": {
+    "chembl": 23,
+    "pubchem": 6
+  },
+  "drugs_with_edges_by_source": {
+    "chembl": 8,
+    "pubchem": 4
+  },
+  "cache_stats": {
+    "http_requests": 40,
+    "cache_hits": 4,
+    "not_found_cached": 0,
+    "http_errors": 0,
+    "retries": 0,
+    "cache_dir": "C:\\Users\\chand\\NEXUSDDI\\data\\kg_enrichment_cache",
+    "n_cache_files": 56
+  },
+  "outputs": {
+    "edges_parquet": "data\\processed\\kg_enrichment_smoke\\enrichment_edges.parquet",
+    "edges_parquet_sha256": "b44e3483a378bf5ccdaff36d03af65dd896fc12d878bbc6506d26fa14597f37b",
+    "edges_csv": "results\\phase2\\smoke_enrich\\kg_enrichment_edges.csv",
+    "edges_csv_sha256": "9cd65234ce6601a277720b6020ca68b9992b1bfd4c339bb854d3cd08088cf67f",
+    "drugs_csv": "results\\phase2\\smoke_enrich\\kg_enrichment_drugs.csv",
+    "drugs_csv_sha256": "52a312669071b8c7bbc965ba587aa9bd3ca8836c8e5e8027786ec1d51bdec584",
+    "kg_enrichment_dir": "data\\processed\\kg_enrichment_smoke",
+    "kg_info": {
+      "status": "skipped_partial_or_failed"
+    }
+  },
+  "zero_edge_smiles": [],
+  "errors": [],
+  "warnings": [
+    "Partial run: processed 12/1380 unseen drugs; KG artifacts may be skipped."
+  ]
+}

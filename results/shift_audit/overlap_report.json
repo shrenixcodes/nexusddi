@@ -1,0 +1,425 @@
+{
+  "generated_at": "2026-12-26T09:14:03.413192+00:00",
+  "source_files": {
+    "processed_dir": "data\\processed",
+    "structure_cache_dir": "data\\structure_cache",
+    "mendeley_csv": "data\\DDI_data (1).csv",
+    "drugbank_edges_csv": "data\\drugbank_edges_from_clean.csv",
+    "drugbank_drugs_csv": "data\\drugbank_drugs_dedup.csv",
+    "blind_csv": "data\\external_ddi.csv",
+    "local_smiles_path": "C:\\Users\\chand\\NEXUSDDI\\.venv-2\\Lib\\site-packages\\numpy\\random\\tests\\data\\drug_smiles.csv",
+    "ddi_types_path": "data\\DDI_types.xlsx",
+    "ddi_types_merged_path": "data\\DDI_types_merged.xlsx"
+  },
+  "identity_bridge": {
+    "method": "BioSNAP RDKit canonical SMILES == DrugBank canonical SMILES",
+    "n_biosnap_drugs": 645,
+    "n_all_db_ids_considered": 4518,
+    "n_db_ids_bridged_to_biosnap": 363,
+    "n_new_drugbank_or_mendeley_nodes": 4155,
+    "n_unified_drugs": 4800,
+    "notes": "BioSNAP indices 0..644 preserved as unified indices. DrugBank and Mendeley IDs are assigned to existing BioSNAP nodes when canonical SMILES match, otherwise appended deterministically sorted by DrugBank ID."
+  },
+  "dedup_and_filter": {
+    "biosnap": {
+      "input_rows": 126946,
+      "self_loops_dropped": 0,
+      "invalid_endpoint_rows_dropped": 0,
+      "unique_invalid_endpoints": 0,
+      "rows_after_endpoint_filter": 126946,
+      "unique_undirected_pairs": 126946,
+      "duplicate_rows_collapsed": 0,
+      "positive_pairs": 63473,
+      "negative_pairs": 63473
+    },
+    "mendeley": {
+      "input_rows": 222696,
+      "self_loops_dropped": 0,
+      "invalid_endpoint_rows_dropped": 0,
+      "unique_invalid_endpoints": 0,
+      "rows_after_endpoint_filter": 222696,
+      "unique_undirected_pairs": 222271,
+      "duplicate_rows_collapsed": 425,
+      "same_orientation_duplicates": 425,
+      "reverse_orientation_duplicates": 0,
+      "n_rows": 222696,
+      "positive_pairs": 221847,
+      "type_mapping_source": "deterministic_keyword_fallback",
+      "n_observed_types": 114,
+      "type_mapping_diagnostics": {
+        "ddi_types_path": "data\\DDI_types.xlsx",
+        "ddi_types_exists": false,
+        "ddi_types_merged_path": "data\\DDI_types_merged.xlsx",
+        "ddi_types_merged_exists": false,
+        "fallback_reason": "Mendeley xlsx files absent"
+      },
+      "severity_label_counts": {
+        "0": 4456,
+        "1": 204592,
+        "2": 12799
+      }
+    },
+    "drugbank": {
+      "input_rows": 2867056,
+      "self_loops_dropped": 0,
+      "invalid_endpoint_rows_dropped": 534,
+      "unique_invalid_endpoints": 1,
+      "rows_after_endpoint_filter": 2866522,
+      "unique_undirected_pairs": 1433261,
+      "duplicate_rows_collapsed": 1433261,
+      "same_orientation_duplicates": 0,
+      "reverse_orientation_duplicates": 1433261,
+      "post_bridge_duplicates_collapsed": 11321,
+      "n_rows": 2867056,
+      "positive_pairs": 1421940
+    },
+    "unified_edge_conflicts": {
+      "n_pairs_with_source_label_conflict": 8808,
+      "n_biosnap_negative_flipped_positive_by_other_source": 8808,
+      "n_pairs_positive_in_multiple_sources": 192599,
+      "n_biosnap_negatives_unchanged": 63473,
+      "n_biosnap_positives_original": 63473
+    }
+  },
+  "counts": {
+    "n_unified_drugs": 4800,
+    "n_unified_edges": 1568075,
+    "unified_positive_edges": 1513410,
+    "unified_negative_edges": 54665,
+    "unified_severity_masked_edges": 278405,
+    "unified_severity_class_counts": {
+      "0": 23817,
+      "1": 220946,
+      "2": 33642
+    },
+    "unified_drugs_with_smiles": 4093,
+    "unified_drugs_missing_smiles": 707,
+    "unified_structure_source_counts": {
+      "pubchem:drugbank_id": 1901,
+      "local_drug_smiles_cache": 1343,
+      "unresolved": 699,
+      "biosnap_rdkit": 645,
+      "pubchem:name": 165,
+      "local_drug_smiles": 30,
+      "chembl:name": 9,
+      "unresolved_missing_structure": 8
+    },
+    "long_edge_rows": 1770733,
+    "long_edge_source_counts": {
+      "drugbank": 1421940,
+      "mendeley": 221847,
+      "biosnap": 126946
+    },
+    "blind_rows": 337333,
+    "blind_both_unified_mapped_rows": 335965
+  },
+  "drug_membership_counts": {
+    "biosnap": 645,
+    "mendeley": 1866,
+    "drugbank": 4464,
+    "unified_total": 4800,
+    "biosnap_only": 296,
+    "drugbank_only": 2618,
+    "mendeley_only": 38,
+    "multi_source": 1848
+  },
+  "exact_pair_overlap": {
+    "blind_positive_vs_biosnap_positive": {
+      "n_a": 191402,
+      "n_b": 63473,
+      "n_overlap": 6587,
+      "fraction_of_a": 0.03441447842760264,
+      "fraction_of_b": 0.10377640886676225,
+      "jaccard": 0.026529675215878335
+    },
+    "blind_positive_vs_mendeley": {
+      "n_a": 191402,
+      "n_b": 221834,
+      "n_overlap": 186288,
+      "fraction_of_a": 0.9732813659209413,
+      "fraction_of_b": 0.8397630660764356,
+      "jaccard": 0.8208400162151682
+    },
+    "blind_positive_vs_drugbank": {
+      "n_a": 191402,
+      "n_b": 1209298,
+      "n_overlap": 156678,
+      "fraction_of_a": 0.8185807880795394,
+      "fraction_of_b": 0.1295611172763041,
+      "jaccard": 0.12594471801945625
+    },
+    "blind_all_vs_biosnap_positive": {
+      "n_a": 337333,
+      "n_b": 63473,
+      "n_overlap": 8443,
+      "fraction_of_a": 0.025028680858380295,
+      "fraction_of_b": 0.13301718841082036,
+      "jaccard": 0.021518338885165012
+    },
+    "blind_all_vs_drugbank": {
+      "n_a": 337333,
+      "n_b": 1209298,
+      "n_overlap": 201130,
+      "fraction_of_a": 0.5962357670313904,
+      "fraction_of_b": 0.1663196333740732,
+      "jaccard": 0.14948335229776863
+    },
+    "biosnap_positive_vs_mendeley": {
+      "n_a": 63473,
+      "n_b": 221834,
+      "n_overlap": 6915,
+      "fraction_of_a": 0.10894396042411734,
+      "fraction_of_b": 0.031171957409594563,
+      "jaccard": 0.024839075835512515
+    },
+    "biosnap_positive_vs_drugbank": {
+      "n_a": 63473,
+      "n_b": 1209298,
+      "n_overlap": 12308,
+      "fraction_of_a": 0.1939092212436784,
+      "fraction_of_b": 0.010177805635997083,
+      "jaccard": 0.009764665841044124
+    },
+    "mendeley_vs_drugbank": {
+      "n_a": 221834,
+      "n_b": 1209298,
+      "n_overlap": 181659,
+      "fraction_of_a": 0.8188961115068024,
+      "fraction_of_b": 0.15021855655099073,
+      "jaccard": 0.145388495789825
+    }
+  },
+  "unified_index_pair_overlap": {
+    "biosnap_positive__vs__biosnap_all": {
+      "n_a": 63473,
+      "n_b": 126946,
+      "n_overlap": 63473,
+      "fraction_of_a": 1.0,
+      "fraction_of_b": 0.5,
+      "jaccard": 0.5
+    },
+    "biosnap_positive__vs__mendeley": {
+      "n_a": 63473,
+      "n_b": 221847,
+      "n_overlap": 6915,
+      "fraction_of_a": 0.10894396042411734,
+      "fraction_of_b": 0.03117013076579805,
+      "jaccard": 0.02483791598570428
+    },
+    "biosnap_positive__vs__drugbank": {
+      "n_a": 63473,
+      "n_b": 1421940,
+      "n_overlap": 12308,
+      "fraction_of_a": 0.1939092212436784,
+      "fraction_of_b": 0.008655780131369818,
+      "jaccard": 0.008355141011672623
+    },
+    "biosnap_positive__vs__blind_positive_mapped": {
+      "n_a": 63473,
+      "n_b": 190991,
+      "n_overlap": 6587,
+      "fraction_of_a": 0.10377640886676225,
+      "fraction_of_b": 0.03448853610903132,
+      "jaccard": 0.02657366355087402
+    },
+    "biosnap_positive__vs__blind_all_mapped": {
+      "n_a": 63473,
+      "n_b": 335965,
+      "n_overlap": 8443,
+      "fraction_of_a": 0.13301718841082036,
+      "fraction_of_b": 0.025130593960680427,
+      "jaccard": 0.021593626516963133
+    },
+    "biosnap_all__vs__mendeley": {
+      "n_a": 126946,
+      "n_b": 221847,
+      "n_overlap": 11101,
+      "fraction_of_a": 0.08744663085091299,
+      "fraction_of_b": 0.05003899083602663,
+      "jaccard": 0.032873150681686274
+    },
+    "biosnap_all__vs__drugbank": {
+      "n_a": 126946,
+      "n_b": 1421940,
+      "n_overlap": 20630,
+      "fraction_of_a": 0.1625100436406031,
+      "fraction_of_b": 0.014508347750256691,
+      "jaccard": 0.013499047280036853
+    },
+    "biosnap_all__vs__blind_positive_mapped": {
+      "n_a": 126946,
+      "n_b": 190991,
+      "n_overlap": 10565,
+      "fraction_of_a": 0.08322436311502529,
+      "fraction_of_b": 0.05531674267373855,
+      "jaccard": 0.034372031284567235
+    },
+    "biosnap_all__vs__blind_all_mapped": {
+      "n_a": 126946,
+      "n_b": 335965,
+      "n_overlap": 14182,
+      "fraction_of_a": 0.11171679296708836,
+      "fraction_of_b": 0.04221273049275966,
+      "jaccard": 0.031604821618393286
+    },
+    "mendeley__vs__drugbank": {
+      "n_a": 221847,
+      "n_b": 1421940,
+      "n_overlap": 180986,
+      "fraction_of_a": 0.8158145027879574,
+      "fraction_of_b": 0.12728103858109344,
+      "jaccard": 0.1237256468925028
+    },
+    "mendeley__vs__blind_positive_mapped": {
+      "n_a": 221847,
+      "n_b": 190991,
+      "n_overlap": 186265,
+      "fraction_of_a": 0.8396101817919557,
+      "fraction_of_b": 0.9752553785256897,
+      "jaccard": 0.8220970724667105
+    },
+    "mendeley__vs__blind_all_mapped": {
+      "n_a": 221847,
+      "n_b": 335965,
+      "n_overlap": 188581,
+      "fraction_of_a": 0.8500498091026698,
+      "fraction_of_b": 0.5613114461327817,
+      "jaccard": 0.5107398891209026
+    },
+    "drugbank__vs__blind_positive_mapped": {
+      "n_a": 1421940,
+      "n_b": 190991,
+      "n_overlap": 156621,
+      "fraction_of_a": 0.11014599772142285,
+      "fraction_of_b": 0.8200438764130247,
+      "jaccard": 0.10754647018835276
+    },
+    "drugbank__vs__blind_all_mapped": {
+      "n_a": 1421940,
+      "n_b": 335965,
+      "n_overlap": 201065,
+      "fraction_of_a": 0.1414018875620631,
+      "fraction_of_b": 0.5984700787284389,
+      "jaccard": 0.12914943089848668
+    },
+    "blind_positive_mapped__vs__blind_all_mapped": {
+      "n_a": 190991,
+      "n_b": 335965,
+      "n_overlap": 190991,
+      "fraction_of_a": 1.0,
+      "fraction_of_b": 0.5684848124060542,
+      "jaccard": 0.5684848124060542
+    }
+  },
+  "exact_drug_overlap": {
+    "biosnap_vs_mendeley": {
+      "n_a": 645,
+      "n_b": 1866,
+      "n_overlap": 329,
+      "fraction_of_a": 0.5100775193798449,
+      "fraction_of_b": 0.17631296891747053,
+      "jaccard": 0.15077910174152154
+    },
+    "biosnap_vs_drugbank": {
+      "n_a": 645,
+      "n_b": 4464,
+      "n_overlap": 347,
+      "fraction_of_a": 0.537984496124031,
+      "fraction_of_b": 0.07773297491039427,
+      "jaccard": 0.07286854262914742
+    },
+    "mendeley_vs_drugbank": {
+      "n_a": 1866,
+      "n_b": 4464,
+      "n_overlap": 1826,
+      "fraction_of_a": 0.9785637727759914,
+      "fraction_of_b": 0.4090501792114695,
+      "jaccard": 0.40541740674955595
+    },
+    "blind_unified_vs_biosnap": {
+      "n_a": 1699,
+      "n_b": 645,
+      "n_overlap": 326,
+      "fraction_of_a": 0.1918775750441436,
+      "fraction_of_b": 0.5054263565891473,
+      "jaccard": 0.16154608523290387
+    },
+    "blind_unified_vs_drugbank": {
+      "n_a": 1699,
+      "n_b": 4464,
+      "n_overlap": 1667,
+      "fraction_of_a": 0.9811653914067098,
+      "fraction_of_b": 0.3734318996415771,
+      "jaccard": 0.3707740213523132
+    },
+    "blind_unified_vs_mendeley": {
+      "n_a": 1699,
+      "n_b": 1866,
+      "n_overlap": 1686,
+      "fraction_of_a": 0.9923484402589758,
+      "fraction_of_b": 0.9035369774919614,
+      "jaccard": 0.8972857903139968
+    },
+    "blind_smiles_vs_biosnap_smiles": {
+      "n_a": 1706,
+      "n_b": 645,
+      "n_overlap": 326,
+      "fraction_of_a": 0.1910902696365768,
+      "fraction_of_b": 0.5054263565891473,
+      "jaccard": 0.16098765432098766
+    },
+    "blind_smiles_vs_mendeley_smiles": {
+      "n_a": 1706,
+      "n_b": 1858,
+      "n_overlap": 1687,
+      "fraction_of_a": 0.988862837045721,
+      "fraction_of_b": 0.9079655543595264,
+      "jaccard": 0.8987746403835908
+    },
+    "blind_smiles_vs_drugbank_smiles": {
+      "n_a": 1706,
+      "n_b": 3736,
+      "n_overlap": 1667,
+      "fraction_of_a": 0.9771395076201641,
+      "fraction_of_b": 0.44619914346895073,
+      "jaccard": 0.44158940397350993
+    },
+    "n_blind_smiles_valid": 1706
+  },
+  "blind_mapping": {
+    "n_rows": 337333,
+    "n_positive": 191402,
+    "n_negative": 145931,
+    "n_unique_drug_smiles_raw": 1706,
+    "n_unique_drug_smiles_valid": 1706,
+    "invalid_smiles_count": 0,
+    "n_unique_canonical_pairs": 337333,
+    "n_unique_positive_pairs": 191402,
+    "duplicate_pair_rows": 0,
+    "self_loop_rows": 0,
+    "rows_both_unified_mapped": 335965,
+    "n_unique_valid_drug_canonical_smiles": 1706
+  },
+  "blind_label_agreement": {
+    "note": "Exact pair match on unified indices (mapped blind rows only); unified label uses positive-wins aggregation across sources, biosnap_label preserves the original BioSNAP label.",
+    "blind_all_mapped_vs_unified_edges": {
+      "n_overlap": 235301,
+      "same_label": 189547,
+      "conflicts": 45754,
+      "blinded_positive_dataset_negative": 7,
+      "blinded_negative_dataset_positive": 45747
+    },
+    "blind_all_mapped_vs_biosnap_all": {
+      "n_overlap": 14182,
+      "same_label": 8348,
+      "conflicts": 5834,
+      "blinded_positive_biosnap_negative": 3978,
+      "blinded_negative_biosnap_positive": 1856
+    }
+  },
+  "definitions": {
+    "pair_identity": "undirected (min(id1,id2), max(id1,id2)); for cross-source SMILES sets: canonical RDKit SMILES unordered pair",
+    "drug_identity": "RDKit canonical SMILES when comparing across source ID namespaces; unified index otherwise",
+    "blind_coverage_caveat": "Blind rows map onto unified structures only where canonical SMILES overlap the resolved BioSNAP/DrugBank/Mendeley structure map; unresolved structures cannot participate in ID overlap."
+  }
+}

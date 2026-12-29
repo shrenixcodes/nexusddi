@@ -20,7 +20,113 @@ from rdkit.Chem.FilterCatalog import FilterCatalog, FilterCatalogParams
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS_PATH = ROOT / "results" / "ablation.json"
+PHASE2_DIR = ROOT / "results" / "phase2"
+SIR_CHECKLIST_DIR = PHASE2_DIR / "sir_checklist"
 DEFAULT_API_URL = "http://127.0.0.1:8000"
+DEFAULT_VARIANT = "review1_anchor"
+DEFAULT_UI_VARIANT = "phase2_c"
+VARIANT_DISPLAY_NAMES = {
+    "review1_anchor": "Standard (BioSNAP)",
+    "phase2_a": "BioSNAP Only",
+    "phase2_b": "Multi-Source",
+    "phase2_c": "Multi-Source (Structure-Gated)",
+}
+FALLBACK_VARIANTS = [
+    {
+        "id": "review1_anchor",
+        "label": VARIANT_DISPLAY_NAMES["review1_anchor"],
+        "is_default": False,
+        "available": True,
+    },
+    {
+        "id": "phase2_a",
+        "label": VARIANT_DISPLAY_NAMES["phase2_a"],
+        "is_default": False,
+        "available": True,
+    },
+    {
+        "id": "phase2_b",
+        "label": VARIANT_DISPLAY_NAMES["phase2_b"],
+        "is_default": False,
+        "available": True,
+    },
+    {
+        "id": "phase2_c",
+        "label": VARIANT_DISPLAY_NAMES["phase2_c"],
+        "is_default": True,
+        "available": True,
+    },
+]
+
+
+def variant_display_name(variant_id: str | None) -> str:
+    """Return a product-facing model name for an internal variant id."""
+    if not variant_id:
+        return VARIANT_DISPLAY_NAMES[DEFAULT_VARIANT]
+    return VARIANT_DISPLAY_NAMES.get(str(variant_id), str(variant_id))
+
+
+def friendly_review_status(status: str | None) -> str:
+    return {
+        "alert_high_confidence": "High-confidence alert",
+        "abstain_manual_review": "Manual review recommended",
+        "below_threshold": "Below threshold",
+    }.get(str(status or ""), str(status or "Not available"))
+
+
+def friendly_domain_notes(flags: list[str] | None) -> str:
+    labels = {
+        "unseen_smiles_ood": "unseen molecule",
+        "non_biosnap_catalog": "outside primary catalog",
+        "drugbank_catalog": "cross-database record",
+        "mendeley_catalog": "secondary catalog record",
+    }
+    mapped = []
+    for flag in flags or []:
+        label = labels.get(str(flag))
+        if label and label not in mapped:
+            mapped.append(label)
+    return ", ".join(mapped) if mapped else "none"
+
+
+def friendly_warning_messages(warnings: list[dict[str, Any]] | None) -> list[str]:
+    """Translate API warning objects into short, user-facing messages."""
+    mapping = {
+        "CROSS_DB_OOD_DRUGBANK": (
+            "Cross-database pairs can produce extra false positives. "
+            "Scores near the threshold are flagged for manual review."
+        ),
+        "CROSS_DOMAIN_OOD_NON_BIOSNAP": (
+            "This model is tuned for one catalog. Predictions for other catalogs or unseen molecules "
+            "may be less reliable."
+        ),
+        "FALLBACK_TO_REVIEW1_ANCHOR": (
+            "The selected model is unavailable, so the standard model is being used."
+        ),
+        "CALIBRATION_RAW_THRESHOLD": (
+            "Scores are screening estimates. Confirm flagged and borderline pairs with a pharmacist "
+            "or clinician."
+        ),
+        "CALIBRATION_UNVERIFIED": (
+            "Scores are screening estimates. Confirm flagged and borderline pairs with a pharmacist "
+            "or clinician."
+        ),
+        "EXTERNAL_UNSEEN_OOD": (
+            "Unseen molecules or drugs outside the catalog may have less reliable predictions."
+        ),
+        "UNSEEN_SMILES_OOD": (
+            "Unseen molecules may have less reliable predictions. Confirm with a pharmacist or clinician."
+        ),
+    }
+    messages: list[str] = []
+    for warn in warnings or []:
+        if not isinstance(warn, dict):
+            continue
+        code = str(warn.get("code") or "").upper()
+        msg = mapping.get(code)
+        if msg and msg not in messages:
+            messages.append(msg)
+    return messages
 
 PRESETS: dict[str, list[dict[str, Any]]] = {
     "3-Drug Regimen (Drug 1 · 2 · 3)": [
@@ -32,7 +138,7 @@ PRESETS: dict[str, list[dict[str, Any]]] = {
         {"drug_id": 0, "label": "Catalog Drug 0 (cid000000085)"},
         {"smiles": "CC(=O)Oc1ccccc1C(=O)O", "label": "Aspirin"},
     ],
-    "2-Drug Cold: Aspirin + Acetaminophen": [
+    "2-Drug: Aspirin + Acetaminophen": [
         {"smiles": "CC(=O)Oc1ccccc1C(=O)O", "label": "Aspirin"},
         {"smiles": "CC(=O)Nc1ccc(O)cc1", "label": "Acetaminophen"},
     ],
@@ -241,6 +347,10 @@ def build_plain_english_summary_html(
     is_alert: bool,
     tanimoto: float,
     severity: dict[str, Any],
+    review_status: str | None = None,
+    in_abstention_band: bool = False,
+    band_lower: float | None = None,
+    band_upper: float | None = None,
 ) -> str:
     """Translate model numbers into plain-language explanation for a single interaction pair."""
     band = _probability_band(prob, threshold_used)
@@ -254,6 +364,25 @@ def build_plain_english_summary_html(
             f"<strong>Alert status:</strong> Not flagged — the score is below the {threshold_used:.2f} cutoff, "
             "so this pair is not marked as an alert."
         )
+    review_sentence = ""
+    if review_status == "abstain_manual_review" or in_abstention_band:
+        lo = band_lower if band_lower is not None else max(0.0, threshold_used - 0.10)
+        hi = band_upper if band_upper is not None else min(1.0, threshold_used + 0.10)
+        review_sentence = (
+            f"<li><strong>Review status — manual review recommended:</strong> the score is close to the "
+            f"{threshold_used:.2f} cutoff ({lo:.2f}–{hi:.2f}). Treat this pair as inconclusive and check it "
+            "against a pharmacist/clinician or an established interaction reference.</li>"
+        )
+    elif review_status == "alert_high_confidence":
+        review_sentence = (
+            "<li><strong>Review status — high-confidence alert:</strong> the score is clearly above the cutoff; "
+            "prioritize manual verification.</li>"
+        )
+    elif review_status == "below_threshold":
+        review_sentence = (
+            "<li><strong>Review status — below threshold:</strong> the score is clearly below the manual-review "
+            "range.</li>"
+        )
 
     tanimoto_sentence = (
         f"<strong>Chemical similarity (Tanimoto):</strong> {tanimoto:.2f} out of 1.00 "
@@ -262,12 +391,12 @@ def build_plain_english_summary_html(
         "but it does not by itself prove the same biological effect."
     )
 
-    sev_label = str(severity.get("label", "Exploratory"))
+    sev_label = str(severity.get("label", "Rough estimate"))
     sev_probs = severity.get("probabilities", [])
     if isinstance(sev_probs, list) and len(sev_probs) == 3:
         try:
             sev_dist = (
-                f" Probabilities by tier: Low/Mild {float(sev_probs[0]):.2f}, "
+                f" Tier estimates: Low/Mild {float(sev_probs[0]):.2f}, "
                 f"Moderate {float(sev_probs[1]):.2f}, Severe {float(sev_probs[2]):.2f}."
             )
         except (TypeError, ValueError):
@@ -276,8 +405,7 @@ def build_plain_english_summary_html(
         sev_dist = ""
 
     severity_sentence = (
-        f"<strong>Severity estimate ({html.escape(sev_label)}):</strong> This 3-tier severity head is "
-        "<strong>exploratory and non-clinical (~0.32 accuracy)</strong> — treat the tier as a rough research hint only, "
+        f"<strong>Severity estimate ({html.escape(sev_label)}):</strong> A rough guide only — "
         f"not a validated risk grade or diagnosis.{sev_dist}"
     )
 
@@ -287,6 +415,7 @@ def build_plain_english_summary_html(
       <ul class="plain-list">
         <li><strong>Risk score:</strong> {prob:.2f} out of 1.00 — {band} the screening cutoff of {threshold_used:.2f}. In everyday terms, higher numbers mean the model sees a stronger interaction signal; this is a screening score, not a diagnosis.</li>
         <li>{alert_sentence}</li>
+        {review_sentence}
         <li>{tanimoto_sentence}</li>
         <li>{severity_sentence}</li>
       </ul>
@@ -314,14 +443,14 @@ def build_mechanism_explanation_html(
 
     if shared_groups:
         fg_sentence = (
-            f"Both molecules match the same RDKit functional-group patterns: {html.escape(', '.join(shared_groups))}. "
-            f"Drug {slot_a} only: {html.escape(', '.join(only_a) if only_a else 'none of the other listed patterns')}; "
-            f"Drug {slot_b} only: {html.escape(', '.join(only_b) if only_b else 'none of the other listed patterns')}. "
-            "These are structural rule matches describing local chemistry — not proof of a shared enzyme, receptor, or pathway."
+            f"Both molecules share these chemical groups: {html.escape(', '.join(shared_groups))}. "
+            f"Drug {slot_a} only: {html.escape(', '.join(only_a) if only_a else 'none of the other listed groups')}; "
+            f"Drug {slot_b} only: {html.escape(', '.join(only_b) if only_b else 'none of the other listed groups')}. "
+            "Shared groups describe local chemistry and do not by themselves prove a shared enzyme, receptor, or pathway."
         )
     else:
         fg_sentence = (
-            "No overlapping functional groups from the dashboard's RDKit pattern list were detected. "
+            "No overlapping functional groups were detected from the built-in chemistry checks. "
             f"Drug {slot_a} matched: {html.escape(', '.join(groups_a) if groups_a else 'none')}; "
             f"Drug {slot_b} matched: {html.escape(', '.join(groups_b) if groups_b else 'none')}. "
             "Functional groups describe local chemistry only and do not establish a biological mechanism."
@@ -332,7 +461,7 @@ def build_mechanism_explanation_html(
     shared_targets = sorted(set(targets_a) & set(targets_b))
     if shared_targets:
         kg_sentence = (
-            "Verified shared KG/target/enzyme field(s) present in the payload or catalog: "
+            "Known targets or enzymes shared by both drugs: "
             f"{html.escape(', '.join(shared_targets))}."
         )
     else:
@@ -347,15 +476,13 @@ def build_mechanism_explanation_html(
                 )
             elif ctx.get("is_cold"):
                 per_drug_bits.append(
-                    f"Drug {slot} ({html.escape(name)}) is a cold/SMILES molecule, so no pre-indexed KG "
-                    "target/enzyme neighborhood is exposed in this prototype"
+                    f"Drug {slot} ({html.escape(name)}) is an unseen molecule with no listed target or enzyme data"
                 )
             else:
                 per_drug_bits.append(
-                    f"Drug {slot} ({html.escape(name)}) is a catalog entry, but the current payload/catalog exposes "
-                    "no KG target/enzyme fields for it"
+                    f"Drug {slot} ({html.escape(name)}) has no listed target or enzyme data in the catalog"
                 )
-        kg_sentence = "No shared KG/target/enzyme fields are exposed for this pair. " + "; ".join(per_drug_bits) + "."
+        kg_sentence = "No shared target or enzyme information is available for this pair. " + "; ".join(per_drug_bits) + "."
 
     top_dims = expl.get("top_embedding_dims", [])
     if isinstance(top_dims, list) and top_dims:
@@ -366,40 +493,38 @@ def build_mechanism_explanation_html(
             dim = item.get("dim", "?")
             weight = item.get("gate_weight", item.get("weight", 0.0))
             try:
-                weight_txt = f"{float(weight):.4f}"
+                weight_txt = f"{float(weight):.3f}"
             except (TypeError, ValueError):
                 weight_txt = str(weight)
-            dim_parts.append(f"dim {dim} (weight {weight_txt})")
-        dims_txt = ", ".join(dim_parts[:8]) if dim_parts else "none returned"
+            dim_parts.append(f"feature #{dim} ({weight_txt})")
+        dims_txt = ", ".join(dim_parts[:8]) if dim_parts else "none"
         mean_gate = expl.get("mean_gate_activation")
         mean_txt = ""
         try:
             if mean_gate is not None:
                 mean_txt = (
-                    f" Average gate activation across the model's latent dimensions was {float(mean_gate):.4f}, "
-                    "so the weights above show where the decoder focused most rather than a single on/off switch."
+                    f" Overall feature weight across the model was {float(mean_gate):.3f}, "
+                    "showing where the model focused most."
                 )
         except (TypeError, ValueError):
             mean_txt = ""
         gate_sentence = (
-            f"The model's <code>explain_gate</code> gave the largest weights to these internal latent dimensions: "
-            f"{html.escape(dims_txt)}. Think of them as internal 'attention dials' the pair decoder turned up when "
-            "comparing these two drugs — they are learned numerical features, not named proteins, enzymes, or pathways."
+            "The model focused most on these learned features: "
+            f"{html.escape(dims_txt)}. These are learned numerical patterns, not named proteins, enzymes, or pathways."
             f"{mean_txt}"
         )
     else:
         gate_sentence = (
-            "No <code>explain_gate</code> top latent dimensions were returned for this pair, so the model's internal "
-            "feature weighting cannot be described beyond the overall score."
+            "The model did not return feature-weight details for this pair."
         )
 
     return f"""
     <div class="explain-card">
-      <div class="explain-card-title">How This Interaction Can Happen</div>
+      <div class="explain-card-title">What May Explain This Interaction</div>
       <ul class="plain-list">
-        <li><strong>Verified KG / target / enzyme fields:</strong> {kg_sentence}</li>
-        <li><strong>RDKit functional-group overlap:</strong> {fg_sentence}</li>
-        <li><strong>Model latent-feature weighting:</strong> {gate_sentence}</li>
+        <li><strong>Known targets / enzymes:</strong> {kg_sentence}</li>
+        <li><strong>Shared chemical groups:</strong> {fg_sentence}</li>
+        <li><strong>Model focus:</strong> {gate_sentence}</li>
       </ul>
     </div>
     """
@@ -420,7 +545,7 @@ def build_side_effects_html(
         )
     else:
         items_html = (
-            "<li>No specific side-effect cues matched this pair in the small offline dictionary. "
+            "<li>No specific side-effect cues matched this pair in the built-in general reference list. "
             "Continue routine clinical monitoring and check standard references.</li>"
         )
 
@@ -429,9 +554,8 @@ def build_side_effects_html(
       <div class="explain-card-title">Possible Side Effects to Watch For (General Reference Only)</div>
       <ul class="plain-list">{items_html}</ul>
       <div class="side-effects-guardrail">
-        These are general educational notes from a small offline dictionary keyed by structural/class heuristics —
-        <strong>not verified BioSNAP/DrugBank pair labels, not a model prediction, and not patient-specific medical advice</strong>.
-        Always confirm with a pharmacist or current prescribing information.
+        These are general educational notes from a small built-in reference list — not a diagnosis, a prediction,
+        or patient-specific medical advice. Always confirm with a pharmacist or current prescribing information.
       </div>
     </div>
     """
@@ -463,7 +587,7 @@ def build_regimen_side_effect_checklist(
             items.append(f"<strong>{pair_label}</strong> — {cue_html}")
         else:
             items.append(
-                f"<strong>{pair_label}</strong> — no specific cue matched in the offline dictionary; "
+                f"<strong>{pair_label}</strong> — no specific cue matched in the built-in reference list; "
                 "continue routine monitoring and check standard references."
             )
     return items
@@ -1012,7 +1136,7 @@ def profile_molecule_chemistry(smiles: str | None) -> dict[str, Any]:
     alerts_text = (
         f"Flagged ({', '.join(alert_names[:4])})"
         if alert_names
-        else "None flagged by RDKit Brenk/PAINS"
+        else "None detected"
     )
     return {
         "valid": True,
@@ -1047,25 +1171,48 @@ def extract_context_metadata(drug_info: dict[str, Any], catalog_lookup: dict[int
 
     if source == "unseen_smiles_rdkit" or is_cold:
         context_note = (
-            "Unseen / cold-start molecule: SMILES parsed & featurized live via RDKit; no pre-indexed KG "
-            "target/enzyme neighborhood is attached in this prototype."
+            "Unseen molecule: structure read from SMILES; no pre-indexed target or enzyme data is available."
         )
     else:
-        context_note = f"Indexed BioSNAP entry ({drug_id or 'catalog'}) with cached graph + KG embedding."
+        context_note = f"Catalog entry ({drug_id or 'catalog'}) with pre-indexed structure and interaction data."
+
+    if merged.get("has_smiles") is False:
+        if merged.get("modality_badge") == "missing_structure_masked":
+            context_note += (
+                " No valid structure is available for this drug; the model's missing-structure handling is applied."
+            )
+        else:
+            context_note += " No valid structure is available for this drug; chemistry features are unavailable."
 
     return {
         "source": source,
         "is_cold": is_cold,
         "drug_id": drug_id,
+        "has_smiles": merged.get("has_smiles"),
+        "structure_source": merged.get("structure_source"),
+        "modality_badge": merged.get("modality_badge"),
         "known_targets": known_targets,
         "context_note": context_note,
     }
 
 
-@st.cache_data(ttl=30)
-def fetch_health(api_url: str) -> tuple[bool, dict[str, Any] | str]:
+@st.cache_data(ttl=120)
+def fetch_variants(api_url: str) -> dict[str, Any]:
     try:
-        resp = requests.get(f"{api_url.rstrip('/')}/health", timeout=5)
+        resp = requests.get(f"{api_url.rstrip('/')}/variants", timeout=5)
+        resp.raise_for_status()
+        data = resp.json()
+        if isinstance(data, dict) and isinstance(data.get("variants"), list) and data["variants"]:
+            return data
+    except Exception:
+        pass
+    return {"default_variant": DEFAULT_VARIANT, "fallback_variant": DEFAULT_VARIANT, "variants": FALLBACK_VARIANTS}
+
+
+@st.cache_data(ttl=30)
+def fetch_health(api_url: str, variant: str = DEFAULT_VARIANT) -> tuple[bool, dict[str, Any] | str]:
+    try:
+        resp = requests.get(f"{api_url.rstrip('/')}/health", params={"variant": variant}, timeout=60)
         resp.raise_for_status()
         return True, resp.json()
     except Exception as exc:
@@ -1073,13 +1220,32 @@ def fetch_health(api_url: str) -> tuple[bool, dict[str, Any] | str]:
 
 
 @st.cache_data(ttl=60)
-def fetch_catalog_drugs(api_url: str, limit: int = 1000) -> list[dict[str, Any]]:
+def fetch_catalog_drugs(api_url: str, variant: str = DEFAULT_VARIANT, limit: int = 5000) -> list[dict[str, Any]]:
     try:
-        resp = requests.get(f"{api_url.rstrip('/')}/drugs", params={"limit": limit}, timeout=10)
+        resp = requests.get(
+            f"{api_url.rstrip('/')}/drugs",
+            params={"limit": limit, "variant": variant},
+            timeout=30,
+        )
         resp.raise_for_status()
         return resp.json().get("drugs", [])
     except Exception:
         return []
+
+
+@st.cache_data(ttl=60)
+def fetch_modality_coverage(api_url: str, variant: str = DEFAULT_VARIANT) -> dict[str, Any] | None:
+    try:
+        resp = requests.get(
+            f"{api_url.rstrip('/')}/modality-coverage",
+            params={"variant": variant},
+            timeout=60,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        return data if isinstance(data, dict) else None
+    except Exception:
+        return None
 
 
 def call_predict_regimen(api_url: str, payload: dict[str, Any]) -> tuple[bool, dict[str, Any] | str]:
@@ -1102,6 +1268,29 @@ def load_ablation_report() -> dict[str, Any] | None:
         return None
     try:
         return json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+@st.cache_data(show_spinner=False)
+def load_json_if_exists(path_str: str) -> dict[str, Any] | None:
+    path = Path(path_str)
+    if not path.exists():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else None
+    except Exception:
+        return None
+
+
+@st.cache_data(show_spinner=False)
+def load_csv_if_exists(path_str: str) -> pd.DataFrame | None:
+    path = Path(path_str)
+    if not path.exists():
+        return None
+    try:
+        return pd.read_csv(path)
     except Exception:
         return None
 
@@ -1258,8 +1447,9 @@ def render_all_regimen_3d_viewers(drugs_resolved: list[dict[str, Any]]) -> None:
 
     st.markdown('<div class="section-card-title">All Active Medications — 3D Conformer Gallery</div>', unsafe_allow_html=True)
     st.caption(
-        "Spin every drug in the regimen (Drug 1, Drug 2, Drug 3...) independently with your cursor. "
-        "3D coordinates are generated via RDKit MMFF conformer embedding from SMILES."
+        "Spin each drug in the regimen with your cursor. "
+        "3D coordinates are generated from each molecule's structure for visualization only; "
+        "these views do not show which parts of the molecule the model used."
     )
     cols = st.columns(min(len(valid_drugs), 3))
     for idx, d in enumerate(valid_drugs):
@@ -1277,9 +1467,20 @@ def render_doctor_conclusion(prediction: dict[str, Any], threshold_used: float) 
     drugs_resolved = prediction.get("drugs", [])
     interactions = prediction.get("interactions", [])
     alerts = [row for row in interactions if row.get("alert")]
+    abstains = [
+        row
+        for row in interactions
+        if row.get("review_status") == "abstain_manual_review" or row.get("in_abstention_band")
+    ]
 
     drug_names = [f"Drug {int(d['slot']) + 1} ({d['name']})" for d in drugs_resolved]
     regimen_text = html.escape(", ".join(drug_names))
+    abstain_sentence = ""
+    if abstains:
+        abstain_sentence = (
+            f" <strong>{len(abstains)}</strong> pair(s) fall close to the cutoff and should be checked manually "
+            "by a pharmacist/clinician rather than treated as definite positives or negatives."
+        )
 
     if alerts:
         top_pair = max(alerts, key=lambda r: float(r.get("probability", 0.0)))
@@ -1300,7 +1501,7 @@ def render_doctor_conclusion(prediction: dict[str, Any], threshold_used: float) 
         body_html = (
             f"Out of <strong>{len(interactions)}</strong> medication pairs checked across {regimen_text}, "
             f"<strong>{len(alerts)}</strong> pair(s) crossed the screening alert cutoff ({threshold_used:.2f}): "
-            f"{flagged_list_html}.<br/><br/>"
+            f"{flagged_list_html}.{abstain_sentence}<br/><br/>"
             f"<strong>What this means in simple terms:</strong> The strongest interaction signal is between "
             f"<strong>Drug {int(pa['slot']) + 1} ({html.escape(pa['name'])})</strong> and "
             f"<strong>Drug {int(pb['slot']) + 1} ({html.escape(pb['name'])})</strong> (probability {top_prob:.2f}). "
@@ -1320,9 +1521,10 @@ def render_doctor_conclusion(prediction: dict[str, Any], threshold_used: float) 
         title_txt = "Plain-English Takeaway for the Clinician — No High-Risk Signal Flagged"
         body_html = (
             f"Across all <strong>{len(interactions)}</strong> pairs checked for {regimen_text}, "
-            f"<strong>no pair crossed the alert threshold ({threshold_used:.2f})</strong>.{high_note}<br/><br/>"
-            f"<strong>What this means in simple terms:</strong> Based on chemical structure and available graph "
-            f"patterns, this combination did not trigger a high-risk interaction flag in our screening model."
+            f"<strong>no pair crossed the alert threshold ({threshold_used:.2f})</strong>.{high_note}"
+            f"{abstain_sentence}<br/><br/>"
+            f"<strong>What this means in simple terms:</strong> Based on chemical structure and available "
+            f"interaction patterns, this combination did not trigger a high-risk interaction flag in our screening model."
         )
 
     checklist_items = build_regimen_side_effect_checklist(alerts)
@@ -1332,8 +1534,8 @@ def render_doctor_conclusion(prediction: dict[str, Any], threshold_used: float) 
             + "".join(f"<li>{item}</li>" for item in checklist_items)
             + "</ul>"
             '<div class="checklist-scope">Scope: only pairs flagged above the alert cutoff are listed. '
-            "Cues are general educational notes from an offline structural/class dictionary — not verified "
-            "BioSNAP/DrugBank pair labels or patient-specific medical advice.</div>"
+            "Cues are general educational notes from a built-in reference list — not confirmed interaction "
+            "labels or patient-specific medical advice.</div>"
         )
     else:
         checklist_html = (
@@ -1351,9 +1553,8 @@ def render_doctor_conclusion(prediction: dict[str, Any], threshold_used: float) 
             {checklist_html}
           </div>
           <div class="doctor-conclusion-note">
-            <strong>Reminder:</strong> NEXUSDDI is an early-stage research screening tool (TRL 4), not a substitute for
-            clinical judgment. Always verify dosing, kidney/liver function, and established clinical drug-interaction databases
-            before making prescription changes.
+            <strong>Reminder:</strong> NEXUSDDI is a screening aid, not a substitute for clinical judgment. Always
+            verify dosing, kidney/liver function, and an established drug-interaction reference before changing therapy.
           </div>
         </div>
         """,
@@ -1383,14 +1584,33 @@ def render_regimen_drug_cards(items: list[dict[str, Any]], catalog_lookup: dict[
                 raw_id = item.get("drug_id")
                 cat_info = catalog_lookup.get(int(raw_id)) if isinstance(raw_id, int) else None
                 if cat_info and cat_info.get("is_cold_drug"):
-                    badge_html = '<span class="badge-amber">CATALOG · COLD</span>'
+                    badge_html = '<span class="badge-amber">CATALOG · UNSEEN</span>'
                     card_cls = "drug-slot-card cold-card"
                 else:
-                    badge_html = '<span class="badge-green">CATALOG · WARM</span>'
+                    badge_html = '<span class="badge-green">CATALOG · FAMILIAR</span>'
                     card_cls = "drug-slot-card"
+                if cat_info is not None:
+                    has_smiles = cat_info.get("has_smiles")
+                    mod_badge = cat_info.get("modality_badge")
+                    if has_smiles is False:
+                        if mod_badge == "missing_structure_masked":
+                            badge_html += ' <span class="badge-red">NO STRUCTURE · HANDLED</span>'
+                        else:
+                            badge_html += ' <span class="badge-red">NO STRUCTURE</span>'
+                    elif has_smiles is True:
+                        badge_html += ' <span class="badge-green">STRUCTURE</span>'
                 cid_str = cat_info["drug_id"] if cat_info else f"ID #{raw_id}"
                 smi_preview = cat_info.get("smiles", "") if cat_info else ""
-                detail_text = html.escape(f"{cid_str}" + (f" · {smi_preview}" if smi_preview else ""))
+                struct_src = (
+                    cat_info.get("structure_source")
+                    if cat_info and cat_info.get("structure_source")
+                    else None
+                )
+                detail_text = html.escape(
+                    f"{cid_str}"
+                    + (f" · {smi_preview}" if smi_preview else "")
+                    + (f" · {struct_src}" if struct_src else "")
+                )
 
             with cols[offset]:
                 st.markdown(
@@ -1420,58 +1640,151 @@ def main() -> None:
     inject_clinical_theme()
 
     with st.sidebar:
-        st.markdown("### 🩺 NEXUSDDI Clinical")
-        st.caption("Polypharmacy & Cold-Start Screening")
+        st.markdown("### 🩺 NEXUSDDI")
+        st.caption("Drug Interaction Checker")
         st.divider()
 
-        api_url = st.text_input("Inference Service URL", value=DEFAULT_API_URL)
-        healthy, health_data = fetch_health(api_url)
+        api_url = st.text_input("Service URL", value=DEFAULT_API_URL)
+        variants_payload = fetch_variants(api_url)
+        variant_entries = variants_payload.get("variants") or FALLBACK_VARIANTS
+        variant_by_id: dict[str, dict[str, Any]] = {
+            str(v.get("id")): v for v in variant_entries if isinstance(v, dict) and v.get("id")
+        }
+        variant_ids = list(variant_by_id.keys()) or [DEFAULT_VARIANT]
+        api_default_variant = str(variants_payload.get("default_variant") or DEFAULT_VARIANT)
+        if st.session_state.get("selected_variant") not in variant_ids:
+            if DEFAULT_UI_VARIANT in variant_ids:
+                st.session_state["selected_variant"] = DEFAULT_UI_VARIANT
+            elif api_default_variant in variant_ids:
+                st.session_state["selected_variant"] = api_default_variant
+            else:
+                st.session_state["selected_variant"] = variant_ids[0]
+
+        def _variant_label(vid: str) -> str:
+            info = variant_by_id.get(vid) or {}
+            label = variant_display_name(vid)
+            if info.get("available") is False:
+                label += " (unavailable)"
+            return label
+
+        requested_variant = st.selectbox(
+            "Interaction Model",
+            variant_ids,
+            format_func=_variant_label,
+            key="selected_variant",
+        )
+        healthy, health_data = fetch_health(api_url, requested_variant)
+        modality_coverage: dict[str, Any] | None = None
+        served_variant = requested_variant
+        served_display = variant_display_name(served_variant)
+        default_thresh = 0.36
+        health_metadata: dict[str, Any] = {}
+        health_calibration: dict[str, Any] = {}
+        health_warnings: list[dict[str, Any]] = []
+        health_domain_warnings: list[dict[str, Any]] = []
 
         if healthy and isinstance(health_data, dict):
-            st.success(
-                f"Engine Online · {health_data.get('cached_drugs', 0)} drugs ({health_data.get('device', 'cpu')})"
-            )
+            served_variant = str(health_data.get("served_variant") or requested_variant)
+            served_display = variant_display_name(served_variant)
             default_thresh = float(health_data.get("default_threshold", 0.36))
+            health_metadata = health_data.get("model_metadata") or {}
+            health_calibration = health_data.get("calibration") or {}
+            health_warnings = health_data.get("warnings") or []
+            health_domain_warnings = health_data.get("domain_shift_warnings") or []
+            st.success(
+                f"Connected · {served_display} · {health_data.get('cached_drugs', 0)} drugs"
+            )
+            modality_coverage = fetch_modality_coverage(api_url, served_variant)
         else:
-            st.error(f"Engine Offline: {health_data}")
-            default_thresh = 0.36
+            st.error("Unable to connect to the interaction service.")
+
+        if health_metadata:
+            st.markdown(f"**Model:** {html.escape(served_display)}")
+            st.caption(f"{health_metadata.get('n_drugs', '?')} drugs in catalog")
+            st.caption(f"Alert threshold: **{default_thresh:.4f}**")
+        if health_calibration:
+            band = health_calibration.get("abstention_band") or []
+            if isinstance(band, list) and len(band) == 2:
+                st.caption(
+                    f"Manual-review range: **{float(band[0]):.4f} – {float(band[1]):.4f}**"
+                )
+
+        if isinstance(modality_coverage, dict):
+            served_cov = modality_coverage.get("served_catalog") or {}
+            gating = modality_coverage.get("gating") or {}
+            srv_frac = float(served_cov.get("coverage_fraction") or 0.0)
+            st.markdown(
+                f'<span class="badge-green">STRUCTURE COVERAGE {srv_frac * 100:.1f}%</span>'
+                + (
+                    ' <span class="badge-amber">MISSING STRUCTURES: HANDLED</span>'
+                    if gating.get("use_missing_modality")
+                    else ' <span class="badge-blue">MISSING STRUCTURES: LIMITED</span>'
+                ),
+                unsafe_allow_html=True,
+            )
+            st.caption(
+                f"Catalog: {served_cov.get('n_with_structure', 0)}/{served_cov.get('n_drugs', 0)} drugs have a usable structure "
+                f"({served_cov.get('n_missing_structure', 0)} missing)."
+            )
 
         st.markdown("#### Screening Sensitivity")
-        threshold = st.slider(
-            "Alert Probability Threshold",
-            min_value=0.05,
-            max_value=0.95,
-            value=round(default_thresh, 2),
+        threshold_key = f"threshold_{served_variant}"
+        if threshold_key not in st.session_state:
+            st.session_state[threshold_key] = round(float(default_thresh), 4)
+        threshold = st.number_input(
+            "Alert Threshold",
+            min_value=0.0,
+            max_value=1.0,
             step=0.01,
+            format="%.4f",
+            key=threshold_key,
+            help="Defaults to the selected model's recommended alert threshold.",
         )
-        top_k_explain = st.slider("Top Latent Features (`explain_gate`)", min_value=1, max_value=16, value=5)
+        st.caption(
+            f"Manual-review range (±0.10): [{max(0.0, threshold - 0.10):.4f}, {min(1.0, threshold + 0.10):.4f}]"
+        )
+        top_k_explain = st.slider(
+            "Model focus features shown",
+            min_value=1,
+            max_value=16,
+            value=5,
+            help="How many top model-focus features to display for each pair.",
+        )
 
     st.markdown(
-        """
+        f"""
         <div class="clinical-topbar">
           <div>
             <h1 class="clinical-title">Regimen Interaction Screening</h1>
-            <p class="clinical-subtitle">Multi-drug polypharmacy risk assessment &amp; cold-start molecular screening</p>
+            <p class="clinical-subtitle">Check drug pairs for potential interactions · Model:
+            {html.escape(served_display)}</p>
           </div>
-          <div class="clinical-pill">● TRL 4 Research Decision-Support</div>
+          <div class="clinical-pill">● Screening Aid</div>
         </div>
         <div class="clinical-notice">
-          <strong>Clinical &amp; Research Notice:</strong> Output is generated by an experimental computational model
-          trained on BioSNAP + Knowledge Graph data and is <strong>not standalone medical advice</strong>.
-          3-tier severity estimates (~0.32 evaluation accuracy) are <strong>exploratory</strong>. Functional-group / Brenk / PAINS
-          checks are structural rule heuristics—not quantum reaction or enzyme-docking simulations.
+          <strong>Important:</strong> Scores are intended to support — not replace — pharmacist or clinician review.
+          Severity estimates are a rough guide only. Always confirm with an established drug-interaction reference
+          before changing therapy.
         </div>
         """,
         unsafe_allow_html=True,
     )
+    if healthy and isinstance(health_data, dict):
+        if health_data.get("fallback_applied"):
+            st.warning("The selected model is unavailable. Using Standard (BioSNAP) instead.")
+        seen_warnings: set[str] = set()
+        for message in friendly_warning_messages(health_warnings + health_domain_warnings):
+            if message not in seen_warnings:
+                seen_warnings.add(message)
+                st.warning(message)
 
     if "regimen_items" not in st.session_state:
         st.session_state.regimen_items = [dict(d) for d in PRESETS["3-Drug Regimen (Drug 1 · 2 · 3)"]]
 
-    catalog_drugs = fetch_catalog_drugs(api_url, limit=1000)
+    catalog_drugs = fetch_catalog_drugs(api_url, served_variant, limit=5000)
     catalog_lookup = {int(d["index"]): d for d in catalog_drugs if "index" in d}
 
-    tab_screen, tab_bench = st.tabs(["💊 Active Regimen Screening", "📊 Model Validation & Ablation"])
+    tab_screen, tab_perf = st.tabs(["💊 Regimen Screening", "📊 Validation / Model Performance"])
 
     with tab_screen:
         st.markdown('<div class="section-card-title">Quick Regimen Templates</div>', unsafe_allow_html=True)
@@ -1497,10 +1810,14 @@ def main() -> None:
             add_col1, add_col2, add_col3 = st.columns(3)
 
             with add_col1:
-                st.caption("1. Indexed BioSNAP Medication")
+                st.caption("1. Catalog Medication")
+                st.caption(
+                    "Badges show whether a drug was part of the model's familiar training set or is treated as "
+                    f"an unseen drug. Current alert threshold: {threshold:.4f}."
+                )
                 if catalog_drugs:
                     options = {
-                        f"#{d['index']} · {d['drug_id']} ({'Cold' if d.get('is_cold_drug') else 'Warm'})": d
+                        f"#{d['index']} · {d['drug_id']} ({'Unseen' if d.get('is_cold_drug') else 'Familiar'})": d
                         for d in catalog_drugs
                     }
                     selected_key = st.selectbox("Select catalog drug", list(options.keys()), key="cat_select")
@@ -1521,13 +1838,13 @@ def main() -> None:
                         st.rerun()
 
             with add_col2:
-                st.caption("2. By Medicine Name (PubChem → RDKit Bonds)")
+                st.caption("2. By Medicine Name")
                 med_name_input = st.text_input(
                     "Medicine name",
                     placeholder="e.g. Ibuprofen, Aspirin, Metformin",
                     key="med_name_input",
                 )
-                st.caption("Auto-looks up SMILES via PubChem and builds RDKit bonds/3D.")
+                st.caption("Looks up the medicine's chemical structure automatically.")
                 if st.button("+ Lookup Name & Add", key="btn_add_by_name", width="stretch"):
                     ok_lookup, resolved_smi, msg = resolve_medicine_name_to_smiles(med_name_input)
                     if ok_lookup and resolved_smi:
@@ -1542,9 +1859,9 @@ def main() -> None:
                         st.warning(msg)
 
             with add_col3:
-                st.caption("3. Direct SMILES String (Live RDKit)")
+                st.caption("3. Direct Chemical Structure (SMILES)")
                 smiles_input = st.text_input(
-                    "Chemical SMILES string",
+                    "Chemical structure (SMILES)",
                     placeholder="e.g. CC(=O)Oc1ccccc1C(=O)O",
                     key="smiles_input",
                 )
@@ -1559,7 +1876,7 @@ def main() -> None:
                         )
                         st.rerun()
                     else:
-                        st.warning("Enter a valid SMILES string first.")
+                        st.warning("Enter a chemical structure (SMILES) first.")
 
         st.markdown("")
         run_clicked = st.button(
@@ -1572,6 +1889,7 @@ def main() -> None:
         if run_clicked and len(st.session_state.regimen_items) >= 2:
             payload = {
                 "drugs": st.session_state.regimen_items,
+                "variant": requested_variant,
                 "threshold": threshold,
                 "top_k_explain": top_k_explain,
             }
@@ -1580,8 +1898,12 @@ def main() -> None:
                 st.error(f"Screening request failed: {result}")
             else:
                 st.session_state["last_prediction"] = result
+                st.session_state["last_prediction_requested_variant"] = requested_variant
 
         prediction = st.session_state.get("last_prediction")
+        if isinstance(prediction, dict) and st.session_state.get("last_prediction_requested_variant") != requested_variant:
+            st.info("Model changed — run the screen again to refresh results for this model.")
+            prediction = None
         if isinstance(prediction, dict):
             st.markdown("---")
             st.markdown('<div class="section-card-title">Interaction Screening Summary</div>', unsafe_allow_html=True)
@@ -1590,6 +1912,22 @@ def main() -> None:
             pairs_eval = int(prediction.get("total_pairs_evaluated", 0))
             alerts_cnt = int(prediction.get("alerts_triggered", 0))
             thresh_used = float(prediction.get("threshold", threshold))
+            pred_served = str(prediction.get("served_variant", served_variant))
+            pred_review = prediction.get("regimen_review_summary") or {}
+            pred_counts = pred_review.get("counts") or {}
+            st.caption(
+                f"Model: **{variant_display_name(pred_served)}** · Alert threshold: {thresh_used:.4f} · "
+                f"Manual-review range: "
+                f"[{float((prediction.get('abstention_band') or {}).get('lower', max(0.0, thresh_used - 0.10))):.4f}, "
+                f"{float((prediction.get('abstention_band') or {}).get('upper', min(1.0, thresh_used + 0.10))):.4f}]"
+            )
+            if prediction.get("fallback_applied"):
+                st.warning("The selected model was unavailable. Results use Standard (BioSNAP) instead.")
+            seen_prediction_warnings: set[str] = set()
+            for message in friendly_warning_messages(prediction.get("warnings", []) or []):
+                if message not in seen_prediction_warnings:
+                    seen_prediction_warnings.add(message)
+                    st.warning(message)
 
             k1, k2, k3, k4 = st.columns(4)
             with k1:
@@ -1631,13 +1969,19 @@ def main() -> None:
                 st.markdown(
                     f"""
                     <div class="kpi-card">
-                      <div class="kpi-header"><span>Alert Sensitivity</span><span class="badge-amber">Calibrated</span></div>
-                      <div class="kpi-value">{thresh_used:.2f}</div>
-                      <div class="kpi-sub">Probability cutoff</div>
+                      <div class="kpi-header"><span>Alert Threshold</span><span class="badge-amber">Screening cutoff</span></div>
+                      <div class="kpi-value">{thresh_used:.4f}</div>
+                      <div class="kpi-sub">Manual-review range ±0.10</div>
                     </div>
                     """,
                     unsafe_allow_html=True,
                 )
+
+            st.caption(
+                f"Results — high-confidence alerts: **{int(pred_counts.get('alert_high_confidence', 0))}** · "
+                f"manual review recommended: **{int(pred_counts.get('abstain_manual_review', 0))}** · "
+                f"below threshold: **{int(pred_counts.get('below_threshold', 0))}**"
+            )
 
             st.markdown("")
             drugs_resolved = prediction.get("drugs", [])
@@ -1670,8 +2014,8 @@ def main() -> None:
                     help="Open every C(n,2) interaction at once; alert pairs are expanded by default.",
                 )
             st.caption(
-                f"All {len(interactions)} pairwise interaction(s) are listed below. Alert pairs open by default; "
-                "use the toggle to inspect every pair at once."
+                f"All {len(interactions)} pairwise interaction(s) are listed below. Alert and manual-review pairs open by "
+                "default; use the toggle to inspect every pair at once."
             )
             for row in interactions:
                 slot_a = int(row["drug_a"]["slot"]) + 1
@@ -1681,25 +2025,43 @@ def main() -> None:
                 prob = float(row["probability"])
                 is_alert = bool(row["alert"])
                 threshold_used = float(row.get("threshold_used", thresh_used))
+                band_lower = float(row.get("abstention_band_lower", max(0.0, threshold_used - 0.10)))
+                band_upper = float(row.get("abstention_band_upper", min(1.0, threshold_used + 0.10)))
+                review_status = str(row.get("review_status", ""))
+                in_band = bool(row.get("in_abstention_band", review_status == "abstain_manual_review"))
                 tanimoto = float(row.get("tanimoto_similarity", 0.0))
                 sev = row.get("severity", {})
                 expl = row.get("explanation", {})
-                status_tag = "🔴 HIGH RISK ALERT" if is_alert else "🟢 BELOW THRESHOLD"
+                if review_status == "abstain_manual_review" or in_band:
+                    status_tag = "🟡 MANUAL REVIEW"
+                elif is_alert:
+                    status_tag = (
+                        "🔴 HIGH-CONFIDENCE ALERT"
+                        if review_status == "alert_high_confidence"
+                        else "🔴 HIGH RISK ALERT"
+                    )
+                else:
+                    status_tag = "🟢 BELOW THRESHOLD"
 
                 with st.expander(
                     f"{status_tag} · Drug {slot_a} ({_escape_caption(da)}) + Drug {slot_b} ({_escape_caption(db)}) — "
                     f"Risk Score: {prob:.4f}",
-                    expanded=bool(is_alert or expand_all_pairs),
+                    expanded=bool(is_alert or in_band or expand_all_pairs),
                 ):
                     m1, m2, m3 = st.columns(3)
                     m1.metric("Interaction Probability", f"{prob:.4f}")
-                    m2.metric("Structural Tanimoto", f"{tanimoto:.4f}")
-                    m3.metric("Severity Estimate", sev.get("label", "Exploratory"))
+                    m2.metric("Structural Similarity", f"{tanimoto:.4f}")
+                    m3.metric("Severity Estimate", sev.get("label", "Rough estimate"))
+                    st.caption(
+                        f"Status: **{friendly_review_status(review_status)}** · manual-review range "
+                        f"[{band_lower:.4f}, {band_upper:.4f}] · alert: {'Yes' if is_alert else 'No'} · "
+                        f"data notes: {friendly_domain_notes(row.get('domain_shift_flags', []) or [])}"
+                    )
 
                     sev_probs = sev.get("probabilities", [])
                     if len(sev_probs) == 3:
                         st.caption(
-                            f"Exploratory severity distribution [Low/Mild, Moderate, Severe]: "
+                            f"Severity guide [Low/Mild, Moderate, Severe]: "
                             f"{sev_probs[0]:.4f} / {sev_probs[1]:.4f} / {sev_probs[2]:.4f}"
                         )
 
@@ -1711,12 +2073,12 @@ def main() -> None:
                     ctx_b = extract_context_metadata(row.get("drug_b", {}), catalog_lookup)
 
                     shared_groups = sorted(set(prof_a.get("groups", [])) & set(prof_b.get("groups", [])))
-                    shared_group_txt = ", ".join(shared_groups) if shared_groups else "None"
+                    shared_group_txt = ", ".join(shared_groups) if shared_groups else "None detected"
 
-                    targets_a = ", ".join(ctx_a["known_targets"]) if ctx_a["known_targets"] else "None exposed in payload/catalog"
-                    targets_b = ", ".join(ctx_b["known_targets"]) if ctx_b["known_targets"] else "None exposed in payload/catalog"
+                    targets_a = ", ".join(ctx_a["known_targets"]) if ctx_a["known_targets"] else "Not listed"
+                    targets_b = ", ".join(ctx_b["known_targets"]) if ctx_b["known_targets"] else "Not listed"
                     shared_targets = sorted(set(ctx_a["known_targets"]) & set(ctx_b["known_targets"]))
-                    shared_target_txt = ", ".join(shared_targets) if shared_targets else "None exposed in current records"
+                    shared_target_txt = ", ".join(shared_targets) if shared_targets else "None listed"
 
                     st.markdown(
                         build_plain_english_summary_html(
@@ -1725,6 +2087,10 @@ def main() -> None:
                             is_alert=is_alert,
                             tanimoto=tanimoto,
                             severity=sev,
+                            review_status=review_status or None,
+                            in_abstention_band=in_band,
+                            band_lower=band_lower,
+                            band_upper=band_upper,
                         ),
                         unsafe_allow_html=True,
                     )
@@ -1748,15 +2114,15 @@ def main() -> None:
                     st.markdown(
                         f"""
                         <div class="chem-box">
-                          <div class="chem-box-title">Bonds, Functional Groups &amp; Structural Alert Profile (RDKit Rule Heuristic)</div>
+                          <div class="chem-box-title">Chemical Structure Overview</div>
                           <div class="chem-line"><strong>Drug {slot_a} ({html.escape(da)}):</strong> {html.escape(prof_a["summary"])}</div>
                           <div class="chem-line"><strong>Drug {slot_b} ({html.escape(db)}):</strong> {html.escape(prof_b["summary"])}</div>
                           <div class="chem-line"><strong>Shared functional groups:</strong> {html.escape(shared_group_txt)}</div>
                           <hr style="border:none;border-top:1px solid #E2E8F0;margin:0.55rem 0;"/>
-                          <div class="chem-box-title">Dataset / KG &amp; Target Context (Verified Fields Only)</div>
-                          <div class="chem-line"><strong>Drug {slot_a} context:</strong> {html.escape(ctx_a["context_note"])} · <em>Targets/KG fields:</em> {html.escape(targets_a)}</div>
-                          <div class="chem-line"><strong>Drug {slot_b} context:</strong> {html.escape(ctx_b["context_note"])} · <em>Targets/KG fields:</em> {html.escape(targets_b)}</div>
-                          <div class="chem-line"><strong>Shared target/KG fields:</strong> {html.escape(shared_target_txt)}</div>
+                          <div class="chem-box-title">Catalog &amp; Known Target Information</div>
+                          <div class="chem-line"><strong>Drug {slot_a} context:</strong> {html.escape(ctx_a["context_note"])} · <em>Known targets:</em> {html.escape(targets_a)}</div>
+                          <div class="chem-line"><strong>Drug {slot_b} context:</strong> {html.escape(ctx_b["context_note"])} · <em>Known targets:</em> {html.escape(targets_b)}</div>
+                          <div class="chem-line"><strong>Shared known targets:</strong> {html.escape(shared_target_txt)}</div>
                         </div>
                         """,
                         unsafe_allow_html=True,
@@ -1770,13 +2136,14 @@ def main() -> None:
                     img_a, img_b, n_shared_bits = render_pair_structure_images(smi_a, smi_b)
                     st.markdown("**2D Molecular Diagrams & Shared Substructure Overlap**")
                     st.markdown(
-                        '<div class="structure-legend">Red highlights mark atoms in shared structural motifs '
-                        "(Morgan radius-2 fingerprint overlap) — this is a visual similarity cue, not a chemical bond, "
-                        "reaction, or confirmed binding site.</div>",
+                        '<div class="structure-legend">Red highlights mark atoms in shared structural motifs — '
+                        "a visual similarity cue only, not model attention, a chemical bond, reaction, or confirmed binding site. "
+                        f"Model focus features are shown separately for {html.escape(variant_display_name(pred_served))} "
+                        f"(threshold {threshold_used:.4f}).</div>",
                         unsafe_allow_html=True,
                     )
                     st.caption(
-                        f"Shared radius-2 Morgan motifs detected: **{n_shared_bits}**. "
+                        f"Shared structural motifs detected: **{n_shared_bits}**. "
                         "Both diagrams are shown for every pair so structure overlap is visible even when similarity is low."
                     )
                     sc1, sc2 = st.columns(2)
@@ -1807,12 +2174,14 @@ def main() -> None:
                         hl_a, hl_b, n_shared_3d = [], [], 0
                     st.markdown("**Pairwise 3D Conformers With Shared Motif Highlight**")
                     st.markdown(
-                        '<div class="structure-legend">Red-highlighted atoms on the RDKit MMFF 3D conformers show '
-                        "shared structural motif overlap, not a chemical bond, reaction, or confirmed binding site.</div>",
+                        '<div class="structure-legend">Red-highlighted atoms in the 3D conformers show '
+                        "shared structural motif overlap. 3D conformers are structure-only visualizations "
+                        "and are not direct model inputs; highlights are not a chemical bond, reaction, "
+                        "or confirmed binding site.</div>",
                         unsafe_allow_html=True,
                     )
                     st.caption(
-                        f"Shared radius-2 Morgan motifs highlighted: **{n_shared_3d}** · "
+                        f"Shared structural motifs highlighted: **{n_shared_3d}** · "
                         "Drag each viewer to rotate 360° and scroll to zoom."
                     )
                     c3d_1, c3d_2 = st.columns(2)
@@ -1823,43 +2192,164 @@ def main() -> None:
 
                     top_dims = expl.get("top_embedding_dims", [])
                     if top_dims:
-                        st.markdown("**Top Latent Feature Gates (`PairDecoder.explain_gate`)**")
-                        st.dataframe(pd.DataFrame(top_dims), width="stretch", hide_index=True)
+                        st.markdown("**Top Model Focus Features**")
+                        focus_rows = []
+                        for item in top_dims:
+                            if not isinstance(item, dict):
+                                continue
+                            focus_rows.append(
+                                {
+                                    "Feature": item.get("dim", "?"),
+                                    "Weight": round(float(item.get("gate_weight", item.get("weight", 0.0))), 4),
+                                }
+                            )
+                        if focus_rows:
+                            st.dataframe(pd.DataFrame(focus_rows), width="stretch", hide_index=True)
 
             render_doctor_conclusion(prediction, thresh_used)
 
-    with tab_bench:
-        with st.container(border=True):
-            st.subheader("Offline Cold-Start & Warm-Start Evaluation (`results/ablation.json`)")
-            report = load_ablation_report()
-            if not report:
-                st.info("No `results/ablation.json` found yet. Run `python evaluate.py` to generate benchmark metrics.")
-            else:
-                st.caption(
-                    f"Generated at: `{report.get('generated_at', 'N/A')}` · Device: `{report.get('device', 'N/A')}`"
-                )
-                ablations = report.get("ablations", {})
-                summary_rows = []
-                for mode, data in ablations.items():
-                    cold_ov = data.get("cold_start", {}).get("overall", {})
-                    cold_sev = data.get("cold_start", {}).get("severity", {})
-                    warm_ov = data.get("warm_start", {}).get("overall", {})
-                    slices = data.get("cold_start", {}).get("slices", {})
-                    summary_rows.append(
+    with tab_perf:
+        st.markdown(
+            '<div class="section-card-title">Validation / Model Performance</div>',
+            unsafe_allow_html=True,
+        )
+        st.caption(
+            "Offline test results by drug familiarity and cross-database coverage. "
+            "Higher values are better (1.0 = perfect)."
+        )
+
+        if isinstance(modality_coverage, dict):
+            with st.container(border=True):
+                st.subheader("Structure Coverage")
+                served_cov = modality_coverage.get("served_catalog") or {}
+                scc = modality_coverage.get("structure_cache") or {}
+                msc = modality_coverage.get("multisource") or {}
+                gating = modality_coverage.get("gating") or {}
+                cov_rows: list[dict[str, Any]] = []
+                if served_cov:
+                    cov_rows.append(
                         {
-                            "Architecture Mode": mode,
-                            "Cold AUC": round(float(cold_ov.get("auc", 0.0)), 4),
-                            "Cold AUPRC": round(float(cold_ov.get("auprc", 0.0)), 4),
-                            "1-Cold AUC": round(float(slices.get("1_cold", {}).get("auc", 0.0)), 4),
-                            "2-Cold AUC": round(float(slices.get("2_cold", {}).get("auc", 0.0)), 4),
-                            "Warm AUC": round(float(warm_ov.get("auc", 0.0)), 4),
-                            "Warm AUPRC": round(float(warm_ov.get("auprc", 0.0)), 4),
-                            "Severity Acc (Exploratory)": round(float(cold_sev.get("accuracy", 0.0)), 4),
+                            "Scope": "Current model catalog",
+                            "Drugs": served_cov.get("n_drugs"),
+                            "With structure": served_cov.get("n_with_structure"),
+                            "Missing structure": served_cov.get("n_missing_structure"),
+                            "Coverage": f"{float(served_cov.get('coverage_fraction') or 0.0) * 100:.1f}%",
                         }
                     )
-                if summary_rows:
-                    st.dataframe(pd.DataFrame(summary_rows), width="stretch", hide_index=True)
+                if scc.get("n_edge_drugs"):
+                    cov_rows.append(
+                        {
+                            "Scope": "Cross-database drugs",
+                            "Drugs": scc.get("n_edge_drugs"),
+                            "With structure": scc.get("n_resolved_has_smiles"),
+                            "Missing structure": scc.get("n_unresolved_missing_structure"),
+                            "Coverage": f"{float(scc.get('coverage_fraction') or 0.0) * 100:.1f}%",
+                        }
+                    )
+                unified_n = msc.get("n_unified_drugs")
+                if unified_n:
+                    with_smiles = msc.get("unified_drugs_with_smiles") or 0
+                    cov_rows.append(
+                        {
+                            "Scope": "All combined drugs",
+                            "Drugs": unified_n,
+                            "With structure": with_smiles,
+                            "Missing structure": msc.get("unified_drugs_missing_smiles"),
+                            "Coverage": f"{float(with_smiles) / float(unified_n) * 100:.1f}%",
+                        }
+                    )
+                if cov_rows:
+                    st.dataframe(pd.DataFrame(cov_rows), width="stretch", hide_index=True)
+                st.caption(
+                    "Missing structures are handled automatically by the selected model."
+                    if gating.get("use_missing_modality")
+                    else "The selected model has limited handling for missing structures."
+                )
 
+        with st.container(border=True):
+            st.subheader("Accuracy, AUROC & F1")
+            perf_rows: list[dict[str, Any]] = []
+            ablation_report = load_ablation_report()
+            hybrid = (
+                (ablation_report.get("ablations") or {}).get("hybrid_fusion")
+                if isinstance(ablation_report, dict)
+                else None
+            )
+            if isinstance(hybrid, dict):
+                for split_key, split_label in (
+                    ("warm_start", "Familiar drugs"),
+                    ("cold_start", "Unseen drugs"),
+                ):
+                    overall = (hybrid.get(split_key) or {}).get("overall") or {}
+                    if not overall:
+                        continue
+                    n_pairs = overall.get("n")
+                    perf_rows.append(
+                        {
+                            "Model": VARIANT_DISPLAY_NAMES["review1_anchor"],
+                            "Test Set": split_label,
+                            "Pairs": f"{int(n_pairs):,}" if n_pairs is not None else "—",
+                            "Accuracy": f"{float(overall.get('acc_at_threshold', 0.0)):.3f}",
+                            "AUROC": f"{float(overall.get('auc', 0.0)):.3f}",
+                            "F1": f"{float(overall.get('f1_at_threshold', 0.0)):.3f}",
+                        }
+                    )
+
+            phase2_results = load_json_if_exists(str(PHASE2_DIR / "ablation_results.json"))
+            p2_variants = (phase2_results or {}).get("variants") or {}
+            for vid in ("a", "b", "c"):
+                vdata = p2_variants.get(vid)
+                if not isinstance(vdata, dict):
+                    continue
+                display_name = VARIANT_DISPLAY_NAMES.get(f"phase2_{vid}", vid)
+                metrics_by_split = vdata.get("metrics") or {}
+                for split_key, split_label in (
+                    ("biosnap_warm_test", "Familiar drugs"),
+                    ("biosnap_cold_test", "Unseen drugs"),
+                    ("drugbank_heldout_test", "Cross-database"),
+                ):
+                    split_metrics = metrics_by_split.get(split_key)
+                    if not isinstance(split_metrics, dict):
+                        continue
+                    tm = split_metrics.get("metrics_at_val_tuned_threshold")
+                    if not isinstance(tm, dict):
+                        perf_rows.append(
+                            {
+                                "Model": display_name,
+                                "Test Set": split_label,
+                                "Pairs": "—",
+                                "Accuracy": "—",
+                                "AUROC": "—",
+                                "F1": "—",
+                            }
+                        )
+                        continue
+                    n_pairs = tm.get("n")
+                    perf_rows.append(
+                        {
+                            "Model": display_name,
+                            "Test Set": split_label,
+                            "Pairs": f"{int(n_pairs):,}" if n_pairs is not None else "—",
+                            "Accuracy": f"{float(tm.get('accuracy', 0.0)):.3f}",
+                            "AUROC": f"{float(tm.get('auroc', 0.0)):.3f}",
+                            "F1": f"{float(tm.get('f1', 0.0)):.3f}",
+                        }
+                    )
+
+            if perf_rows:
+                st.dataframe(pd.DataFrame(perf_rows), width="stretch", hide_index=True)
+            else:
+                st.info("Performance results are not available yet.")
+
+        with st.container(border=True):
+            st.subheader("Note on Predictions")
+            st.markdown(
+                "- Cross-database pairs can produce extra false positives. "
+                "Scores near the alert threshold are flagged for manual review.\n"
+                "- Familiar-drug results are generally higher than unseen-drug results.\n"
+                "- These are screening estimates. Confirm flagged or borderline pairs with a "
+                "pharmacist or clinician."
+            )
 
 if __name__ == "__main__":
     main()

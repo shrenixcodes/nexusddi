@@ -1,0 +1,213 @@
+{
+  "generated_at": "2026-12-26T09:14:11.321066+00:00",
+  "model": "StandardScaler+LogisticRegression(class_weight=balanced), 5-fold stratified CV",
+  "drug_level_classifiers": {
+    "drugbank_vs_biosnap": {
+      "n": 4415,
+      "class_counts": {
+        "0": 298,
+        "1": 4117
+      },
+      "cv_folds": 5,
+      "cv_auroc": 0.9986852679917775,
+      "cv_auprc": 0.9998941527464923,
+      "cv_accuracy": 0.9995469988674972,
+      "cv_f1": 0.9997571636716853,
+      "cv_precision": 0.9995144452537024,
+      "cv_recall": 1.0,
+      "feature_coefficients_standardized": {
+        "is_small_molecule": 4.523228880291088,
+        "is_biotech": 3.6668604204099813,
+        "has_targets": -1.4337249686400673,
+        "has_enzymes": 1.3178328319939332,
+        "has_smiles": -1.2322548308689758,
+        "has_description": 0.7840709070809382,
+        "log1p_unified_positive_degree": 0.21324565342893442
+      },
+      "feature_names": [
+        "log1p_unified_positive_degree",
+        "has_smiles",
+        "has_targets",
+        "has_enzymes",
+        "has_description",
+        "is_small_molecule",
+        "is_biotech"
+      ],
+      "model": "StandardScaler+LogisticRegression(class_weight=balanced)",
+      "caveat": "Pair-level CV splits are not drug-grouped; shared drugs make pair-level separation optimistic and quantify distribution difference rather than generalization."
+    },
+    "mendeley_vs_biosnap": {
+      "n": 1853,
+      "class_counts": {
+        "0": 316,
+        "1": 1537
+      },
+      "cv_folds": 5,
+      "cv_auroc": 0.9709620500234717,
+      "cv_auprc": 0.986184115817121,
+      "cv_accuracy": 0.9827307069616837,
+      "cv_f1": 0.9896103896103896,
+      "cv_precision": 0.9876863253402463,
+      "cv_recall": 0.9915419648666233,
+      "feature_coefficients_standardized": {
+        "is_small_molecule": 2.3478158220992813,
+        "has_description": 1.3186730613987965,
+        "has_enzymes": 0.5284776814552974,
+        "has_targets": -0.39700290504042257,
+        "is_biotech": 0.2885648370122559,
+        "has_smiles": -0.23433257779749977,
+        "log1p_unified_positive_degree": 0.05068998926298477
+      },
+      "feature_names": [
+        "log1p_unified_positive_degree",
+        "has_smiles",
+        "has_targets",
+        "has_enzymes",
+        "has_description",
+        "is_small_molecule",
+        "is_biotech"
+      ],
+      "model": "StandardScaler+LogisticRegression(class_weight=balanced)",
+      "caveat": "Pair-level CV splits are not drug-grouped; shared drugs make pair-level separation optimistic and quantify distribution difference rather than generalization."
+    },
+    "biosnap_vs_other_db": {
+      "n": 4451,
+      "class_counts": {
+        "0": 296,
+        "1": 4155
+      },
+      "cv_folds": 5,
+      "cv_auroc": 1.0,
+      "cv_auprc": 1.0,
+      "cv_accuracy": 1.0,
+      "cv_f1": 1.0,
+      "cv_precision": 1.0,
+      "cv_recall": 1.0,
+      "feature_coefficients_standardized": {
+        "is_small_molecule": 4.759817850825812,
+        "is_biotech": 2.720801790700635,
+        "has_description": 1.3640215072859496,
+        "has_smiles": -1.0573133767807508,
+        "has_targets": 0.3861783415412494,
+        "has_enzymes": 0.15493830815934567,
+        "log1p_unified_positive_degree": 0.028970342734062855
+      },
+      "feature_names": [
+        "log1p_unified_positive_degree",
+        "has_smiles",
+        "has_targets",
+        "has_enzymes",
+        "has_description",
+        "is_small_molecule",
+        "is_biotech"
+      ],
+      "model": "StandardScaler+LogisticRegression(class_weight=balanced)",
+      "caveat": "Pair-level CV splits are not drug-grouped; shared drugs make pair-level separation optimistic and quantify distribution difference rather than generalization."
+    }
+  },
+  "pair_level_classifiers": {
+    "pair_drugbank_vs_biosnap": {
+      "n": 60000,
+      "class_counts": {
+        "0": 30000,
+        "1": 30000
+      },
+      "cv_folds": 5,
+      "cv_auroc": 0.815594688888889,
+      "cv_auprc": 0.7989633665675734,
+      "cv_accuracy": 0.7548333333333334,
+      "cv_f1": 0.7568595041322314,
+      "cv_precision": 0.750655737704918,
+      "cv_recall": 0.7631666666666667,
+      "feature_coefficients_standardized": {
+        "mean_has_smiles": -3.097636753430317,
+        "min_log1p_degree": 0.8632450838105229,
+        "max_has_targets": 0.5192934647843398,
+        "min_has_targets": 0.3668909290056513,
+        "max_log1p_degree": -0.1811748890169222,
+        "max_has_enzymes": -0.1713422655957253,
+        "min_has_enzymes": 0.0488651776685576
+      },
+      "feature_names": [
+        "min_log1p_degree",
+        "max_log1p_degree",
+        "mean_has_smiles",
+        "min_has_targets",
+        "max_has_targets",
+        "min_has_enzymes",
+        "max_has_enzymes"
+      ],
+      "model": "StandardScaler+LogisticRegression(class_weight=balanced)",
+      "caveat": "Pair-level CV splits are not drug-grouped; shared drugs make pair-level separation optimistic and quantify distribution difference rather than generalization."
+    },
+    "pair_mendeley_vs_biosnap": {
+      "n": 60000,
+      "class_counts": {
+        "0": 30000,
+        "1": 30000
+      },
+      "cv_folds": 5,
+      "cv_auroc": 0.831354016111111,
+      "cv_auprc": 0.7634581082878826,
+      "cv_accuracy": 0.7782666666666667,
+      "cv_f1": 0.7839417955047421,
+      "cv_precision": 0.7643780086141373,
+      "cv_recall": 0.8045333333333333,
+      "feature_coefficients_standardized": {
+        "min_log1p_degree": 1.0490687788243604,
+        "min_has_targets": 0.6303288661750337,
+        "max_has_targets": 0.6063915112633749,
+        "mean_has_smiles": -0.3379204198125692,
+        "max_has_enzymes": -0.20480837504563,
+        "min_has_enzymes": -0.028239232387930486,
+        "max_log1p_degree": 0.02818461875760854
+      },
+      "feature_names": [
+        "min_log1p_degree",
+        "max_log1p_degree",
+        "mean_has_smiles",
+        "min_has_targets",
+        "max_has_targets",
+        "min_has_enzymes",
+        "max_has_enzymes"
+      ],
+      "model": "StandardScaler+LogisticRegression(class_weight=balanced)",
+      "caveat": "Pair-level CV splits are not drug-grouped; shared drugs make pair-level separation optimistic and quantify distribution difference rather than generalization."
+    },
+    "pair_blind_mapped_positive_vs_biosnap_positive": {
+      "n": 60000,
+      "class_counts": {
+        "0": 30000,
+        "1": 30000
+      },
+      "cv_folds": 5,
+      "cv_auroc": 0.8318924294444445,
+      "cv_auprc": 0.7618406454809069,
+      "cv_accuracy": 0.7801,
+      "cv_f1": 0.7868153174987882,
+      "cv_precision": 0.7634995296331138,
+      "cv_recall": 0.8116,
+      "feature_coefficients_standardized": {
+        "min_log1p_degree": 1.0926077034016028,
+        "max_has_targets": 0.6511100173492749,
+        "min_has_targets": 0.6287908441113748,
+        "max_has_enzymes": -0.2411571070701947,
+        "min_has_enzymes": -0.060817065084252095,
+        "max_log1p_degree": 0.02176507285556081,
+        "mean_has_smiles": 0.0
+      },
+      "feature_names": [
+        "min_log1p_degree",
+        "max_log1p_degree",
+        "mean_has_smiles",
+        "min_has_targets",
+        "max_has_targets",
+        "min_has_enzymes",
+        "max_has_enzymes"
+      ],
+      "model": "StandardScaler+LogisticRegression(class_weight=balanced)",
+      "caveat": "Pair-level CV splits are not drug-grouped; shared drugs make pair-level separation optimistic and quantify distribution difference rather than generalization."
+    }
+  },
+  "interpretation": "Source classification AUC substantially above 0.5 is evidence of covariate/distribution shift between BioSNAP and external DDI sources across degree, structure availability, and target/enzyme missingness features."
+}

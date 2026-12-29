@@ -1,0 +1,14 @@
+{
+  "multisource_dir": "data/processed/multisource",
+  "output_dir": "results/shift_audit",
+  "splits_dir": "data/splits",
+  "checkpoint": "checkpoints/model.pt",
+  "blind_npz": "results/sir_review_suite/cross_db_blind_probs.npz",
+  "external_csv": "data/external_ddi.csv",
+  "bootstrap": 500,
+  "seed": 0,
+  "cold_drugs": 96,
+  "hard_negative_cap": 20000,
+  "frozen_loso_cap": 3000,
+  "random_eval_cap": 20000
+}

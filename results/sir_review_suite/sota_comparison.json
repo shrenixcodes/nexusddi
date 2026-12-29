@@ -1,0 +1,45 @@
+{
+  "generated_at": "2026-12-24T18:02:22.618037+00:00",
+  "rows": [
+    {
+      "method": "Decagon \u2014 Zitnik et al. 2018 (Bioinformatics 34(13):i457\u2013i466)",
+      "dataset": "Stanford BioSNAP / Decagon polypharmacy benchmark (645 drugs, 4,293-node drug-target-PPI knowledge graph, 37,380 KG edges; 63,473 unique positive drug pairs, 1,317 side-effect types in the local raw file)",
+      "core_representation": "Graph convolutional encoder over multimodal biomedical graph (drug, protein, side-effect structure) with tensor-factorization / relational decoder for polypharmacy edges",
+      "task": "Multi-relational polypharmacy side-effect prediction (which side-effect relation holds for a drug pair)",
+      "key_metrics": "reported in source \u2014 multi-label/multi-relational AUROC & AUPRC on the Decagon benchmark; exact numbers are not re-computed here and depend on the source's relation-wise protocol",
+      "limitation_contrast": "Predicts a multi-relational side-effect label rather than a binary interaction probability on a balanced cold-start split; uses the same underlying BioSNAP graph but a different task/metric, so numbers are not apples-to-apples. NEXUSDDI additionally reports binary cold-start, severity, and calibration diagnostics."
+    },
+    {
+      "method": "DeepDDI \u2014 Ryu et al. 2018 (PNAS 115(18):E4304\u2013E4311)",
+      "dataset": "DrugBank-derived approved drugs / DDI-type dataset (1,921 drugs; 192,284 drug pairs; side-effect/DDI types per source)",
+      "core_representation": "Deep neural network on concatenated drug chemical/structural fingerprints (2D/3D descriptors) with feature selection; predicts DDI types and drug-food interactions",
+      "task": "Multi-class DDI-type classification (and drug-food interaction prediction)",
+      "key_metrics": "reported in source \u2014 classification accuracy / precision / recall for DDI-type prediction in the original DrugBank setup; not re-computed in this repo",
+      "limitation_contrast": "Different database (DrugBank), different target labels (DDI types rather than binary DDI), and a fixed random drug-pair split without a strict cold-start drug split. NEXUSDDI reports cold-start generalization, LR baseline, and bootstrap CIs on BioSNAP."
+    },
+    {
+      "method": "SSI-DDI \u2014 Niu et al. 2021 (Briefings in Bioinformatics / Bioinformatics; SSI-DDI)",
+      "dataset": "DrugBank DDI benchmark (1,706 drugs, 86 DDI types per source)",
+      "core_representation": "Substructure\u2013substructure interaction (SSI) attention over molecular graphs; co-attention between drug substructure representations",
+      "task": "Multi-class DDI-type prediction",
+      "key_metrics": "reported in source \u2014 AUROC/AUPRC and DDI-type prediction metrics on the DrugBank benchmark; not re-computed in this repo",
+      "limitation_contrast": "Uses DrugBank SMILES/substructures and a different multi-class split; no direct BioSNAP cold-start binary evaluation. NEXUSDDI couples a 3-layer GATv2 molecular encoder with a 2-layer RGCN KG encoder and performs explicit cold-start + warm ablations on the same split."
+    },
+    {
+      "method": "NEXUSDDI \u2014 Hybrid Dual-Encoder GNN (this repo)",
+      "dataset": "Stanford BioSNAP Decagon (645 drugs, 4,293 KG nodes, 37,380 KG edges, 96 cold-start drugs = 14.9%, 126,946 balanced pairs = 63,473 pos + 63,473 neg)",
+      "core_representation": "MolGATEncoder (3-layer GATv2 on molecular graphs + 2,223-D RDKit/Morgan/MACCS/descriptor chemistry + warm-similarity priors) + KGRGCNEncoder (2-layer basis-decomposed RGCN on drug-target-PPI KG) + symmetric PairDecoder (prob + 3-class severity + explain gate)",
+      "task": "Binary DDI prediction on strict cold-start and warm splits with validation-tuned alert threshold (0.36) and severity classification",
+      "key_metrics": "measured in this repo \u2014 cold-start test (n=26,980): AUROC=0.8176, AUPRC=0.8217, Acc@0.5=0.7369, F1@0.5=0.7217, Acc@0.36=0.7407, F1@0.36=0.7424, Recall@0.36=0.7295, FNR@0.36=0.2705 | measured in this repo \u2014 warm test (n=9,170): AUROC=0.9550, AUPRC=0.9587, Acc@0.5=0.8767, F1@0.5=0.8754",
+      "limitation_contrast": "External cross-DB blind/mixed evaluation completed on the supplied DrugBank-derived CSV (see README_RESULTS.md section 8 and cross_db_results.json; frozen model.pt untouched). Severity macro-F1 is low (~0.31) and cold-start 2-cold-drug slice is harder than 1-cold-drug slice; calibration and prospective clinical validation remain future work."
+    },
+    {
+      "method": "Logistic Regression baseline (this repo)",
+      "dataset": "Same exact BioSNAP 3-way cold-start split and warm split as NEXUSDDI (seed 0; VAL_COLD_FRAC=0.25)",
+      "core_representation": "64-D TruncatedSVD of RDKit chemical features + 6 standardized descriptors + pairwise Tanimoto / warm-similarity priors; L2 Logistic Regression",
+      "task": "Binary DDI prediction (same labels and splits as NEXUSDDI)",
+      "key_metrics": "measured in this repo \u2014 LR baseline cold AUROC=0.6070, AUPRC=0.6110; warm AUROC=0.7210, AUPRC=0.7147",
+      "limitation_contrast": "Classical linear baseline; cannot exploit graph structure or non-linear drug-KG interactions. Its lower AUROC confirms the GNN encoders add real predictive signal while the linear model remains an interpretable reference."
+    }
+  ]
+}

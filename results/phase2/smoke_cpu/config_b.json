@@ -1,0 +1,71 @@
+{
+  "variant": "b",
+  "variant_full": "b_multisource_masked",
+  "drug_dim": 512,
+  "chem_dim": 2223,
+  "extra_pair_dim": 5,
+  "n_drugs": 4800,
+  "n_relations": 5,
+  "relation_names": [
+    "targets",
+    "targeted_by",
+    "ppi",
+    "drugbank_target",
+    "drugbank_enzyme"
+  ],
+  "threshold": 0.02,
+  "default_alert_threshold": 0.36,
+  "platt_raw_equivalent_threshold": 0.4907509028484553,
+  "temperature_raw_equivalent_threshold": 0.5,
+  "platt": {
+    "a": 1.6355721524966933,
+    "b": 0.060517166229564275,
+    "nll": 0.6886397920683517,
+    "success": true
+  },
+  "temperature": {
+    "temperature": 0.6809319267567056,
+    "nll": 0.6890407149872235,
+    "success": true
+  },
+  "sev_bins": [
+    33,
+    80
+  ],
+  "seed": 0,
+  "use_missing_modality": false,
+  "has_smiles_gating": false,
+  "add_reverse_edges": true,
+  "reverse_relation_ids": [
+    1,
+    0,
+    2,
+    3,
+    4
+  ],
+  "ablation_protocol": {
+    "n_drugbank_train_rows": 40000,
+    "n_drugbank_train_rows_severity_masked_zero": 40000,
+    "n_biosnap_train_real_severity_rows": 45644,
+    "n_total_train_rows": 131683
+  },
+  "training": {
+    "device": "cpu",
+    "cuda_device_name": null,
+    "amp_enabled": false,
+    "amp_impl": null,
+    "batch_size": 128,
+    "grad_accum_steps": 1,
+    "effective_batch_size": 128,
+    "max_batches_per_epoch": 1,
+    "epochs_configured": 1,
+    "epochs_run": 1,
+    "best_epoch": 1,
+    "patience": 0,
+    "lr": 0.001,
+    "scheduler": "cosine",
+    "eta_min": 1e-05,
+    "wall_clock_seconds": 78.064,
+    "clean_edges_path": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\multisource_v2\\edges_unified_clean.parquet"
+  }
+}

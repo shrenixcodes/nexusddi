@@ -723,6 +723,84 @@ Three balanced classes → chance accuracy = **0.333**. Observed **0.319** with 
 
 ---
 
+## 13.5 Cross-database addendum — blind zero-shot vs adapted mixed (exact facts)
+
+### 13.5.1 SMILES/RDKit and pipeline parity (why blind 0.5337 is NOT a featurization bug)
+
+- **Coverage:** BioSNAP **645/645** canonical SMILES parse; external **1,706/1,706** unique SMILES
+  parse (0 failures, 1,706 canonical unique); external rows = **337,333** (191,402 positive,
+  145,931 negative; positive rate 0.5674).
+- **Feature contract:** chemical width **2,223** = 1,024 Morgan r2 + 1,024 Morgan r3 + 167 MACCS +
+  6 descriptors + 2 warm priors; matches checkpoint config (drug_dim 512, n_drugs 645,
+  n_relations 3, threshold 0.36, best epoch 7, cold-test AUROC 0.8176 / AUPRC 0.8217).
+- **Drug visibility:** **326 / 1,706 (19.11%)** external drugs are seen in BioSNAP canonical map;
+  **1,380 (80.89%)** are unseen. Unseen external GAT embeddings are finite and non-zero
+  (1380 graphs built; 0 NaN; 0 zero vectors; KG half zero by design).
+- **Fresh rebuild parity:** stored vs freshly recomputed BioSNAP chemistry max abs diff = **0.0**;
+  GAT embedding max abs diff = **3.58e-7**; fresh cold-test AUROC hybrid **0.8176** equals saved
+  **0.8176**; GAT-only fresh **0.8101** equals saved **0.8101**. Therefore the near-chance blind
+  score is **not** a MolGAT/RGCN mismatch or a broken vocabulary/feature path.
+- **Blind slices (hybrid AUROC/AUPRC):** both-seen n=**21,437**: **0.5630 / 0.7633**; one-seen
+  n=**127,472**: **0.5406 / 0.6421**; both-unseen n=**188,424**: **0.5330 / 0.5523**;
+  strict-unseen-pair n=**323,151**: **0.5303 / 0.5904** (GAT-only **0.5318 / 0.5911**). Every
+  slice is near chance.
+- **Canonical overlap audit:** total raw external-vs-BioSNAP overlap = **14,182** canonical pairs =
+  **4.20%** of external, **11.17%** of BioSNAP; labels: 8,348 same-label, 5,834 conflicts
+  (1,856 BioSNAP-pos/ext-neg; 3,978 BioSNAP-neg/ext-pos). By BioSNAP split: train 9,776 (2.90% of
+  external), val_cold 1,007 (0.30%), test_cold 3,399 (1.01%). Strict zero-overlap subset =
+  **323,151** rows (**95.80%** of external).
+- **Blind paired hybrid vs GAT-only:** raw AUROC hybrid **0.5337** vs GAT-only **0.5351**
+  (delta GAT-only − hybrid **+0.0014**, paired-bootstrap 95% CI **[+0.0010, +0.0018]**, B=1000,
+  bootstrap p=0.000, DeLong z=6.214, p=5.18e-10); AUPRC **0.6019** vs **0.6026** (delta
+  **+0.0007**, 95% CI **[+0.0003, +0.0011]**, bootstrap p=0.002). Strict unseen-pair: AUROC
+  **0.5303** vs **0.5318** (delta **+0.0015**, 95% CI **[+0.0011, +0.0019]**, B=500, DeLong
+  z=6.827, p=8.68e-12); AUPRC **0.5904** vs **0.5911** (delta **+0.0007**, 95% CI
+  **[+0.0002, +0.0010]**, bootstrap p=0.004). These tiny differences are statistically detectable
+  only because N is huge; both branches are near chance. Full results in `blind_paired_tests.csv`.
+- **Hub/degree diagnosis:** external positive-degree-sum alone gives AUROC **0.7765** (AUPRC
+  **0.8177**) vs frozen hybrid **0.5337**; model probability vs degree-sum correlation is only
+  **0.092**. Top-decile hub Jaccard across databases is **0.0398** all canonical (**9** shared hubs)
+  and **0.0476** among BioSNAP-seen drugs (**3** shared hubs); Spearman degree correlation among
+  seen drugs **0.246**. External DrugBank labels are strongly degree/hubness-dominated and the
+  hubness is largely database-specific. Also Morgan r2 Tanimoto pair baseline AUROC is **0.5696**.
+- **Recommended stance:** do not add GNN layers to chase blind AUROC. Report strict unseen-pair
+  and both-unseen slices, distinguish zero-shot (frozen `checkpoints/model.pt`) from adapted mixed
+  (separate `checkpoints/model_mixed_crossdb.pt`, val-tuned threshold 0.12), and treat external
+  degree/inductive features or disjoint adaptation data as the path to improvement.
+
+### 13.5.2 Adapted mixed test asymmetry (separate checkpoint; not zero-shot)
+
+- Reconstructed test n=**161,470** (overall AUROC **0.7287**, AUPRC **0.7572**; train/val/test
+  canonical-pair overlap 0 and drug overlap 0). External subset n=**119,541** pos rate **0.5701**,
+  AUROC **0.7336**, AUPRC **0.7840**; BioSNAP subset n=**41,929** pos rate **0.4850**, AUROC
+  **0.7131**, AUPRC **0.6601**.
+- Raw AUPRC gap external−BioSNAP = **0.1239**, but prevalence gap alone = **0.0851** (~**68.7%**
+  of the raw AUPRC gap); AUROC gap is only **0.0205**. Normalized AUPRC excess over prevalence:
+  external **0.4974**, BioSNAP **0.3399**.
+- Operating points (external / BioSNAP): @0.36 precision **0.7159/0.6423**, recall **0.6939/0.6805**,
+  F1 **0.7047/0.6609**; @val-tuned 0.12 precision **0.6592/0.5794**, recall **0.8563/0.8531**,
+  F1 **0.7449/0.6901**; PR-optimal F1 (oracle diagnostic) **0.7493/0.6902**.
+- Degree/hub overlap on mixed adapted test subsets is reported in `mixed_subset_asymmetry.csv`
+  and `README_RESULTS.md` §8d; external and BioSNAP subsets come from the same drug-disjoint
+  checkpoint, so the asymmetry is a prevalence/operating-point effect, not zero-shot transfer.
+
+### 13.5.3 Checkpoint-aligned XAI, 2D/3D visuals, and warm/cold disclaimers
+
+- `xai_summary.json` records `checkpoints/model.pt` provenance: SHA256
+  `0d24ce4e74dc3d5123312435b368ff202a842796479f5d41af4192b00dbd6d9a`, config (drug_dim 512,
+  chem_dim 2223, n_drugs 645, n_relations 3, threshold 0.36), best epoch 7, cold-test AUROC 0.8176 /
+  AUPRC 0.8217. Model-level gradient×input and `explain_gate` panels are computed from this exact
+  frozen checkpoint. The separate mixed checkpoint (`checkpoints/model_mixed_crossdb.pt`, SHA256
+  `eea91758eba2d75d4c86ee36d61503dafaddc4f4fc53dbe6942bd21de44d491d`, val-tuned threshold 0.12) is
+  **not** used for XAI.
+- **2D highlights** are shared Morgan radius-2 motifs (structure-only similarity cue), not model
+  attention/saliency. **3D conformers** are RDKit ETKDG/MMFF structure-only visualizations, not
+  model inputs or attributions; the GNN consumes the 2D molecular graph.
+- Dashboard warm/cold benchmark table (`results/ablation.json`) and live prediction originate from
+  the frozen BioSNAP `checkpoints/model.pt` (threshold 0.36), not from the adapted mixed checkpoint.
+
+---
+
 ## 14. Glossary
 
 - **GATv2** — Graph Attention Network v2; dynamic attention with edge features.

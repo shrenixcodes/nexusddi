@@ -1,0 +1,787 @@
+{
+  "schema_version": "phase2_clean_v1",
+  "generated_at": "2026-12-26T10:01:34.140782+00:00",
+  "phase": "phase2_data_cleanup",
+  "elapsed_seconds": 41.731,
+  "config": {
+    "multisource_dir": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\multisource",
+    "output_dir": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\multisource_v2",
+    "splits_dir": "C:\\Users\\chand\\NEXUSDDI\\data\\splits",
+    "phase2_results_dir": "C:\\Users\\chand\\NEXUSDDI\\results\\phase2",
+    "locked_manifest": "C:\\Users\\chand\\NEXUSDDI\\data_manifest.json",
+    "frozen_anchor": "C:\\Users\\chand\\NEXUSDDI\\checkpoints\\model.pt"
+  },
+  "source_snapshot": {
+    "multisource_dir": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\multisource",
+    "splits_dir": "C:\\Users\\chand\\NEXUSDDI\\data\\splits",
+    "locked_manifest": "C:\\Users\\chand\\NEXUSDDI\\data_manifest.json",
+    "review1_manifest_sha256_before": "8ba3f2b0bf347dc9a9e218345fd4e99b2023407ab46311f0b53c33477b946680",
+    "review1_manifest_sha256_after": "8ba3f2b0bf347dc9a9e218345fd4e99b2023407ab46311f0b53c33477b946680",
+    "review1_manifest_unchanged": true,
+    "frozen_anchor": "C:\\Users\\chand\\NEXUSDDI\\checkpoints\\model.pt",
+    "frozen_anchor_sha256_before": "0d24ce4e74dc3d5123312435b368ff202a842796479f5d41af4192b00dbd6d9a",
+    "frozen_anchor_sha256_after": "0d24ce4e74dc3d5123312435b368ff202a842796479f5d41af4192b00dbd6d9a",
+    "frozen_anchor_expected_from_manifest": "0d24ce4e74dc3d5123312435b368ff202a842796479f5d41af4192b00dbd6d9a",
+    "frozen_anchor_unchanged_and_matches_manifest": true,
+    "locked_artifact_verification": {
+      "n_locked_artifacts": 52,
+      "n_checked": 52,
+      "n_missing": 0,
+      "n_mismatches": 0,
+      "missing": [],
+      "mismatches": [],
+      "all_locked_unchanged": true
+    }
+  },
+  "cleanup": {
+    "n_unified_self_loops_removed": 11,
+    "removed_unified_pair_indices": [
+      [
+        52,
+        52
+      ],
+      [
+        62,
+        62
+      ],
+      [
+        74,
+        74
+      ],
+      [
+        88,
+        88
+      ],
+      [
+        119,
+        119
+      ],
+      [
+        233,
+        233
+      ],
+      [
+        254,
+        254
+      ],
+      [
+        255,
+        255
+      ],
+      [
+        305,
+        305
+      ],
+      [
+        383,
+        383
+      ],
+      [
+        389,
+        389
+      ]
+    ],
+    "removed_csv": "results/phase2/removed_self_loops.csv",
+    "removed_csv_sha256": "e8437141f767db678d4a199bcbc6d84ec98c8cd23d5d1c8886f455408afb8f2b",
+    "edges_unified_before": 1568075,
+    "edges_unified_after": 1568064,
+    "edges_unified_clean_sha256": "098aa9e5eadd0a758a86073735d8a0d918209f397b1d216405c0c90b699cdf6e",
+    "edges_long_before": 1770733,
+    "edges_long_after": 1770721,
+    "edges_long_clean_sha256": "1427aa3581e6de85290a2da46a1ef02c439a1adcc3fbf229a0381e5d60f1fe70",
+    "origin": "canonical-SMILES identity bridge collapsed distinct source IDs with identical structures"
+  },
+  "verification": {
+    "zero_self_loops_in_cleaned_edges": true,
+    "zero_pair_leakage_in_all_clean_splits": true,
+    "split_protocol_verification": {
+      "random": {
+        "n_rows_before": 1568075,
+        "n_rows_after": 1568064,
+        "n_self_loops_removed": 11,
+        "n_eval_rows_before": 40000,
+        "n_eval_rows_after": 40000,
+        "n_eval_self_loops_removed": 0,
+        "self_loops_in_clean_split": 0,
+        "self_loops_in_clean_eval": 0,
+        "train_val_pair_overlap": 0,
+        "train_test_pair_overlap": 0,
+        "val_test_pair_overlap": 0,
+        "eval_positive_pairs_in_train": 0,
+        "eval_positive_pairs_in_val": 0,
+        "eval_negative_pairs_in_train": 46,
+        "split_counts": {
+          "train": 1254452,
+          "test": 156807,
+          "val": 156805
+        },
+        "clean_split_file": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\multisource_v2\\splits_clean\\random_split_clean.parquet",
+        "clean_eval_file": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\multisource_v2\\splits_clean\\random_split_hard_negative_eval_clean.parquet"
+      },
+      "cold_start_96": {
+        "n_rows_before": 1568075,
+        "n_rows_after": 1568064,
+        "n_self_loops_removed": 11,
+        "n_eval_rows_before": 40000,
+        "n_eval_rows_after": 40000,
+        "n_eval_self_loops_removed": 0,
+        "self_loops_in_clean_split": 0,
+        "self_loops_in_clean_eval": 0,
+        "train_val_pair_overlap": 0,
+        "train_test_pair_overlap": 0,
+        "val_test_pair_overlap": 0,
+        "eval_positive_pairs_in_train": 0,
+        "eval_positive_pairs_in_val": 0,
+        "eval_negative_pairs_in_train": 63,
+        "split_counts": {
+          "train": 1504493,
+          "test": 50808,
+          "val": 12763
+        },
+        "clean_split_file": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\multisource_v2\\splits_clean\\cold_start_96_clean.parquet",
+        "clean_eval_file": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\multisource_v2\\splits_clean\\cold_start_96_hard_negative_eval_clean.parquet"
+      },
+      "leave_one_source_out_biosnap": {
+        "n_rows_before": 1568075,
+        "n_rows_after": 1568064,
+        "n_self_loops_removed": 11,
+        "n_eval_rows_before": 40000,
+        "n_eval_rows_after": 40000,
+        "n_eval_self_loops_removed": 0,
+        "self_loops_in_clean_split": 0,
+        "self_loops_in_clean_eval": 0,
+        "train_val_pair_overlap": 0,
+        "train_test_pair_overlap": 0,
+        "val_test_pair_overlap": 0,
+        "eval_positive_pairs_in_train": 0,
+        "eval_positive_pairs_in_val": 0,
+        "eval_negative_pairs_in_train": 0,
+        "split_counts": {
+          "train": 1441118,
+          "test": 126946
+        },
+        "clean_split_file": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\multisource_v2\\splits_clean\\loso_biosnap_clean.parquet",
+        "clean_eval_file": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\multisource_v2\\splits_clean\\loso_biosnap_hard_negative_eval_clean.parquet"
+      },
+      "leave_one_source_out_drugbank": {
+        "n_rows_before": 1568075,
+        "n_rows_after": 1568064,
+        "n_self_loops_removed": 11,
+        "n_eval_rows_before": 40000,
+        "n_eval_rows_after": 40000,
+        "n_eval_self_loops_removed": 0,
+        "self_loops_in_clean_split": 0,
+        "self_loops_in_clean_eval": 0,
+        "train_val_pair_overlap": 0,
+        "train_test_pair_overlap": 0,
+        "val_test_pair_overlap": 0,
+        "eval_positive_pairs_in_train": 0,
+        "eval_positive_pairs_in_val": 0,
+        "eval_negative_pairs_in_train": 37,
+        "split_counts": {
+          "test": 1421929,
+          "train": 146135
+        },
+        "clean_split_file": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\multisource_v2\\splits_clean\\loso_drugbank_clean.parquet",
+        "clean_eval_file": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\multisource_v2\\splits_clean\\loso_drugbank_hard_negative_eval_clean.parquet"
+      },
+      "leave_one_source_out_mendeley": {
+        "n_rows_before": 1568075,
+        "n_rows_after": 1568064,
+        "n_self_loops_removed": 11,
+        "n_eval_rows_before": 40000,
+        "n_eval_rows_after": 40000,
+        "n_eval_self_loops_removed": 0,
+        "self_loops_in_clean_split": 0,
+        "self_loops_in_clean_eval": 0,
+        "train_val_pair_overlap": 0,
+        "train_test_pair_overlap": 0,
+        "val_test_pair_overlap": 0,
+        "eval_positive_pairs_in_train": 0,
+        "eval_positive_pairs_in_val": 0,
+        "eval_negative_pairs_in_train": 125,
+        "split_counts": {
+          "train": 1346218,
+          "test": 221846
+        },
+        "clean_split_file": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\multisource_v2\\splits_clean\\loso_mendeley_clean.parquet",
+        "clean_eval_file": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\multisource_v2\\splits_clean\\loso_mendeley_hard_negative_eval_clean.parquet"
+      },
+      "_manifest_clean_file": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\multisource_v2\\splits_clean\\split_manifests_clean.json"
+    },
+    "note_on_eval_negatives_in_train": "Hard-negative eval negatives may also appear as training negatives (same label=0); counts are logged explicitly. Eval positives and all train/val/test pair overlaps are 0."
+  },
+  "clean_split_manifest": {
+    "generated_from": "C:\\Users\\chand\\NEXUSDDI\\data\\splits\\split_manifests.json",
+    "splits": {
+      "random": {
+        "name": "random_split",
+        "split_file": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\multisource_v2\\splits_clean\\random_split_clean.parquet",
+        "split_sha256": "725a450ae947b1368b9458d845799c0733db2ec73221f7dc0e3fd4569e66c210",
+        "n_rows": 1568064,
+        "split_counts": {
+          "test": {
+            "n": 156808,
+            "n_positive": 151341,
+            "n_negative": 5467
+          },
+          "train": {
+            "n": 1254460,
+            "n_positive": 1210728,
+            "n_negative": 43732
+          },
+          "val": {
+            "n": 156807,
+            "n_positive": 151341,
+            "n_negative": 5466
+          }
+        },
+        "eval_split": "test",
+        "hard_negative_eval_file": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\multisource_v2\\splits_clean\\random_split_hard_negative_eval_clean.parquet",
+        "hard_negative_eval_sha256": "1554a0c20c1e968f637ea039aad2c22150c74f83a89045be9c4ebe52dc6cf576",
+        "n_test_positive_total": 151341,
+        "n_test_positive_sampled": 20000,
+        "hard_negative_sampling": {
+          "requested": 20000,
+          "generated": 20000,
+          "fallback_random": 52,
+          "attempts": 47855,
+          "mean_abs_endpoint_degree_diff": 422.6057,
+          "mean_positive_degree_sum": 2235.6465,
+          "mean_negative_degree_sum": 2098.939,
+          "degree_bins": 11
+        },
+        "n_hard_negatives_generated": 20000,
+        "n_eval_rows_total": 40000,
+        "seed": 0,
+        "stratified_by": "label",
+        "fracs": {
+          "train": 0.8,
+          "val": 0.1,
+          "test": 0.1
+        },
+        "source_split_file": "C:\\Users\\chand\\NEXUSDDI\\data\\splits\\random_split.parquet",
+        "source_eval_file": "C:\\Users\\chand\\NEXUSDDI\\data\\splits\\random_split_hard_negative_eval.parquet",
+        "n_eval_rows": 40000,
+        "self_loops_removed": 11
+      },
+      "cold_start_96": {
+        "name": "cold_start_96",
+        "split_file": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\multisource_v2\\splits_clean\\cold_start_96_clean.parquet",
+        "split_sha256": "195a89be6367ab13ea2cd5958cf694569ee1bbf32f01758032f67906fdf43076",
+        "n_rows": 1568064,
+        "split_counts": {
+          "test": {
+            "n": 50808,
+            "n_positive": 50082,
+            "n_negative": 726
+          },
+          "train": {
+            "n": 1504504,
+            "n_positive": 1450831,
+            "n_negative": 53673
+          },
+          "val": {
+            "n": 12763,
+            "n_positive": 12497,
+            "n_negative": 266
+          }
+        },
+        "eval_split": "test",
+        "hard_negative_eval_file": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\multisource_v2\\splits_clean\\cold_start_96_hard_negative_eval_clean.parquet",
+        "hard_negative_eval_sha256": "f9242785320f3865f6b09e2cc4b3be7ee3d49c3a2423436c63e46f5e7902b023",
+        "n_test_positive_total": 50082,
+        "n_test_positive_sampled": 20000,
+        "hard_negative_sampling": {
+          "requested": 20000,
+          "generated": 20000,
+          "fallback_random": 97,
+          "attempts": 54112,
+          "mean_abs_endpoint_degree_diff": 424.80785,
+          "mean_positive_degree_sum": 2280.5606,
+          "mean_negative_degree_sum": 2158.13805,
+          "degree_bins": 11
+        },
+        "n_hard_negatives_generated": 20000,
+        "n_eval_rows_total": 40000,
+        "seed": 0,
+        "n_cold_requested": 96,
+        "n_cold_actual": 96,
+        "n_val_cold": 24,
+        "n_test_cold": 72,
+        "val_cold_drugs": [
+          480,
+          1270,
+          1284,
+          1337,
+          1761,
+          1842,
+          1996,
+          2495,
+          2530,
+          2614,
+          2625,
+          2830,
+          2964,
+          2979,
+          3309,
+          3493,
+          3535,
+          3673,
+          3776,
+          3898,
+          4057,
+          4060,
+          4384,
+          4593
+        ],
+        "test_cold_drugs": [
+          80,
+          149,
+          252,
+          340,
+          420,
+          459,
+          743,
+          779,
+          878,
+          894,
+          1111,
+          1119,
+          1152,
+          1249,
+          1347,
+          1355,
+          1500,
+          1514,
+          1596,
+          1604,
+          1758,
+          1764,
+          1817,
+          1914,
+          1953,
+          1972,
+          2077,
+          2188,
+          2190,
+          2222,
+          2338,
+          2364,
+          2525,
+          2649,
+          2680,
+          2774,
+          2797,
+          2857,
+          2914,
+          3007,
+          3028,
+          3058,
+          3154,
+          3232,
+          3257,
+          3287,
+          3340,
+          3559,
+          3638,
+          3655,
+          3840,
+          3940,
+          4005,
+          4017,
+          4104,
+          4141,
+          4264,
+          4295,
+          4298,
+          4299,
+          4316,
+          4395,
+          4416,
+          4483,
+          4502,
+          4531,
+          4587,
+          4665,
+          4707,
+          4724,
+          4741,
+          4791
+        ],
+        "all_cold_drugs": [
+          80,
+          149,
+          252,
+          340,
+          420,
+          459,
+          480,
+          743,
+          779,
+          878,
+          894,
+          1111,
+          1119,
+          1152,
+          1249,
+          1270,
+          1284,
+          1337,
+          1347,
+          1355,
+          1500,
+          1514,
+          1596,
+          1604,
+          1758,
+          1761,
+          1764,
+          1817,
+          1842,
+          1914,
+          1953,
+          1972,
+          1996,
+          2077,
+          2188,
+          2190,
+          2222,
+          2338,
+          2364,
+          2495,
+          2525,
+          2530,
+          2614,
+          2625,
+          2649,
+          2680,
+          2774,
+          2797,
+          2830,
+          2857,
+          2914,
+          2964,
+          2979,
+          3007,
+          3028,
+          3058,
+          3154,
+          3232,
+          3257,
+          3287,
+          3309,
+          3340,
+          3493,
+          3535,
+          3559,
+          3638,
+          3655,
+          3673,
+          3776,
+          3840,
+          3898,
+          3940,
+          4005,
+          4017,
+          4057,
+          4060,
+          4104,
+          4141,
+          4264,
+          4295,
+          4298,
+          4299,
+          4316,
+          4384,
+          4395,
+          4416,
+          4483,
+          4502,
+          4531,
+          4587,
+          4593,
+          4665,
+          4707,
+          4724,
+          4741,
+          4791
+        ],
+        "cold_drug_ids_sample": [
+          "cid000002471",
+          "cid000003016",
+          "cid000003784",
+          "cid000004603",
+          "cid000005372",
+          "cid000005651",
+          "cid000012620",
+          "DB00135",
+          "DB00198",
+          "DB00351"
+        ],
+        "source_split_file": "C:\\Users\\chand\\NEXUSDDI\\data\\splits\\cold_start_96.parquet",
+        "source_eval_file": "C:\\Users\\chand\\NEXUSDDI\\data\\splits\\cold_start_96_hard_negative_eval.parquet",
+        "n_eval_rows": 40000,
+        "self_loops_removed": 11
+      },
+      "leave_one_source_out_biosnap": {
+        "name": "loso_biosnap",
+        "split_file": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\multisource_v2\\splits_clean\\loso_biosnap_clean.parquet",
+        "split_sha256": "c51bcfb8fe91ecf08aff2ede475c58f004ab6d209516b3e7e8200169992488d0",
+        "n_rows": 1568064,
+        "split_counts": {
+          "test": {
+            "n": 126946,
+            "n_positive": 72281,
+            "n_negative": 54665
+          },
+          "train": {
+            "n": 1441129,
+            "n_positive": 1441129,
+            "n_negative": 0
+          }
+        },
+        "eval_split": "test",
+        "hard_negative_eval_file": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\multisource_v2\\splits_clean\\loso_biosnap_hard_negative_eval_clean.parquet",
+        "hard_negative_eval_sha256": "3ce42090e5928175ae93affb19673624c05fe2a498920d23e8114116d16411b3",
+        "n_test_positive_total": 72281,
+        "n_test_positive_sampled": 20000,
+        "hard_negative_sampling": {
+          "requested": 20000,
+          "generated": 20000,
+          "fallback_random": 6966,
+          "attempts": 350033,
+          "mean_abs_endpoint_degree_diff": 332.45295,
+          "mean_positive_degree_sum": 636.08,
+          "mean_negative_degree_sum": 342.33685,
+          "degree_bins": 10
+        },
+        "n_hard_negatives_generated": 20000,
+        "n_eval_rows_total": 40000,
+        "held_out_source": "biosnap",
+        "seed": 0,
+        "meta": {
+          "held_out_source": "biosnap",
+          "n_train_pairs": 1441129,
+          "n_test_pairs": 126946,
+          "n_test_rows_shared_with_other_sources": 21672
+        },
+        "source_split_file": "C:\\Users\\chand\\NEXUSDDI\\data\\splits\\loso_biosnap.parquet",
+        "source_eval_file": "C:\\Users\\chand\\NEXUSDDI\\data\\splits\\loso_biosnap_hard_negative_eval.parquet",
+        "n_eval_rows": 40000,
+        "self_loops_removed": 11
+      },
+      "leave_one_source_out_drugbank": {
+        "name": "loso_drugbank",
+        "split_file": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\multisource_v2\\splits_clean\\loso_drugbank_clean.parquet",
+        "split_sha256": "2fa7887bd8dbcfae289b131d470331febc1b2a20df70026d93cf4df3ab65e851",
+        "n_rows": 1568064,
+        "split_counts": {
+          "test": {
+            "n": 1421940,
+            "n_positive": 1421940,
+            "n_negative": 0
+          },
+          "train": {
+            "n": 146135,
+            "n_positive": 91470,
+            "n_negative": 54665
+          }
+        },
+        "eval_split": "test",
+        "hard_negative_eval_file": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\multisource_v2\\splits_clean\\loso_drugbank_hard_negative_eval_clean.parquet",
+        "hard_negative_eval_sha256": "2bf2fb44cdc566c585818c1129ee64b86a654ae0ece9890286a077f77b2e3d2a",
+        "n_test_positive_total": 1421940,
+        "n_test_positive_sampled": 20000,
+        "hard_negative_sampling": {
+          "requested": 20000,
+          "generated": 20000,
+          "fallback_random": 83,
+          "attempts": 49791,
+          "mean_abs_endpoint_degree_diff": 418.70835,
+          "mean_positive_degree_sum": 2172.46065,
+          "mean_negative_degree_sum": 2035.7777,
+          "degree_bins": 12
+        },
+        "n_hard_negatives_generated": 20000,
+        "n_eval_rows_total": 40000,
+        "held_out_source": "drugbank",
+        "seed": 0,
+        "meta": {
+          "held_out_source": "drugbank",
+          "n_train_pairs": 146135,
+          "n_test_pairs": 1421940,
+          "n_test_rows_shared_with_other_sources": 191557
+        },
+        "source_split_file": "C:\\Users\\chand\\NEXUSDDI\\data\\splits\\loso_drugbank.parquet",
+        "source_eval_file": "C:\\Users\\chand\\NEXUSDDI\\data\\splits\\loso_drugbank_hard_negative_eval.parquet",
+        "n_eval_rows": 40000,
+        "self_loops_removed": 11
+      },
+      "leave_one_source_out_mendeley": {
+        "name": "loso_mendeley",
+        "split_file": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\multisource_v2\\splits_clean\\loso_mendeley_clean.parquet",
+        "split_sha256": "7887e803e6166ba1b998c65d0f90d3f0e02a19e50327946a1f521d13077ceeb5",
+        "n_rows": 1568064,
+        "split_counts": {
+          "test": {
+            "n": 221847,
+            "n_positive": 221847,
+            "n_negative": 0
+          },
+          "train": {
+            "n": 1346228,
+            "n_positive": 1291563,
+            "n_negative": 54665
+          }
+        },
+        "eval_split": "test",
+        "hard_negative_eval_file": "C:\\Users\\chand\\NEXUSDDI\\data\\processed\\multisource_v2\\splits_clean\\loso_mendeley_hard_negative_eval_clean.parquet",
+        "hard_negative_eval_sha256": "1558ef478e467829a9e87a9f4e54a76b76ca594e656c50b1938309a8d9babe65",
+        "n_test_positive_total": 221847,
+        "n_test_positive_sampled": 20000,
+        "hard_negative_sampling": {
+          "requested": 20000,
+          "generated": 20000,
+          "fallback_random": 398,
+          "attempts": 91243,
+          "mean_abs_endpoint_degree_diff": 188.6859,
+          "mean_positive_degree_sum": 849.71225,
+          "mean_negative_degree_sum": 773.53455,
+          "degree_bins": 11
+        },
+        "n_hard_negatives_generated": 20000,
+        "n_eval_rows_total": 40000,
+        "held_out_source": "mendeley",
+        "seed": 0,
+        "meta": {
+          "held_out_source": "mendeley",
+          "n_train_pairs": 1346228,
+          "n_test_pairs": 221847,
+          "n_test_rows_shared_with_other_sources": 182028
+        },
+        "source_split_file": "C:\\Users\\chand\\NEXUSDDI\\data\\splits\\loso_mendeley.parquet",
+        "source_eval_file": "C:\\Users\\chand\\NEXUSDDI\\data\\splits\\loso_mendeley_hard_negative_eval.parquet",
+        "n_eval_rows": 40000,
+        "self_loops_removed": 11
+      }
+    }
+  },
+  "artifacts": {
+    "n_files": 19,
+    "files": [
+      {
+        "path": "data/processed/multisource_v2/blind_pairs.parquet",
+        "sha256": "457d6a5c4101dda43582b7568357d50ea8d97206794a97e1cbf43a546fbf5b1f",
+        "size_bytes": 1403618,
+        "n_rows": 337333
+      },
+      {
+        "path": "data/processed/multisource_v2/drug_id_aliases.parquet",
+        "sha256": "172e90b73665d16578598e0992497b87d30d102472b013a05199452a517139d8",
+        "size_bytes": 61292,
+        "n_rows": 5163
+      },
+      {
+        "path": "data/processed/multisource_v2/drugs.parquet",
+        "sha256": "fe8bab4ed5154ccb8b55398ec510e96332df881a16ff54e16247234de357a850",
+        "size_bytes": 415542,
+        "n_rows": 4800
+      },
+      {
+        "path": "data/processed/multisource_v2/edges_long_clean.parquet",
+        "sha256": "1427aa3581e6de85290a2da46a1ef02c439a1adcc3fbf229a0381e5d60f1fe70",
+        "size_bytes": 4212835,
+        "n_rows": 1770721
+      },
+      {
+        "path": "data/processed/multisource_v2/edges_unified_clean.parquet",
+        "sha256": "098aa9e5eadd0a758a86073735d8a0d918209f397b1d216405c0c90b699cdf6e",
+        "size_bytes": 4176340,
+        "n_rows": 1568064
+      },
+      {
+        "path": "data/processed/multisource_v2/kg_unified.pt",
+        "sha256": "3a291c69d4b5974837c92035dbb50f8e79b9eefd642887f6e9d424d257a7a5cc",
+        "size_bytes": 1193085
+      },
+      {
+        "path": "data/processed/multisource_v2/splits_clean/cold_start_96_clean.parquet",
+        "sha256": "195a89be6367ab13ea2cd5958cf694569ee1bbf32f01758032f67906fdf43076",
+        "size_bytes": 4279010,
+        "n_rows": 1568064
+      },
+      {
+        "path": "data/processed/multisource_v2/splits_clean/cold_start_96_hard_negative_eval_clean.parquet",
+        "sha256": "f9242785320f3865f6b09e2cc4b3be7ee3d49c3a2423436c63e46f5e7902b023",
+        "size_bytes": 430763,
+        "n_rows": 40000
+      },
+      {
+        "path": "data/processed/multisource_v2/splits_clean/loso_biosnap_clean.parquet",
+        "sha256": "c51bcfb8fe91ecf08aff2ede475c58f004ab6d209516b3e7e8200169992488d0",
+        "size_bytes": 3982247,
+        "n_rows": 1568064
+      },
+      {
+        "path": "data/processed/multisource_v2/splits_clean/loso_biosnap_hard_negative_eval_clean.parquet",
+        "sha256": "3ce42090e5928175ae93affb19673624c05fe2a498920d23e8114116d16411b3",
+        "size_bytes": 417201,
+        "n_rows": 40000
+      },
+      {
+        "path": "data/processed/multisource_v2/splits_clean/loso_drugbank_clean.parquet",
+        "sha256": "2fa7887bd8dbcfae289b131d470331febc1b2a20df70026d93cf4df3ab65e851",
+        "size_bytes": 3906020,
+        "n_rows": 1568064
+      },
+      {
+        "path": "data/processed/multisource_v2/splits_clean/loso_drugbank_hard_negative_eval_clean.parquet",
+        "sha256": "2bf2fb44cdc566c585818c1129ee64b86a654ae0ece9890286a077f77b2e3d2a",
+        "size_bytes": 433807,
+        "n_rows": 40000
+      },
+      {
+        "path": "data/processed/multisource_v2/splits_clean/loso_mendeley_clean.parquet",
+        "sha256": "7887e803e6166ba1b998c65d0f90d3f0e02a19e50327946a1f521d13077ceeb5",
+        "size_bytes": 2961608,
+        "n_rows": 1568064
+      },
+      {
+        "path": "data/processed/multisource_v2/splits_clean/loso_mendeley_hard_negative_eval_clean.parquet",
+        "sha256": "1558ef478e467829a9e87a9f4e54a76b76ca594e656c50b1938309a8d9babe65",
+        "size_bytes": 313057,
+        "n_rows": 40000
+      },
+      {
+        "path": "data/processed/multisource_v2/splits_clean/random_split_clean.parquet",
+        "sha256": "725a450ae947b1368b9458d845799c0733db2ec73221f7dc0e3fd4569e66c210",
+        "size_bytes": 4568930,
+        "n_rows": 1568064
+      },
+      {
+        "path": "data/processed/multisource_v2/splits_clean/random_split_hard_negative_eval_clean.parquet",
+        "sha256": "1554a0c20c1e968f637ea039aad2c22150c74f83a89045be9c4ebe52dc6cf576",
+        "size_bytes": 446981,
+        "n_rows": 40000
+      },
+      {
+        "path": "data/processed/multisource_v2/splits_clean/split_manifests_clean.json",
+        "sha256": "e0c82fcba6701e776b10d0a518153a51d26d0e08b74e47271e37e9550e70a37c",
+        "size_bytes": 12821
+      },
+      {
+        "path": "data/processed/multisource_v2/summary_clean.json",
+        "sha256": "019b6d68906f29d8ee52212c0f119024b2a8645de34c07a5d7ce99f4b7787dbb",
+        "size_bytes": 15435
+      },
+      {
+        "path": "results/phase2/removed_self_loops.csv",
+        "sha256": "e8437141f767db678d4a199bcbc6d84ec98c8cd23d5d1c8886f455408afb8f2b",
+        "size_bytes": 2970,
+        "n_rows": 11
+      }
+    ]
+  },
+  "warnings": []
+}
