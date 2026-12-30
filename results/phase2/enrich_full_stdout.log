@@ -1,0 +1,21 @@
+{
+  "coverage_json": "C:\\Users\\chand\\NEXUSDDI\\results\\phase2\\kg_enrichment_coverage.json",
+  "unseen_drugs": 1380,
+  "processed": 1380,
+  "enriched_drugs": 989,
+  "zero_edge_drugs": 391,
+  "drug_coverage_rate": 0.7167,
+  "n_edge_rows": 41677,
+  "n_unique_proteins": 28693,
+  "edges_by_kind": {
+    "target": 28176,
+    "enzyme": 11999,
+    "transporter": 1502
+  },
+  "edges_by_source": {
+    "pubchem": 38774,
+    "chembl": 2903
+  },
+  "kg_build_ok": true,
+  "warnings": []
+}

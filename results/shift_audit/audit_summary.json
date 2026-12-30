@@ -1,0 +1,27 @@
+{
+  "generated_at": "2026-12-26T09:34:30.326612+00:00",
+  "elapsed_seconds": 1232.78,
+  "config": {
+    "multisource_dir": "data/processed/multisource",
+    "output_dir": "results/shift_audit",
+    "splits_dir": "data/splits",
+    "checkpoint": "checkpoints/model.pt",
+    "blind_npz": "results/sir_review_suite/cross_db_blind_probs.npz",
+    "external_csv": "data/external_ddi.csv",
+    "bootstrap": 500,
+    "seed": 0,
+    "cold_drugs": 96,
+    "hard_negative_cap": 20000,
+    "frozen_loso_cap": 3000,
+    "random_eval_cap": 20000,
+    "skip_splits": true,
+    "skip_frozen": false
+  },
+  "outputs": {
+    "overlap_report": "results\\shift_audit\\overlap_report.json",
+    "distribution_shift": "results\\shift_audit\\distribution_shift.json",
+    "domain_classifier": "results\\shift_audit\\domain_classifier.json",
+    "split_manifests": "data/splits/split_manifests.json",
+    "frozen_eval_and_calibration": "results\\shift_audit\\frozen_eval_and_calibration.json"
+  }
+}

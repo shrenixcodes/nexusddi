@@ -1,0 +1,12 @@
+{
+  "status": "completed",
+  "generated_at": "2026-12-24T17:22:46.654669+00:00",
+  "external_csv": "data\\external_ddi.csv",
+  "n_rows": 337333,
+  "n_positive": 191402,
+  "outputs": [
+    "cross_db_results.json",
+    "cross_db_blind_probs.npz",
+    "checkpoints/model_mixed_crossdb.pt"
+  ]
+}

@@ -1,0 +1,406 @@
+{
+  "generated_at": "2026-12-25T13:22:51.422560+00:00",
+  "alert_cutoff": 0.36,
+  "alert_cutoff_rationale": "0.36 is the validation-tuned alert threshold stored in checkpoints/model.pt config (selected on cold-validation split) and used in the ablation evaluation.",
+  "targets": [
+    {
+      "metric": "auroc",
+      "direction": ">=",
+      "target": 0.8,
+      "description": "Discrimination on cold test"
+    },
+    {
+      "metric": "auprc",
+      "direction": ">=",
+      "target": 0.8,
+      "description": "PRC on balanced cold test"
+    },
+    {
+      "metric": "f1_at_threshold",
+      "direction": ">=",
+      "target": 0.7,
+      "description": "F1 at alert cutoff"
+    },
+    {
+      "metric": "recall_at_threshold",
+      "direction": ">=",
+      "target": 0.7,
+      "description": "Sensitivity at alert cutoff"
+    },
+    {
+      "metric": "false_negative_rate_at_threshold",
+      "direction": "<=",
+      "target": 0.3,
+      "description": "Missed DDI rate at alert cutoff"
+    },
+    {
+      "metric": "brier",
+      "direction": "<=",
+      "target": 0.22,
+      "description": "Probability calibration / Brier score"
+    }
+  ],
+  "evaluations": {
+    "NEXUSDDI_cold_test": {
+      "measured_metrics": {
+        "n": 26980,
+        "auroc": 0.8176114414368462,
+        "auprc": 0.8217377492448008,
+        "acc_0.5": 0.7368791697553744,
+        "f1_0.5": 0.7216624191335033,
+        "precision_0.5": 0.7873887748117727,
+        "recall_0.5": 0.6660635449084461,
+        "brier": 0.19683033533747238,
+        "threshold_used": 0.36,
+        "acc_at_threshold": 0.7406968124536694,
+        "f1_at_threshold": 0.7423773751657092,
+        "precision_at_threshold": 0.7556788364944899,
+        "recall_at_threshold": 0.7295360787435767,
+        "false_negative_rate_at_threshold": 0.27046392125642327,
+        "false_positive_rate_at_threshold": 0.2475879358808782
+      },
+      "checks": [
+        {
+          "metric": "auroc",
+          "direction": ">=",
+          "target": 0.8,
+          "description": "Discrimination on cold test",
+          "measured": 0.8176114414368462,
+          "pass": true
+        },
+        {
+          "metric": "auprc",
+          "direction": ">=",
+          "target": 0.8,
+          "description": "PRC on balanced cold test",
+          "measured": 0.8217377492448008,
+          "pass": true
+        },
+        {
+          "metric": "f1_at_threshold",
+          "direction": ">=",
+          "target": 0.7,
+          "description": "F1 at alert cutoff",
+          "measured": 0.7423773751657092,
+          "pass": true
+        },
+        {
+          "metric": "recall_at_threshold",
+          "direction": ">=",
+          "target": 0.7,
+          "description": "Sensitivity at alert cutoff",
+          "measured": 0.7295360787435767,
+          "pass": true
+        },
+        {
+          "metric": "false_negative_rate_at_threshold",
+          "direction": "<=",
+          "target": 0.3,
+          "description": "Missed DDI rate at alert cutoff",
+          "measured": 0.27046392125642327,
+          "pass": true
+        },
+        {
+          "metric": "brier",
+          "direction": "<=",
+          "target": 0.22,
+          "description": "Probability calibration / Brier score",
+          "measured": 0.19683033533747238,
+          "pass": true
+        }
+      ],
+      "all_pass": true,
+      "n_pass": 6,
+      "n_targets": 6
+    },
+    "NEXUSDDI_warm_test": {
+      "measured_metrics": {
+        "n": 9170,
+        "auroc": 0.954996010099028,
+        "auprc": 0.9586522124887495,
+        "acc_0.5": 0.8766630316248637,
+        "f1_0.5": 0.8754268091199471,
+        "precision_0.5": 0.8803721754541427,
+        "recall_0.5": 0.8705366922234392,
+        "brier": 0.08563249721606107,
+        "threshold_used": 0.36,
+        "acc_at_threshold": 0.8711014176663031,
+        "f1_at_threshold": 0.875578947368421,
+        "precision_at_threshold": 0.8427558257345491,
+        "recall_at_threshold": 0.9110624315443593,
+        "false_negative_rate_at_threshold": 0.08893756845564074,
+        "false_positive_rate_at_threshold": 0.16851248642779587
+      },
+      "checks": [
+        {
+          "metric": "auroc",
+          "direction": ">=",
+          "target": 0.8,
+          "description": "Discrimination on cold test",
+          "measured": 0.954996010099028,
+          "pass": true
+        },
+        {
+          "metric": "auprc",
+          "direction": ">=",
+          "target": 0.8,
+          "description": "PRC on balanced cold test",
+          "measured": 0.9586522124887495,
+          "pass": true
+        },
+        {
+          "metric": "f1_at_threshold",
+          "direction": ">=",
+          "target": 0.7,
+          "description": "F1 at alert cutoff",
+          "measured": 0.875578947368421,
+          "pass": true
+        },
+        {
+          "metric": "recall_at_threshold",
+          "direction": ">=",
+          "target": 0.7,
+          "description": "Sensitivity at alert cutoff",
+          "measured": 0.9110624315443593,
+          "pass": true
+        },
+        {
+          "metric": "false_negative_rate_at_threshold",
+          "direction": "<=",
+          "target": 0.3,
+          "description": "Missed DDI rate at alert cutoff",
+          "measured": 0.08893756845564074,
+          "pass": true
+        },
+        {
+          "metric": "brier",
+          "direction": "<=",
+          "target": 0.22,
+          "description": "Probability calibration / Brier score",
+          "measured": 0.08563249721606107,
+          "pass": true
+        }
+      ],
+      "all_pass": true,
+      "n_pass": 6,
+      "n_targets": 6
+    },
+    "logistic_regression_cold_test": {
+      "measured_metrics": {
+        "n": 26980,
+        "auroc": 0.6070216618150898,
+        "auprc": 0.6110367477094827,
+        "acc_0.5": 0.577427724240178,
+        "f1_0.5": 0.5878312425436535,
+        "precision_0.5": 0.5872580179138978,
+        "recall_0.5": 0.5884055873199682,
+        "brier": 0.25332470291006287,
+        "threshold_used": 0.36,
+        "acc_at_threshold": 0.563713862120089,
+        "f1_at_threshold": 0.6523934677967103,
+        "precision_at_threshold": 0.5510326249625861,
+        "recall_at_threshold": 0.7994499529565029,
+        "false_negative_rate_at_threshold": 0.20055004704349713,
+        "false_positive_rate_at_threshold": 0.6837347109321583
+      },
+      "checks": [
+        {
+          "metric": "auroc",
+          "direction": ">=",
+          "target": 0.8,
+          "description": "Discrimination on cold test",
+          "measured": 0.6070216618150898,
+          "pass": false
+        },
+        {
+          "metric": "auprc",
+          "direction": ">=",
+          "target": 0.8,
+          "description": "PRC on balanced cold test",
+          "measured": 0.6110367477094827,
+          "pass": false
+        },
+        {
+          "metric": "f1_at_threshold",
+          "direction": ">=",
+          "target": 0.7,
+          "description": "F1 at alert cutoff",
+          "measured": 0.6523934677967103,
+          "pass": false
+        },
+        {
+          "metric": "recall_at_threshold",
+          "direction": ">=",
+          "target": 0.7,
+          "description": "Sensitivity at alert cutoff",
+          "measured": 0.7994499529565029,
+          "pass": true
+        },
+        {
+          "metric": "false_negative_rate_at_threshold",
+          "direction": "<=",
+          "target": 0.3,
+          "description": "Missed DDI rate at alert cutoff",
+          "measured": 0.20055004704349713,
+          "pass": true
+        },
+        {
+          "metric": "brier",
+          "direction": "<=",
+          "target": 0.22,
+          "description": "Probability calibration / Brier score",
+          "measured": 0.25332470291006287,
+          "pass": false
+        }
+      ],
+      "all_pass": false,
+      "n_pass": 2,
+      "n_targets": 6
+    },
+    "gat_only_cold_test": {
+      "measured_metrics": {
+        "n": 26980,
+        "auroc": 0.8101407738692805,
+        "auprc": 0.8092913029791621,
+        "acc_0.5": 0.7338769458858414,
+        "f1_0.5": 0.7328869047619048,
+        "precision_0.5": 0.7540381229426625,
+        "recall_0.5": 0.7128899182166896,
+        "brier": 0.19093290054937265,
+        "threshold_used": 0.36,
+        "acc_at_threshold": 0.7289844329132691,
+        "f1_at_threshold": 0.7535391667790212,
+        "precision_at_threshold": 0.7051921014447038,
+        "recall_at_threshold": 0.8090034016067164,
+        "false_negative_rate_at_threshold": 0.19099659839328365,
+        "false_positive_rate_at_threshold": 0.355010256020664
+      },
+      "checks": [
+        {
+          "metric": "auroc",
+          "direction": ">=",
+          "target": 0.8,
+          "description": "Discrimination on cold test",
+          "measured": 0.8101407738692805,
+          "pass": true
+        },
+        {
+          "metric": "auprc",
+          "direction": ">=",
+          "target": 0.8,
+          "description": "PRC on balanced cold test",
+          "measured": 0.8092913029791621,
+          "pass": true
+        },
+        {
+          "metric": "f1_at_threshold",
+          "direction": ">=",
+          "target": 0.7,
+          "description": "F1 at alert cutoff",
+          "measured": 0.7535391667790212,
+          "pass": true
+        },
+        {
+          "metric": "recall_at_threshold",
+          "direction": ">=",
+          "target": 0.7,
+          "description": "Sensitivity at alert cutoff",
+          "measured": 0.8090034016067164,
+          "pass": true
+        },
+        {
+          "metric": "false_negative_rate_at_threshold",
+          "direction": "<=",
+          "target": 0.3,
+          "description": "Missed DDI rate at alert cutoff",
+          "measured": 0.19099659839328365,
+          "pass": true
+        },
+        {
+          "metric": "brier",
+          "direction": "<=",
+          "target": 0.22,
+          "description": "Probability calibration / Brier score",
+          "measured": 0.19093290054937265,
+          "pass": true
+        }
+      ],
+      "all_pass": true,
+      "n_pass": 6,
+      "n_targets": 6
+    },
+    "rgcn_only_cold_test": {
+      "measured_metrics": {
+        "n": 26980,
+        "auroc": 0.7712606275501734,
+        "auprc": 0.7768837188691564,
+        "acc_0.5": 0.6689028910303929,
+        "f1_0.5": 0.5912979823397538,
+        "precision_0.5": 0.8037313432835821,
+        "recall_0.5": 0.4676847361945429,
+        "brier": 0.22978078393358428,
+        "threshold_used": 0.36,
+        "acc_at_threshold": 0.6899925871015568,
+        "f1_at_threshold": 0.6580539656582175,
+        "precision_at_threshold": 0.7561777694259137,
+        "recall_at_threshold": 0.582470869219078,
+        "false_negative_rate_at_threshold": 0.4175291307809221,
+        "false_positive_rate_at_threshold": 0.1971435083187723
+      },
+      "checks": [
+        {
+          "metric": "auroc",
+          "direction": ">=",
+          "target": 0.8,
+          "description": "Discrimination on cold test",
+          "measured": 0.7712606275501734,
+          "pass": false
+        },
+        {
+          "metric": "auprc",
+          "direction": ">=",
+          "target": 0.8,
+          "description": "PRC on balanced cold test",
+          "measured": 0.7768837188691564,
+          "pass": false
+        },
+        {
+          "metric": "f1_at_threshold",
+          "direction": ">=",
+          "target": 0.7,
+          "description": "F1 at alert cutoff",
+          "measured": 0.6580539656582175,
+          "pass": false
+        },
+        {
+          "metric": "recall_at_threshold",
+          "direction": ">=",
+          "target": 0.7,
+          "description": "Sensitivity at alert cutoff",
+          "measured": 0.582470869219078,
+          "pass": false
+        },
+        {
+          "metric": "false_negative_rate_at_threshold",
+          "direction": "<=",
+          "target": 0.3,
+          "description": "Missed DDI rate at alert cutoff",
+          "measured": 0.4175291307809221,
+          "pass": false
+        },
+        {
+          "metric": "brier",
+          "direction": "<=",
+          "target": 0.22,
+          "description": "Probability calibration / Brier score",
+          "measured": 0.22978078393358428,
+          "pass": false
+        }
+      ],
+      "all_pass": false,
+      "n_pass": 0,
+      "n_targets": 6
+    }
+  },
+  "note": "Targets are operational screening acceptance criteria defined for this review; all measured values come from eval_probs.npz."
+}

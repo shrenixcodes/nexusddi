@@ -29,6 +29,7 @@ data/processed/*
 *.pt
 *.pth
 *.ckpt
+*.parquet
 *.zip
 *.tar.gz
 mlruns/

@@ -1,0 +1,71 @@
+{
+  "variant": "b",
+  "variant_full": "b_multisource_masked",
+  "drug_dim": 512,
+  "chem_dim": 2223,
+  "extra_pair_dim": 5,
+  "n_drugs": 4800,
+  "n_relations": 5,
+  "relation_names": [
+    "targets",
+    "targeted_by",
+    "ppi",
+    "drugbank_target",
+    "drugbank_enzyme"
+  ],
+  "threshold": 0.41500000000000004,
+  "default_alert_threshold": 0.36,
+  "platt_raw_equivalent_threshold": 0.489462352508393,
+  "temperature_raw_equivalent_threshold": 0.5,
+  "platt": {
+    "a": 1.0555707005016672,
+    "b": 0.04449951697932238,
+    "nll": 0.29234140520257207,
+    "success": true
+  },
+  "temperature": {
+    "temperature": 0.9497500190939888,
+    "nll": 0.292431596044038,
+    "success": true
+  },
+  "sev_bins": [
+    33,
+    80
+  ],
+  "seed": 0,
+  "use_missing_modality": false,
+  "has_smiles_gating": false,
+  "add_reverse_edges": true,
+  "reverse_relation_ids": [
+    1,
+    0,
+    2,
+    3,
+    4
+  ],
+  "ablation_protocol": {
+    "n_drugbank_train_rows": 40000,
+    "n_drugbank_train_rows_severity_masked_zero": 40000,
+    "n_biosnap_train_real_severity_rows": 45644,
+    "n_total_train_rows": 131683
+  },
+  "training": {
+    "device": "cuda",
+    "cuda_device_name": "Tesla T4",
+    "amp_enabled": true,
+    "amp_impl": "torch.cuda.amp.autocast",
+    "batch_size": 4096,
+    "grad_accum_steps": 1,
+    "effective_batch_size": 4096,
+    "max_batches_per_epoch": 0,
+    "epochs_configured": 50,
+    "epochs_run": 13,
+    "best_epoch": 3,
+    "patience": 10,
+    "lr": 0.001,
+    "scheduler": "cosine",
+    "eta_min": 1e-05,
+    "wall_clock_seconds": 337.311,
+    "clean_edges_path": "data/processed/multisource_v2/edges_unified_clean.parquet"
+  }
+}

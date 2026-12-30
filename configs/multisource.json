@@ -1,0 +1,11 @@
+{
+  "processed_dir": "data/processed",
+  "mendeley_csv": "data/DDI_data (1).csv",
+  "drugbank_edges_csv": "data/drugbank_edges_from_clean.csv",
+  "drugbank_drugs_csv": "data/drugbank_drugs_dedup.csv",
+  "blind_csv": "data/external_ddi.csv",
+  "structure_cache_dir": "data/structure_cache",
+  "ddi_types_path": "data/DDI_types.xlsx",
+  "ddi_types_merged_path": "data/DDI_types_merged.xlsx",
+  "output_dir": "data/processed/multisource"
+}

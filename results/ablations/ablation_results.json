@@ -1,0 +1,965 @@
+{
+  "generated_at": "2026-12-26T09:38:54.050016+00:00",
+  "variants": {
+    "a_biosnap_only": {
+      "variant": "a_biosnap_only",
+      "config": {
+        "variant": "a_biosnap_only",
+        "drug_dim": 512,
+        "chem_dim": 2223,
+        "extra_pair_dim": 5,
+        "n_drugs": 645,
+        "n_relations": 3,
+        "relation_names": [
+          "targets",
+          "targeted_by",
+          "ppi"
+        ],
+        "threshold": 0.375,
+        "default_alert_threshold": 0.36,
+        "sev_bins": [
+          33,
+          80
+        ],
+        "seed": 0,
+        "use_missing_modality": false,
+        "has_smiles_gating": false,
+        "add_reverse_edges": true,
+        "reverse_relation_ids": [
+          1,
+          0,
+          2
+        ],
+        "ablation_protocol": {
+          "n_drugbank_train_rows": 0,
+          "n_drugbank_train_rows_severity_masked_zero": 0,
+          "n_biosnap_train_real_severity_rows": 45644
+        }
+      },
+      "best_epoch": 4,
+      "best_val_cold_auroc": 0.606990489547513,
+      "best_val_threshold": 0.375,
+      "history": [
+        {
+          "epoch": 1,
+          "loss": 0.76,
+          "bce": 0.7045,
+          "severity_weighted_loss": 0.0554,
+          "val_cold_auroc": 0.5734,
+          "val_cold_best_f1_threshold": 0.485,
+          "elapsed_s": 28.22
+        },
+        {
+          "epoch": 2,
+          "loss": 0.7428,
+          "bce": 0.6879,
+          "severity_weighted_loss": 0.0549,
+          "val_cold_auroc": 0.5701,
+          "val_cold_best_f1_threshold": 0.02,
+          "elapsed_s": 56.9
+        },
+        {
+          "epoch": 3,
+          "loss": 0.7315,
+          "bce": 0.6769,
+          "severity_weighted_loss": 0.0547,
+          "val_cold_auroc": 0.5973,
+          "val_cold_best_f1_threshold": 0.405,
+          "elapsed_s": 89.43
+        },
+        {
+          "epoch": 4,
+          "loss": 0.7225,
+          "bce": 0.6679,
+          "severity_weighted_loss": 0.0546,
+          "val_cold_auroc": 0.607,
+          "val_cold_best_f1_threshold": 0.375,
+          "elapsed_s": 117.25
+        }
+      ],
+      "metrics": {
+        "biosnap_cold_test": {
+          "n": 26980,
+          "pos_rate": 0.5121200680732727,
+          "thresholds": {
+            "existing_0.36": 0.36,
+            "val_tuned_best_f1": 0.375
+          },
+          "metrics_at_0.36": {
+            "n": 26980,
+            "pos_rate": 0.5121200889547813,
+            "threshold": 0.36,
+            "auroc": 0.5975347375452095,
+            "auprc": 0.6038936616026768,
+            "f1": 0.6773703304245514,
+            "precision": 0.5121390711293969,
+            "recall": 1.0,
+            "accuracy": 0.5121571534469977,
+            "brier": 0.24402883219547528,
+            "nll": 0.681097712636225
+          },
+          "metrics_at_val_tuned_threshold": {
+            "n": 26980,
+            "pos_rate": 0.5121200889547813,
+            "threshold": 0.375,
+            "auroc": 0.5975347375452095,
+            "auprc": 0.6038936616026768,
+            "f1": 0.6776559472122059,
+            "precision": 0.5125417439703154,
+            "recall": 0.9997105015560541,
+            "accuracy": 0.5129355077835434,
+            "brier": 0.24402883219547528,
+            "nll": 0.681097712636225
+          },
+          "bootstrap_ci_at_0.36": {
+            "auroc": {
+              "point": 0.5975347375452095,
+              "ci_lower": 0.5913580340555011,
+              "ci_upper": 0.6042441602065651,
+              "bootstrap_mean": 0.597845983781742,
+              "n_boot": 200
+            },
+            "auprc": {
+              "point": 0.6038936616026768,
+              "ci_lower": 0.5973051176411212,
+              "ci_upper": 0.611514732982143,
+              "bootstrap_mean": 0.6042699042990958,
+              "n_boot": 200
+            },
+            "f1": {
+              "point": 0.6773703304245514,
+              "ci_lower": 0.6773537269897296,
+              "ci_upper": 0.6774035397362357,
+              "bootstrap_mean": 0.6773702477655399,
+              "n_boot": 200
+            },
+            "precision": {
+              "point": 0.5121390711293969,
+              "ci_lower": 0.5121200889547813,
+              "ci_upper": 0.5121770397004856,
+              "bootstrap_mean": 0.5121389768377208,
+              "n_boot": 200
+            },
+            "recall": {
+              "point": 1.0,
+              "ci_lower": 1.0,
+              "ci_upper": 1.0,
+              "bootstrap_mean": 1.0,
+              "n_boot": 200
+            }
+          },
+          "severity_on_biosnap_positive_test_rows": {
+            "n_masked_rows": 13817,
+            "accuracy": 0.3521024824491568,
+            "macro_f1": 0.27730429089270453,
+            "note": "exploratory severity head; trained only on real labels"
+          }
+        },
+        "biosnap_warm_test": {
+          "n": 9170,
+          "pos_rate": 0.4978189766407013,
+          "thresholds": {
+            "existing_0.36": 0.36,
+            "val_tuned_best_f1": 0.375
+          },
+          "metrics_at_0.36": {
+            "n": 9170,
+            "pos_rate": 0.49781897491821153,
+            "threshold": 0.36,
+            "auroc": 0.6778273056692271,
+            "auprc": 0.6729264391197108,
+            "f1": 0.6647251547142337,
+            "precision": 0.49781897491821153,
+            "recall": 1.0,
+            "accuracy": 0.49781897491821153,
+            "brier": 0.23200698304484837,
+            "nll": 0.6562875180832631
+          },
+          "metrics_at_val_tuned_threshold": {
+            "n": 9170,
+            "pos_rate": 0.49781897491821153,
+            "threshold": 0.375,
+            "auroc": 0.6778273056692271,
+            "auprc": 0.6729264391197108,
+            "f1": 0.6656944950783813,
+            "precision": 0.4989071038251366,
+            "recall": 1.0,
+            "accuracy": 0.5,
+            "brier": 0.23200698304484837,
+            "nll": 0.6562875180832631
+          },
+          "bootstrap_ci_at_0.36": {
+            "auroc": {
+              "point": 0.6778273056692271,
+              "ci_lower": 0.6682121241852217,
+              "ci_upper": 0.689409737261156,
+              "bootstrap_mean": 0.6783619066137218,
+              "n_boot": 200
+            },
+            "auprc": {
+              "point": 0.6729264391197108,
+              "ci_lower": 0.6615493376884589,
+              "ci_upper": 0.6849875396380132,
+              "bootstrap_mean": 0.6736435706342192,
+              "n_boot": 200
+            },
+            "f1": {
+              "point": 0.6647251547142337,
+              "ci_lower": 0.6647251547142337,
+              "ci_upper": 0.6647251547142337,
+              "bootstrap_mean": 0.6647251547142335,
+              "n_boot": 200
+            },
+            "precision": {
+              "point": 0.49781897491821153,
+              "ci_lower": 0.49781897491821153,
+              "ci_upper": 0.49781897491821153,
+              "bootstrap_mean": 0.49781897491821153,
+              "n_boot": 200
+            },
+            "recall": {
+              "point": 1.0,
+              "ci_lower": 1.0,
+              "ci_upper": 1.0,
+              "bootstrap_mean": 1.0,
+              "n_boot": 200
+            }
+          },
+          "severity_on_biosnap_positive_test_rows": {
+            "n_masked_rows": 4565,
+            "accuracy": 0.384446878422782,
+            "macro_f1": 0.30281036266660927,
+            "note": "exploratory severity head; trained only on real labels"
+          }
+        },
+        "drugbank_heldout_test": {
+          "status": "not_applicable",
+          "reason": "BioSNAP-only model has no unified DrugBank nodes; variant (a) evaluated on BioSNAP cold/warm test."
+        }
+      },
+      "train_protocol": {
+        "n_drugbank_train_rows": 0,
+        "n_drugbank_train_rows_severity_masked_zero": 0,
+        "n_biosnap_train_real_severity_rows": 45644
+      },
+      "elapsed_seconds": 138.84,
+      "checkpoint": "checkpoints\\ablation_a_biosnap_only.pt",
+      "checkpoint_sha256": "ffd3a1c9087c1a121f337ccc3cdb90ce2a791e67da4fba09d1d672d2a9efafc6"
+    },
+    "b_multisource_masked": {
+      "variant": "b_multisource_masked",
+      "config": {
+        "variant": "b_multisource_masked",
+        "drug_dim": 512,
+        "chem_dim": 2223,
+        "extra_pair_dim": 5,
+        "n_drugs": 4800,
+        "n_relations": 5,
+        "relation_names": [
+          "targets",
+          "targeted_by",
+          "ppi",
+          "drugbank_target",
+          "drugbank_enzyme"
+        ],
+        "threshold": 0.34500000000000003,
+        "default_alert_threshold": 0.36,
+        "sev_bins": [
+          33,
+          80
+        ],
+        "seed": 0,
+        "use_missing_modality": false,
+        "has_smiles_gating": false,
+        "add_reverse_edges": true,
+        "reverse_relation_ids": [
+          1,
+          0,
+          2,
+          3,
+          4
+        ],
+        "ablation_protocol": {
+          "n_drugbank_train_rows": 40000,
+          "n_drugbank_train_rows_severity_masked_zero": 40000,
+          "n_biosnap_train_real_severity_rows": 45644,
+          "n_total_train_rows": 131683
+        }
+      },
+      "best_epoch": 4,
+      "best_val_cold_auroc": 0.5850015803677705,
+      "best_val_threshold": 0.34500000000000003,
+      "history": [
+        {
+          "epoch": 1,
+          "loss": 0.7601,
+          "bce": 0.7051,
+          "severity_weighted_loss": 0.055,
+          "val_cold_auroc": 0.5117,
+          "val_cold_best_f1_threshold": 0.395,
+          "elapsed_s": 172.41
+        },
+        {
+          "epoch": 2,
+          "loss": 0.7451,
+          "bce": 0.6901,
+          "severity_weighted_loss": 0.0549,
+          "val_cold_auroc": 0.5671,
+          "val_cold_best_f1_threshold": 0.455,
+          "elapsed_s": 332.14
+        },
+        {
+          "epoch": 3,
+          "loss": 0.7377,
+          "bce": 0.6829,
+          "severity_weighted_loss": 0.0548,
+          "val_cold_auroc": 0.5737,
+          "val_cold_best_f1_threshold": 0.335,
+          "elapsed_s": 484.2
+        },
+        {
+          "epoch": 4,
+          "loss": 0.7318,
+          "bce": 0.6772,
+          "severity_weighted_loss": 0.0546,
+          "val_cold_auroc": 0.585,
+          "val_cold_best_f1_threshold": 0.345,
+          "elapsed_s": 650.59
+        }
+      ],
+      "metrics": {
+        "biosnap_cold_test": {
+          "n": 26980,
+          "pos_rate": 0.5121200680732727,
+          "thresholds": {
+            "existing_0.36": 0.36,
+            "val_tuned_best_f1": 0.34500000000000003
+          },
+          "metrics_at_0.36": {
+            "n": 26980,
+            "pos_rate": 0.5121200889547813,
+            "threshold": 0.36,
+            "auroc": 0.5925498709207638,
+            "auprc": 0.6006006687188788,
+            "f1": 0.6800755805280693,
+            "precision": 0.5179700814239727,
+            "recall": 0.9898675544618948,
+            "accuracy": 0.523054114158636,
+            "brier": 0.24367711064057135,
+            "nll": 0.6803329590808298
+          },
+          "metrics_at_val_tuned_threshold": {
+            "n": 26980,
+            "pos_rate": 0.5121200889547813,
+            "threshold": 0.34500000000000003,
+            "auroc": 0.5925498709207638,
+            "auprc": 0.6006006687188788,
+            "f1": 0.6788782462723413,
+            "precision": 0.5151549211344648,
+            "recall": 0.9951509010639068,
+            "accuracy": 0.5178650852483321,
+            "brier": 0.24367711064057135,
+            "nll": 0.6803329590808298
+          },
+          "bootstrap_ci_at_0.36": {
+            "auroc": {
+              "point": 0.5925498709207638,
+              "ci_lower": 0.5865580347884296,
+              "ci_upper": 0.5999285042294666,
+              "bootstrap_mean": 0.5927933878851214,
+              "n_boot": 200
+            },
+            "auprc": {
+              "point": 0.6006006687188788,
+              "ci_lower": 0.5948151864751385,
+              "ci_upper": 0.607350850013317,
+              "bootstrap_mean": 0.6008325052791248,
+              "n_boot": 200
+            },
+            "f1": {
+              "point": 0.6800755805280693,
+              "ci_lower": 0.679034116627143,
+              "ci_upper": 0.6810168786821734,
+              "bootstrap_mean": 0.6800316678672327,
+              "n_boot": 200
+            },
+            "precision": {
+              "point": 0.5179700814239727,
+              "ci_lower": 0.5171141048936818,
+              "ci_upper": 0.5187822295635341,
+              "bootstrap_mean": 0.5179460352290974,
+              "n_boot": 200
+            },
+            "recall": {
+              "point": 0.9898675544618948,
+              "ci_lower": 0.9882011290439314,
+              "ci_upper": 0.9916787291018311,
+              "bootstrap_mean": 0.989769848737063,
+              "n_boot": 200
+            }
+          },
+          "severity_on_biosnap_positive_test_rows": {
+            "n_masked_rows": 13817,
+            "accuracy": 0.35188535861619746,
+            "macro_f1": 0.2936258276920794,
+            "note": "exploratory severity head; trained only on real labels"
+          }
+        },
+        "biosnap_warm_test": {
+          "n": 9170,
+          "pos_rate": 0.4978189766407013,
+          "thresholds": {
+            "existing_0.36": 0.36,
+            "val_tuned_best_f1": 0.34500000000000003
+          },
+          "metrics_at_0.36": {
+            "n": 9170,
+            "pos_rate": 0.49781897491821153,
+            "threshold": 0.36,
+            "auroc": 0.6741871602489318,
+            "auprc": 0.6681149453622359,
+            "f1": 0.6703247812546345,
+            "precision": 0.5066696558681762,
+            "recall": 0.9901423877327492,
+            "accuracy": 0.5151581243184297,
+            "brier": 0.23307071093770995,
+            "nll": 0.6587500036338119
+          },
+          "metrics_at_val_tuned_threshold": {
+            "n": 9170,
+            "pos_rate": 0.49781897491821153,
+            "threshold": 0.34500000000000003,
+            "auroc": 0.6741871602489318,
+            "auprc": 0.6681149453622359,
+            "f1": 0.6683838681189285,
+            "precision": 0.5032694225867228,
+            "recall": 0.9947426067907995,
+            "accuracy": 0.5086150490730643,
+            "brier": 0.23307071093770995,
+            "nll": 0.6587500036338119
+          },
+          "bootstrap_ci_at_0.36": {
+            "auroc": {
+              "point": 0.6741871602489318,
+              "ci_lower": 0.6643957327682063,
+              "ci_upper": 0.6856661190215408,
+              "bootstrap_mean": 0.674637518031855,
+              "n_boot": 200
+            },
+            "auprc": {
+              "point": 0.6681149453622359,
+              "ci_lower": 0.6566957711861946,
+              "ci_upper": 0.6800641032011445,
+              "bootstrap_mean": 0.6686488275082145,
+              "n_boot": 200
+            },
+            "f1": {
+              "point": 0.6703247812546345,
+              "ci_lower": 0.6686880268829837,
+              "ci_upper": 0.6721156479814276,
+              "bootstrap_mean": 0.6703842081031698,
+              "n_boot": 200
+            },
+            "precision": {
+              "point": 0.5066696558681762,
+              "ci_lower": 0.5052015888950742,
+              "ci_upper": 0.5082846455139023,
+              "bootstrap_mean": 0.5067343480480136,
+              "n_boot": 200
+            },
+            "recall": {
+              "point": 0.9901423877327492,
+              "ci_lower": 0.9872836801752465,
+              "ci_upper": 0.9929901423877328,
+              "bootstrap_mean": 0.9901566265060241,
+              "n_boot": 200
+            }
+          },
+          "severity_on_biosnap_positive_test_rows": {
+            "n_masked_rows": 4565,
+            "accuracy": 0.38357064622124865,
+            "macro_f1": 0.34487987620671406,
+            "note": "exploratory severity head; trained only on real labels"
+          }
+        },
+        "drugbank_heldout_test": {
+          "n": 10000,
+          "pos_rate": 0.5,
+          "thresholds": {
+            "existing_0.36": 0.36,
+            "val_tuned_best_f1": 0.34500000000000003
+          },
+          "metrics_at_0.36": {
+            "n": 10000,
+            "pos_rate": 0.5,
+            "threshold": 0.36,
+            "auroc": 0.55304442,
+            "auprc": 0.5564749388947426,
+            "f1": 0.6570247933884298,
+            "precision": 0.5010504201680672,
+            "recall": 0.954,
+            "accuracy": 0.502,
+            "brier": 0.25194363727880437,
+            "nll": 0.6972758522667368
+          },
+          "metrics_at_val_tuned_threshold": {
+            "n": 10000,
+            "pos_rate": 0.5,
+            "threshold": 0.34500000000000003,
+            "auroc": 0.55304442,
+            "auprc": 0.5564749388947426,
+            "f1": 0.6636547538772758,
+            "precision": 0.5006103763987793,
+            "recall": 0.9842,
+            "accuracy": 0.5012,
+            "brier": 0.25194363727880437,
+            "nll": 0.6972758522667368
+          },
+          "bootstrap_ci_at_0.36": {
+            "auroc": {
+              "point": 0.55304442,
+              "ci_lower": 0.5404965599999999,
+              "ci_upper": 0.5637831505,
+              "bootstrap_mean": 0.5530103918,
+              "n_boot": 200
+            },
+            "auprc": {
+              "point": 0.5564749388947426,
+              "ci_lower": 0.5450875869036496,
+              "ci_upper": 0.5672752589827166,
+              "bootstrap_mean": 0.5566757220963698,
+              "n_boot": 200
+            },
+            "f1": {
+              "point": 0.6570247933884298,
+              "ci_lower": 0.6542647836345105,
+              "ci_upper": 0.6598435303951016,
+              "bootstrap_mean": 0.657291484824509,
+              "n_boot": 200
+            },
+            "precision": {
+              "point": 0.5010504201680672,
+              "ci_lower": 0.4991083088706476,
+              "ci_upper": 0.5032471797163665,
+              "bootstrap_mean": 0.5012532965449144,
+              "n_boot": 200
+            },
+            "recall": {
+              "point": 0.954,
+              "ci_lower": 0.9493900000000001,
+              "ci_upper": 0.9598099999999999,
+              "bootstrap_mean": 0.954392,
+              "n_boot": 200
+            }
+          },
+          "protocol": "DrugBank pairs disjoint from BioSNAP/Mendeley, deterministic 80/20 hash split, sampled positives + degree-matched hard negatives"
+        }
+      },
+      "train_protocol": {
+        "n_drugbank_train_rows": 40000,
+        "n_drugbank_train_rows_severity_masked_zero": 40000,
+        "n_biosnap_train_real_severity_rows": 45644,
+        "n_total_train_rows": 131683
+      },
+      "elapsed_seconds": 716.51,
+      "checkpoint": "checkpoints\\ablation_b_multisource_masked.pt",
+      "checkpoint_sha256": "77e6be479e6411b0c372ef3396d9a067463192a2904e96d3777ec3c8a624b117"
+    },
+    "c_multisource_masked_has_smiles_gating": {
+      "variant": "c_multisource_masked_has_smiles_gating",
+      "config": {
+        "variant": "c_multisource_masked_has_smiles_gating",
+        "drug_dim": 512,
+        "chem_dim": 2223,
+        "extra_pair_dim": 5,
+        "n_drugs": 4800,
+        "n_relations": 5,
+        "relation_names": [
+          "targets",
+          "targeted_by",
+          "ppi",
+          "drugbank_target",
+          "drugbank_enzyme"
+        ],
+        "threshold": 0.375,
+        "default_alert_threshold": 0.36,
+        "sev_bins": [
+          33,
+          80
+        ],
+        "seed": 0,
+        "use_missing_modality": true,
+        "has_smiles_gating": true,
+        "add_reverse_edges": true,
+        "reverse_relation_ids": [
+          1,
+          0,
+          2,
+          3,
+          4
+        ],
+        "ablation_protocol": {
+          "n_drugbank_train_rows": 40000,
+          "n_drugbank_train_rows_severity_masked_zero": 40000,
+          "n_biosnap_train_real_severity_rows": 45644,
+          "n_total_train_rows": 131683
+        }
+      },
+      "best_epoch": 4,
+      "best_val_cold_auroc": 0.5627286076679817,
+      "best_val_threshold": 0.375,
+      "history": [
+        {
+          "epoch": 1,
+          "loss": 0.7623,
+          "bce": 0.7071,
+          "severity_weighted_loss": 0.0552,
+          "val_cold_auroc": 0.5051,
+          "val_cold_best_f1_threshold": 0.4,
+          "elapsed_s": 116.46
+        },
+        {
+          "epoch": 2,
+          "loss": 0.7458,
+          "bce": 0.6909,
+          "severity_weighted_loss": 0.0549,
+          "val_cold_auroc": 0.5506,
+          "val_cold_best_f1_threshold": 0.48,
+          "elapsed_s": 265.79
+        },
+        {
+          "epoch": 3,
+          "loss": 0.7396,
+          "bce": 0.6849,
+          "severity_weighted_loss": 0.0547,
+          "val_cold_auroc": 0.556,
+          "val_cold_best_f1_threshold": 0.385,
+          "elapsed_s": 390.42
+        },
+        {
+          "epoch": 4,
+          "loss": 0.7351,
+          "bce": 0.6806,
+          "severity_weighted_loss": 0.0545,
+          "val_cold_auroc": 0.5627,
+          "val_cold_best_f1_threshold": 0.375,
+          "elapsed_s": 499.41
+        }
+      ],
+      "metrics": {
+        "biosnap_cold_test": {
+          "n": 26980,
+          "pos_rate": 0.5121200680732727,
+          "thresholds": {
+            "existing_0.36": 0.36,
+            "val_tuned_best_f1": 0.375
+          },
+          "metrics_at_0.36": {
+            "n": 26980,
+            "pos_rate": 0.5121200889547813,
+            "threshold": 0.36,
+            "auroc": 0.5907191336098715,
+            "auprc": 0.5929835889808438,
+            "f1": 0.6797878899987668,
+            "precision": 0.5156016162825501,
+            "recall": 0.9973945140044872,
+            "accuracy": 0.5187916975537435,
+            "brier": 0.2441084389289936,
+            "nll": 0.6812045710344687
+          },
+          "metrics_at_val_tuned_threshold": {
+            "n": 26980,
+            "pos_rate": 0.5121200889547813,
+            "threshold": 0.375,
+            "auroc": 0.5907191336098715,
+            "auprc": 0.5929835889808438,
+            "f1": 0.6810590833519442,
+            "precision": 0.5182010422173552,
+            "recall": 0.9931967865672722,
+            "accuracy": 0.5236100815418828,
+            "brier": 0.2441084389289936,
+            "nll": 0.6812045710344687
+          },
+          "bootstrap_ci_at_0.36": {
+            "auroc": {
+              "point": 0.5907191336098715,
+              "ci_lower": 0.5842198174600474,
+              "ci_upper": 0.5980034872075772,
+              "bootstrap_mean": 0.5911957030759639,
+              "n_boot": 200
+            },
+            "auprc": {
+              "point": 0.5929835889808438,
+              "ci_lower": 0.5867174419927877,
+              "ci_upper": 0.5998529445094948,
+              "bootstrap_mean": 0.5933920233458724,
+              "n_boot": 200
+            },
+            "f1": {
+              "point": 0.6797878899987668,
+              "ci_lower": 0.6791605584343092,
+              "ci_upper": 0.68040012515686,
+              "bootstrap_mean": 0.6797607487383854,
+              "n_boot": 200
+            },
+            "precision": {
+              "point": 0.5156016162825501,
+              "ci_lower": 0.5150318832874964,
+              "ci_upper": 0.5161753514157806,
+              "bootstrap_mean": 0.5155763441266281,
+              "n_boot": 200
+            },
+            "recall": {
+              "point": 0.9973945140044872,
+              "ci_lower": 0.9965260186726497,
+              "ci_upper": 0.9981182601143519,
+              "bootstrap_mean": 0.9973724397481363,
+              "n_boot": 200
+            }
+          },
+          "severity_on_biosnap_positive_test_rows": {
+            "n_masked_rows": 13817,
+            "accuracy": 0.3582543243830064,
+            "macro_f1": 0.3202436148453987,
+            "note": "exploratory severity head; trained only on real labels"
+          }
+        },
+        "biosnap_warm_test": {
+          "n": 9170,
+          "pos_rate": 0.4978189766407013,
+          "thresholds": {
+            "existing_0.36": 0.36,
+            "val_tuned_best_f1": 0.375
+          },
+          "metrics_at_0.36": {
+            "n": 9170,
+            "pos_rate": 0.49781897491821153,
+            "threshold": 0.36,
+            "auroc": 0.6498894363358081,
+            "auprc": 0.6410086561536901,
+            "f1": 0.6674498861884133,
+            "precision": 0.5019880715705766,
+            "recall": 0.9956188389923329,
+            "accuracy": 0.5061068702290077,
+            "brier": 0.23730426574768396,
+            "nll": 0.6673977903472572
+          },
+          "metrics_at_val_tuned_threshold": {
+            "n": 9170,
+            "pos_rate": 0.49781897491821153,
+            "threshold": 0.375,
+            "auroc": 0.6498894363358081,
+            "auprc": 0.6410086561536901,
+            "f1": 0.6693321486746631,
+            "precision": 0.5055362934794766,
+            "recall": 0.9901423877327492,
+            "accuracy": 0.5129770992366413,
+            "brier": 0.23730426574768396,
+            "nll": 0.6673977903472572
+          },
+          "bootstrap_ci_at_0.36": {
+            "auroc": {
+              "point": 0.6498894363358081,
+              "ci_lower": 0.6405919050796018,
+              "ci_upper": 0.6613845325037193,
+              "bootstrap_mean": 0.6504727215643742,
+              "n_boot": 200
+            },
+            "auprc": {
+              "point": 0.6410086561536901,
+              "ci_lower": 0.6289995747711602,
+              "ci_upper": 0.6535490949810617,
+              "bootstrap_mean": 0.6419030835254341,
+              "n_boot": 200
+            },
+            "f1": {
+              "point": 0.6674498861884133,
+              "ci_lower": 0.6662263125886569,
+              "ci_upper": 0.6684846373090603,
+              "bootstrap_mean": 0.6674263087422997,
+              "n_boot": 200
+            },
+            "precision": {
+              "point": 0.5019880715705766,
+              "ci_lower": 0.5009372536274553,
+              "ci_upper": 0.5030410598515088,
+              "bootstrap_mean": 0.5019680184088005,
+              "n_boot": 200
+            },
+            "recall": {
+              "point": 0.9956188389923329,
+              "ci_lower": 0.9936473165388828,
+              "ci_upper": 0.9971522453450165,
+              "bootstrap_mean": 0.9955936473165389,
+              "n_boot": 200
+            }
+          },
+          "severity_on_biosnap_positive_test_rows": {
+            "n_masked_rows": 4565,
+            "accuracy": 0.4008762322015334,
+            "macro_f1": 0.36843017223388247,
+            "note": "exploratory severity head; trained only on real labels"
+          }
+        },
+        "drugbank_heldout_test": {
+          "n": 10000,
+          "pos_rate": 0.5,
+          "thresholds": {
+            "existing_0.36": 0.36,
+            "val_tuned_best_f1": 0.375
+          },
+          "metrics_at_0.36": {
+            "n": 10000,
+            "pos_rate": 0.5,
+            "threshold": 0.36,
+            "auroc": 0.5730335799999999,
+            "auprc": 0.5697261699862621,
+            "f1": 0.666083327724305,
+            "precision": 0.5019782895404281,
+            "recall": 0.9896,
+            "accuracy": 0.5039,
+            "brier": 0.25050030133227547,
+            "nll": 0.6942387970134357
+          },
+          "metrics_at_val_tuned_threshold": {
+            "n": 10000,
+            "pos_rate": 0.5,
+            "threshold": 0.375,
+            "auroc": 0.5730335799999999,
+            "auprc": 0.5697261699862621,
+            "f1": 0.6611053180396246,
+            "precision": 0.5066595631326585,
+            "recall": 0.951,
+            "accuracy": 0.5125,
+            "brier": 0.25050030133227547,
+            "nll": 0.6942387970134357
+          },
+          "bootstrap_ci_at_0.36": {
+            "auroc": {
+              "point": 0.5730335799999999,
+              "ci_lower": 0.5625993585,
+              "ci_upper": 0.583569556,
+              "bootstrap_mean": 0.5731636768,
+              "n_boot": 200
+            },
+            "auprc": {
+              "point": 0.5697261699862621,
+              "ci_lower": 0.5588879147644624,
+              "ci_upper": 0.5807535726854999,
+              "bootstrap_mean": 0.5701512795447516,
+              "n_boot": 200
+            },
+            "f1": {
+              "point": 0.666083327724305,
+              "ci_lower": 0.6646472601622037,
+              "ci_upper": 0.6674332501717312,
+              "bootstrap_mean": 0.6659517932060026,
+              "n_boot": 200
+            },
+            "precision": {
+              "point": 0.5019782895404281,
+              "ci_lower": 0.5008089600019547,
+              "ci_upper": 0.5030470310726606,
+              "bootstrap_mean": 0.50188444599434,
+              "n_boot": 200
+            },
+            "recall": {
+              "point": 0.9896,
+              "ci_lower": 0.986795,
+              "ci_upper": 0.992,
+              "bootstrap_mean": 0.9893850000000001,
+              "n_boot": 200
+            }
+          },
+          "protocol": "DrugBank pairs disjoint from BioSNAP/Mendeley, deterministic 80/20 hash split, sampled positives + degree-matched hard negatives"
+        }
+      },
+      "train_protocol": {
+        "n_drugbank_train_rows": 40000,
+        "n_drugbank_train_rows_severity_masked_zero": 40000,
+        "n_biosnap_train_real_severity_rows": 45644,
+        "n_total_train_rows": 131683
+      },
+      "elapsed_seconds": 565.18,
+      "checkpoint": "checkpoints\\ablation_c_multisource_masked_has_smiles_gating.pt",
+      "checkpoint_sha256": "b9b40b0fa4c405ffc7528f3a28024effae47d2bd4810b376d05b8a9cd11e5fe3"
+    }
+  },
+  "config": {
+    "multisource_dir": "data/processed/multisource",
+    "biosnap_processed_dir": "data/processed",
+    "output_dir": "results/ablations",
+    "checkpoint_dir": "checkpoints",
+    "cache_dir": "data/processed/ablations_cache",
+    "seed": 0,
+    "epochs": 4,
+    "steps_per_epoch": 3,
+    "pair_chunk": 4096,
+    "graph_batch": 256,
+    "lr": 0.001,
+    "weight_decay": 1e-05,
+    "id_dropout": 0.1,
+    "emb_dropout": 0.1,
+    "patience": 3,
+    "drugbank_positives": 20000,
+    "drugbank_test_positives": 5000,
+    "severity_weight": 0.05,
+    "bootstrap": 200,
+    "max_graph_atoms": 512,
+    "variants": [
+      "a_biosnap_only",
+      "b_multisource_masked",
+      "c_multisource_masked_has_smiles_gating"
+    ],
+    "skip_existing": false
+  },
+  "feature_cache_meta": {
+    "n_drugs": 4800,
+    "n_biosnap_drugs": 645,
+    "n_has_smiles_feature": 4093,
+    "n_graph_built_has_structure": 4093,
+    "n_missing_structure": 707,
+    "n_graph_failed_with_smiles": 0,
+    "n_graph_too_large": 0,
+    "max_graph_atoms": 512,
+    "feature_dim": 2223,
+    "tanimoto_shape": [
+      4800,
+      4800
+    ],
+    "warm_reference_size": 549,
+    "elapsed_seconds": 55.04,
+    "graphs_file": "data\\processed\\ablations_cache\\unified_graphs.pt",
+    "features_file": "data\\processed\\ablations_cache\\unified_features.npz"
+  },
+  "ablation_data_stats": {
+    "n_db_unique_disjoint": 1230383,
+    "n_db_train_available": 984556,
+    "n_db_test_available": 245827,
+    "n_db_train_pos_sample": 20000,
+    "n_db_train_neg_sample": 20000,
+    "n_db_test_pos_sample": 5000,
+    "n_db_test_neg_sample": 5000,
+    "db_train_neg_sampling": {
+      "requested": 20000,
+      "generated": 20000,
+      "fallback_random": 1,
+      "attempts": 36275,
+      "mean_abs_endpoint_degree_diff": 6.74115,
+      "mean_positive_degree_sum": 31.4526,
+      "mean_negative_degree_sum": 29.52275,
+      "degree_bins": 6
+    },
+    "db_test_neg_sampling": {
+      "requested": 5000,
+      "generated": 5000,
+      "fallback_random": 0,
+      "attempts": 8487,
+      "mean_abs_endpoint_degree_diff": 2.1892,
+      "mean_positive_degree_sum": 9.2508,
+      "mean_negative_degree_sum": 8.6244,
+      "degree_bins": 5
+    },
+    "all_positive_pairs_excluded_from_hard_negatives": 1513410
+  }
+}

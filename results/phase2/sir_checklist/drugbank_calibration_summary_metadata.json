@@ -1,0 +1,38 @@
+{
+  "generated_at": "2026-12-29T15:16:18.059340+00:00",
+  "source_file": "results/phase2/ablation_results.json",
+  "split": "drugbank_heldout_test",
+  "variants": [
+    "b",
+    "c"
+  ],
+  "modes": [
+    "raw_0.36",
+    "raw_val_tuned_f1",
+    "platt_0.5",
+    "temperature_0.5"
+  ],
+  "recommended_mode": "raw_val_tuned_f1",
+  "abstention_half_width": 0.1,
+  "abstention_bands": {
+    "b": {
+      "threshold": 0.41500000000000004,
+      "lower": 0.31500000000000006,
+      "upper": 0.515
+    },
+    "c": {
+      "threshold": 0.4646292662620544,
+      "lower": 0.3646292662620544,
+      "upper": 0.5646292662620545
+    }
+  },
+  "policy": {
+    "default_operating_point": "validation-tuned best-F1 raw probability threshold",
+    "abstain_band": "\u00b10.10 probability around the validation-tuned threshold -> abstain/manual review",
+    "domain_shift_warning": "required for DrugBank/cross-domain inputs",
+    "platt_temperature_cross_db": "not recommended"
+  },
+  "files": {
+    "drugbank_calibration_summary_csv": "drugbank_calibration_summary.csv"
+  }
+}

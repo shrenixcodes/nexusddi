@@ -1,0 +1,27 @@
+{
+  "multisource_dir": "data/processed/multisource",
+  "biosnap_processed_dir": "data/processed",
+  "output_dir": "results/ablations",
+  "checkpoint_dir": "checkpoints",
+  "cache_dir": "data/processed/ablations_cache",
+  "seed": 0,
+  "epochs": 4,
+  "steps_per_epoch": 3,
+  "pair_chunk": 4096,
+  "graph_batch": 256,
+  "lr": 0.001,
+  "weight_decay": 0.00001,
+  "id_dropout": 0.1,
+  "emb_dropout": 0.1,
+  "patience": 3,
+  "drugbank_positives": 20000,
+  "drugbank_test_positives": 5000,
+  "severity_weight": 0.05,
+  "bootstrap": 200,
+  "max_graph_atoms": 512,
+  "variants": [
+    "a_biosnap_only",
+    "b_multisource_masked",
+    "c_multisource_masked_has_smiles_gating"
+  ]
+}

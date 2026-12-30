@@ -1,0 +1,76 @@
+{
+  "generated_at": "2026-12-29T15:15:20.683690+00:00",
+  "diagnostic_basis": "regenerated_raw_per_sample_predictions_from_phase2_checkpoints_cpu_exact_eval_protocol",
+  "note": "Regenerated raw per-sample predictions directly from Phase 2 checkpoints on CPU using the exact evaluation protocol; point metrics validated against ablation_results.json. Shared stratified bootstrap resamples were drawn within each split (positives and negatives resampled with replacement preserving class counts), n_boot=200.",
+  "n_boot": 200,
+  "bootstrap_seed_base": 20261229,
+  "bootstrap_split_seeds": {
+    "biosnap_cold_test": 20261240,
+    "biosnap_warm_test": 20261251,
+    "drugbank_heldout_test": 20261262
+  },
+  "bootstrap_resampling": "stratified_within_split_shared_across_variants",
+  "threshold_policy": {
+    "threshold_free_metrics": [
+      "auprc",
+      "auroc",
+      "brier",
+      "log_loss"
+    ],
+    "binary_metrics": [
+      "f1",
+      "precision",
+      "recall",
+      "specificity"
+    ],
+    "binary_threshold": "each variant's validation-tuned best-F1 threshold from checkpoints/ablation_results"
+  },
+  "validation_tuned_thresholds": {
+    "a": {
+      "biosnap_cold_test": 0.11580724760890015,
+      "biosnap_warm_test": 0.11580724760890015
+    },
+    "b": {
+      "biosnap_cold_test": 0.41500000000000004,
+      "biosnap_warm_test": 0.41500000000000004,
+      "drugbank_heldout_test": 0.41500000000000004
+    },
+    "c": {
+      "biosnap_cold_test": 0.4646292662620544,
+      "biosnap_warm_test": 0.4646292662620544,
+      "drugbank_heldout_test": 0.4646292662620544
+    }
+  },
+  "splits": {
+    "biosnap_cold_test": {
+      "n": 26980,
+      "pos_rate": 0.5121200889547813
+    },
+    "biosnap_warm_test": {
+      "n": 9170,
+      "pos_rate": 0.49781897491821153
+    },
+    "drugbank_heldout_test": {
+      "n": 10000,
+      "pos_rate": 0.5
+    }
+  },
+  "parity": {
+    "file": "statistical_tests_parity_test_set.csv",
+    "n_metric_comparisons": 256,
+    "max_abs_diff": 8.631876369236124e-08,
+    "tolerance": 0.0001,
+    "n_mismatch": 0
+  },
+  "files": {
+    "statistical_tests_test_set_csv": "statistical_tests_test_set.csv",
+    "raw_predictions_npz": "test_predictions_phase2.npz",
+    "parity_csv": "statistical_tests_parity_test_set.csv"
+  },
+  "p_value_definitions": {
+    "p_bootstrap_two_sided": "Add-one corrected two-sided sign-based bootstrap p-value from paired delta draws.",
+    "paired_t_bootstrap_p": "Two-sided one-sample t-test of paired bootstrap delta draws vs 0 (df=n_boot-1).",
+    "welch_t_bootstrap_p": "Two-sided Welch t-test of the two variants' bootstrap metric draw distributions.",
+    "kruskal_p_bootstrap_all_variants": "Kruskal-Wallis H test across all available variants' bootstrap metric draws for the split/metric."
+  }
+}

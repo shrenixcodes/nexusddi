@@ -1,0 +1,4847 @@
+{
+  "schema_version": "1.0",
+  "project": "NEXUSDDI",
+  "generated_at": "2026-12-26T09:39:09.125859+00:00",
+  "environment": {
+    "python": "3.10.11",
+    "pandas": "2.3.3",
+    "numpy": "2.2.6"
+  },
+  "config": {
+    "multisource_dir": "data/processed/multisource",
+    "structure_cache_dir": "data/structure_cache",
+    "biosnap_processed_dir": "data/processed",
+    "splits_dir": "data/splits",
+    "audit_dir": "results/shift_audit",
+    "ablations_dir": "results/ablations",
+    "checkpoint_dir": "checkpoints",
+    "data_dir": "data",
+    "output_manifest": "data_manifest.json",
+    "output_card": "dataset_card.md",
+    "hash_raw_sources": true,
+    "row_count_raw_sources": true
+  },
+  "source_snapshots": [
+    {
+      "category": "source",
+      "label": "Mendeley Data DDI interactions snapshot used by this repository",
+      "path": "data/DDI_data (1).csv",
+      "exists": true,
+      "bytes": 14951142,
+      "sha256": "816c0dbbc434b31c02baa1186cb010bd330c09f98150150e25aadbd6717a0e59",
+      "rows": 222696,
+      "source_key": "mendeley_ddi_csv"
+    },
+    {
+      "category": "source",
+      "label": "DrugBank drug metadata (deduplicated snapshot shipped in data/)",
+      "path": "data/drugbank_drugs_dedup.csv",
+      "exists": true,
+      "bytes": 41517856,
+      "sha256": "38fe764d1a79aaf7d52198ab11803fdcd3b1d6409b784530579fca147910ec88",
+      "rows": 36067,
+      "source_key": "drugbank_drugs_dedup_csv"
+    },
+    {
+      "category": "source",
+      "label": "DrugBank DDI edge extract (shipped snapshot)",
+      "path": "data/drugbank_edges_from_clean.csv",
+      "exists": true,
+      "bytes": 45872922,
+      "sha256": "df4030d51ab5b336ca4a1ae3fc494b7ab884f7fa8205bbe6d26d58fb842978a3",
+      "rows": 2867056,
+      "source_key": "drugbank_edges_csv"
+    },
+    {
+      "category": "source",
+      "label": "DrugBank clean snapshot",
+      "path": "data/drugbank_clean.csv",
+      "exists": true,
+      "bytes": 41832514,
+      "sha256": "c4e72244fdfe7116c40532851a761fcd7f8ae51c0eb67732c9ba1669f384b8fa",
+      "rows": 37594,
+      "source_key": "drugbank_clean_csv"
+    },
+    {
+      "category": "source",
+      "label": "External blind DDI evaluation table",
+      "path": "data/external_ddi.csv",
+      "exists": true,
+      "bytes": 38844985,
+      "sha256": "949b05fd837d32ae81b8f73d955da7b95d0ef6398217286b9fbca9090e822983",
+      "rows": 337333,
+      "source_key": "external_blind_csv"
+    }
+  ],
+  "drugbank_snapshot": {
+    "file": "data/drugbank_drugs_dedup.csv",
+    "n_rows": 15235,
+    "n_unique_drugbank_ids": 15235,
+    "duplicate_id_rows": 0,
+    "created_min": "2005-06-13",
+    "created_max": "2023-01-03",
+    "updated_min": "2020-06-12",
+    "updated_max": "2023-01-04",
+    "type_counts": {
+      "small molecule": 12227,
+      "biotech": 3008
+    },
+    "targets_nonnull_count": 7296,
+    "targets_nonnull_rate": 0.47889727600918935,
+    "enzymes_nonnull_count": 1469,
+    "enzymes_nonnull_rate": 0.09642271086314408
+  },
+  "licenses": {
+    "repo_snapshot_license_status": "unspecified_in_repo_snapshot",
+    "license_file_present": false,
+    "note": "No LICENSE file or per-source license terms are present in this repository snapshot. Terms below are intentionally recorded as unspecified_in_repo_snapshot rather than invented; consult upstream dataset/provider terms before redistribution.",
+    "sources": {
+      "BioSNAP": {
+        "license_in_repo_snapshot": "unspecified_in_repo_snapshot",
+        "usage": "BioSNAP DDI benchmark pairs, effect counts (severity bins) and KG, preprocessed in data/processed/."
+      },
+      "Mendeley_DDI": {
+        "license_in_repo_snapshot": "unspecified_in_repo_snapshot",
+        "usage": "Interaction type/source table; severity labels derived via DDI_types.xlsx mapping when present, else deterministic keyword fallback."
+      },
+      "DrugBank": {
+        "license_in_repo_snapshot": "unspecified_in_repo_snapshot",
+        "usage": "Drug metadata, targets/enzymes and binary DDI edge extract shipped in data/."
+      },
+      "External_Blind_DDI": {
+        "license_in_repo_snapshot": "unspecified_in_repo_snapshot",
+        "usage": "Held-out blind evaluation pairs (SMILES_a, SMILES_b, label)."
+      },
+      "PubChem": {
+        "license_in_repo_snapshot": "not_bundled_provider_terms_apply",
+        "usage": "Optional cached structure lookup (structure_cache.parquet provenance); requires consulting PubChem terms."
+      },
+      "ChEMBL": {
+        "license_in_repo_snapshot": "not_bundled_provider_terms_apply",
+        "usage": "Optional cached structure lookup (structure_cache.parquet provenance); requires consulting ChEMBL terms."
+      },
+      "RDKit": {
+        "license_in_repo_snapshot": "not_bundled_software_license",
+        "usage": "Local canonicalization, fingerprints, descriptor and graph featurization tool; see installed package license."
+      }
+    }
+  },
+  "structure_resolution": {
+    "policy": "DrugBank-edge drugs resolved via deterministic drugbank-id -> cas-number -> name cascade with cached PubChem/ChEMBL lookups plus optional local SMILES fallback; every resolved SMILES is RDKit-validated. Missing structures emit has_smiles=false and structure_source provenance and are routed through a learned missing-modality token + mask (never dropped or fabricated).",
+    "coverage_summary_file": {
+      "generated_at": "2026-12-25T20:24:26.111206+00:00",
+      "edges_file": "C:\\Users\\chand\\NEXUSDDI\\data\\drugbank_edges_from_clean.csv",
+      "drugs_file": "C:\\Users\\chand\\NEXUSDDI\\data\\drugbank_drugs_dedup.csv",
+      "local_smiles_file": "C:\\Users\\chand\\NEXUSDDI\\.venv-2\\Lib\\site-packages\\numpy\\random\\tests\\data\\drug_smiles.csv",
+      "cache_file": "data\\structure_cache\\query_cache.jsonl",
+      "providers": [
+        "local_drug_smiles",
+        "pubchem",
+        "chembl"
+      ],
+      "offline": false,
+      "n_edge_drugs": 4479,
+      "n_resolved_has_smiles": 3779,
+      "n_unresolved_missing_structure": 700,
+      "coverage_fraction": 0.8437151149810226,
+      "structure_source_counts": {
+        "pubchem:drugbank_id": 1936,
+        "local_drug_smiles_cache": 1667,
+        "unresolved": 700,
+        "pubchem:name": 167,
+        "chembl:name": 9
+      },
+      "provider_counts": {
+        "pubchem": 2103,
+        "local_drug_smiles_cache": 1667,
+        "unresolved": 700,
+        "chembl": 9
+      },
+      "drug_type_counts": {
+        "small molecule": 3780,
+        "biotech": 698,
+        "unknown": 1
+      },
+      "resolved_by_drug_type": {
+        "biotech": {
+          "resolved": 68,
+          "total": 698
+        },
+        "small molecule": {
+          "resolved": 3711,
+          "total": 3780
+        },
+        "unknown": {
+          "resolved": 0,
+          "total": 1
+        }
+      },
+      "rdkit_invalid_provider_hits": 0,
+      "feature_dim": 2223,
+      "base_feature_dim": 2221,
+      "warm_reference": "biosnap_warm_drugs:549",
+      "warm_reference_smiles": 549,
+      "n_valid_features": 3779,
+      "n_missing_features": 700,
+      "network_calls": 5271,
+      "elapsed_seconds": 2360.46,
+      "outputs": {
+        "structure_cache_parquet": "data\\structure_cache\\structure_cache.parquet",
+        "structure_features_npz": "data\\structure_cache\\structure_features.npz",
+        "tanimoto_matrix_npy": "data\\structure_cache\\tanimoto_matrix.npy"
+      }
+    },
+    "computed_from_parquet": {
+      "n_drugs": 4479,
+      "n_with_smiles": 3779,
+      "n_missing": 700,
+      "coverage_fraction": 0.8437151149810226,
+      "source_counts": {
+        "pubchem:drugbank_id": 1936,
+        "local_drug_smiles_cache": 1667,
+        "unresolved": 700,
+        "pubchem:name": 167,
+        "chembl:name": 9
+      }
+    },
+    "required_provenance_columns": [
+      "drugbank_id",
+      "source",
+      "query_key",
+      "inchikey",
+      "canonical_smiles",
+      "fetch_timestamp"
+    ]
+  },
+  "dataset_counts": {
+    "unified_drugs": 4800,
+    "unified_edges": 1568075,
+    "unified_positive_edges": 1513410,
+    "unified_negative_edges": 54665,
+    "unified_severity_masked_edges": 278405,
+    "unified_severity_class_counts": {
+      "0": 23817,
+      "1": 220946,
+      "2": 33642
+    },
+    "unified_drugs_with_smiles": 4093,
+    "unified_drugs_missing_smiles": 707,
+    "unified_structure_source_counts": {
+      "pubchem:drugbank_id": 1901,
+      "local_drug_smiles_cache": 1343,
+      "unresolved": 699,
+      "biosnap_rdkit": 645,
+      "pubchem:name": 165,
+      "local_drug_smiles": 30,
+      "chembl:name": 9,
+      "unresolved_missing_structure": 8
+    },
+    "long_edge_rows": 1770733,
+    "long_edge_source_counts": {
+      "drugbank": 1421940,
+      "mendeley": 221847,
+      "biosnap": 126946
+    },
+    "blind_rows": 337333,
+    "blind_both_unified_mapped_rows": 335965,
+    "drug_membership_counts": {
+      "biosnap": 645,
+      "mendeley": 1866,
+      "drugbank": 4464,
+      "unified_total": 4800,
+      "biosnap_only": 296,
+      "drugbank_only": 2618,
+      "mendeley_only": 38,
+      "multi_source": 1848
+    },
+    "kg": {
+      "num_nodes": 10995,
+      "num_drugs": 4800,
+      "num_relations": 5,
+      "relations": [
+        "targets",
+        "targeted_by",
+        "ppi",
+        "drugbank_target",
+        "drugbank_enzyme"
+      ],
+      "n_biosnap_drugs": 645,
+      "n_biosnap_genes": 3648,
+      "n_drugbank_proteins": 2547,
+      "n_biosnap_edges": 37380,
+      "n_drugbank_target_edges": 8107,
+      "n_drugbank_enzyme_edges": 4132,
+      "n_drugs_with_targets": 2374,
+      "n_drugs_with_enzymes": 1386,
+      "total_edges": 49619
+    }
+  },
+  "identity_bridge": {
+    "method": "BioSNAP RDKit canonical SMILES == DrugBank canonical SMILES",
+    "n_biosnap_drugs": 645,
+    "n_all_db_ids_considered": 4518,
+    "n_db_ids_bridged_to_biosnap": 363,
+    "n_new_drugbank_or_mendeley_nodes": 4155,
+    "n_unified_drugs": 4800,
+    "notes": "BioSNAP indices 0..644 preserved as unified indices. DrugBank and Mendeley IDs are assigned to existing BioSNAP nodes when canonical SMILES match, otherwise appended deterministically sorted by DrugBank ID."
+  },
+  "overlap_and_dedup": {
+    "unified_conflicts": {
+      "n_pairs_with_source_label_conflict": 8808,
+      "n_biosnap_negative_flipped_positive_by_other_source": 8808,
+      "n_pairs_positive_in_multiple_sources": 192599,
+      "n_biosnap_negatives_unchanged": 63473,
+      "n_biosnap_positives_original": 63473
+    },
+    "dedup_and_filter": {
+      "biosnap": {
+        "input_rows": 126946,
+        "self_loops_dropped": 0,
+        "invalid_endpoint_rows_dropped": 0,
+        "unique_invalid_endpoints": 0,
+        "rows_after_endpoint_filter": 126946,
+        "unique_undirected_pairs": 126946,
+        "duplicate_rows_collapsed": 0,
+        "positive_pairs": 63473,
+        "negative_pairs": 63473
+      },
+      "mendeley": {
+        "input_rows": 222696,
+        "self_loops_dropped": 0,
+        "invalid_endpoint_rows_dropped": 0,
+        "unique_invalid_endpoints": 0,
+        "rows_after_endpoint_filter": 222696,
+        "unique_undirected_pairs": 222271,
+        "duplicate_rows_collapsed": 425,
+        "same_orientation_duplicates": 425,
+        "reverse_orientation_duplicates": 0,
+        "n_rows": 222696,
+        "positive_pairs": 221847,
+        "type_mapping_source": "deterministic_keyword_fallback",
+        "n_observed_types": 114,
+        "type_mapping_diagnostics": {
+          "ddi_types_path": "data\\DDI_types.xlsx",
+          "ddi_types_exists": false,
+          "ddi_types_merged_path": "data\\DDI_types_merged.xlsx",
+          "ddi_types_merged_exists": false,
+          "fallback_reason": "Mendeley xlsx files absent"
+        },
+        "severity_label_counts": {
+          "0": 4456,
+          "1": 204592,
+          "2": 12799
+        }
+      },
+      "drugbank": {
+        "input_rows": 2867056,
+        "self_loops_dropped": 0,
+        "invalid_endpoint_rows_dropped": 534,
+        "unique_invalid_endpoints": 1,
+        "rows_after_endpoint_filter": 2866522,
+        "unique_undirected_pairs": 1433261,
+        "duplicate_rows_collapsed": 1433261,
+        "same_orientation_duplicates": 0,
+        "reverse_orientation_duplicates": 1433261,
+        "post_bridge_duplicates_collapsed": 11321,
+        "n_rows": 2867056,
+        "positive_pairs": 1421940
+      },
+      "unified_edge_conflicts": {
+        "n_pairs_with_source_label_conflict": 8808,
+        "n_biosnap_negative_flipped_positive_by_other_source": 8808,
+        "n_pairs_positive_in_multiple_sources": 192599,
+        "n_biosnap_negatives_unchanged": 63473,
+        "n_biosnap_positives_original": 63473
+      }
+    },
+    "pair_overlap_canonical_smiles": {
+      "blind_positive_vs_biosnap_positive": {
+        "n_a": 191402,
+        "n_b": 63473,
+        "n_overlap": 6587,
+        "fraction_of_a": 0.03441447842760264,
+        "fraction_of_b": 0.10377640886676225,
+        "jaccard": 0.026529675215878335
+      },
+      "blind_positive_vs_mendeley": {
+        "n_a": 191402,
+        "n_b": 221834,
+        "n_overlap": 186288,
+        "fraction_of_a": 0.9732813659209413,
+        "fraction_of_b": 0.8397630660764356,
+        "jaccard": 0.8208400162151682
+      },
+      "blind_positive_vs_drugbank": {
+        "n_a": 191402,
+        "n_b": 1209298,
+        "n_overlap": 156678,
+        "fraction_of_a": 0.8185807880795394,
+        "fraction_of_b": 0.1295611172763041,
+        "jaccard": 0.12594471801945625
+      },
+      "blind_all_vs_biosnap_positive": {
+        "n_a": 337333,
+        "n_b": 63473,
+        "n_overlap": 8443,
+        "fraction_of_a": 0.025028680858380295,
+        "fraction_of_b": 0.13301718841082036,
+        "jaccard": 0.021518338885165012
+      },
+      "blind_all_vs_drugbank": {
+        "n_a": 337333,
+        "n_b": 1209298,
+        "n_overlap": 201130,
+        "fraction_of_a": 0.5962357670313904,
+        "fraction_of_b": 0.1663196333740732,
+        "jaccard": 0.14948335229776863
+      },
+      "biosnap_positive_vs_mendeley": {
+        "n_a": 63473,
+        "n_b": 221834,
+        "n_overlap": 6915,
+        "fraction_of_a": 0.10894396042411734,
+        "fraction_of_b": 0.031171957409594563,
+        "jaccard": 0.024839075835512515
+      },
+      "biosnap_positive_vs_drugbank": {
+        "n_a": 63473,
+        "n_b": 1209298,
+        "n_overlap": 12308,
+        "fraction_of_a": 0.1939092212436784,
+        "fraction_of_b": 0.010177805635997083,
+        "jaccard": 0.009764665841044124
+      },
+      "mendeley_vs_drugbank": {
+        "n_a": 221834,
+        "n_b": 1209298,
+        "n_overlap": 181659,
+        "fraction_of_a": 0.8188961115068024,
+        "fraction_of_b": 0.15021855655099073,
+        "jaccard": 0.145388495789825
+      }
+    },
+    "pair_overlap_unified_index": {
+      "biosnap_positive__vs__biosnap_all": {
+        "n_a": 63473,
+        "n_b": 126946,
+        "n_overlap": 63473,
+        "fraction_of_a": 1.0,
+        "fraction_of_b": 0.5,
+        "jaccard": 0.5
+      },
+      "biosnap_positive__vs__mendeley": {
+        "n_a": 63473,
+        "n_b": 221847,
+        "n_overlap": 6915,
+        "fraction_of_a": 0.10894396042411734,
+        "fraction_of_b": 0.03117013076579805,
+        "jaccard": 0.02483791598570428
+      },
+      "biosnap_positive__vs__drugbank": {
+        "n_a": 63473,
+        "n_b": 1421940,
+        "n_overlap": 12308,
+        "fraction_of_a": 0.1939092212436784,
+        "fraction_of_b": 0.008655780131369818,
+        "jaccard": 0.008355141011672623
+      },
+      "biosnap_positive__vs__blind_positive_mapped": {
+        "n_a": 63473,
+        "n_b": 190991,
+        "n_overlap": 6587,
+        "fraction_of_a": 0.10377640886676225,
+        "fraction_of_b": 0.03448853610903132,
+        "jaccard": 0.02657366355087402
+      },
+      "biosnap_positive__vs__blind_all_mapped": {
+        "n_a": 63473,
+        "n_b": 335965,
+        "n_overlap": 8443,
+        "fraction_of_a": 0.13301718841082036,
+        "fraction_of_b": 0.025130593960680427,
+        "jaccard": 0.021593626516963133
+      },
+      "biosnap_all__vs__mendeley": {
+        "n_a": 126946,
+        "n_b": 221847,
+        "n_overlap": 11101,
+        "fraction_of_a": 0.08744663085091299,
+        "fraction_of_b": 0.05003899083602663,
+        "jaccard": 0.032873150681686274
+      },
+      "biosnap_all__vs__drugbank": {
+        "n_a": 126946,
+        "n_b": 1421940,
+        "n_overlap": 20630,
+        "fraction_of_a": 0.1625100436406031,
+        "fraction_of_b": 0.014508347750256691,
+        "jaccard": 0.013499047280036853
+      },
+      "biosnap_all__vs__blind_positive_mapped": {
+        "n_a": 126946,
+        "n_b": 190991,
+        "n_overlap": 10565,
+        "fraction_of_a": 0.08322436311502529,
+        "fraction_of_b": 0.05531674267373855,
+        "jaccard": 0.034372031284567235
+      },
+      "biosnap_all__vs__blind_all_mapped": {
+        "n_a": 126946,
+        "n_b": 335965,
+        "n_overlap": 14182,
+        "fraction_of_a": 0.11171679296708836,
+        "fraction_of_b": 0.04221273049275966,
+        "jaccard": 0.031604821618393286
+      },
+      "mendeley__vs__drugbank": {
+        "n_a": 221847,
+        "n_b": 1421940,
+        "n_overlap": 180986,
+        "fraction_of_a": 0.8158145027879574,
+        "fraction_of_b": 0.12728103858109344,
+        "jaccard": 0.1237256468925028
+      },
+      "mendeley__vs__blind_positive_mapped": {
+        "n_a": 221847,
+        "n_b": 190991,
+        "n_overlap": 186265,
+        "fraction_of_a": 0.8396101817919557,
+        "fraction_of_b": 0.9752553785256897,
+        "jaccard": 0.8220970724667105
+      },
+      "mendeley__vs__blind_all_mapped": {
+        "n_a": 221847,
+        "n_b": 335965,
+        "n_overlap": 188581,
+        "fraction_of_a": 0.8500498091026698,
+        "fraction_of_b": 0.5613114461327817,
+        "jaccard": 0.5107398891209026
+      },
+      "drugbank__vs__blind_positive_mapped": {
+        "n_a": 1421940,
+        "n_b": 190991,
+        "n_overlap": 156621,
+        "fraction_of_a": 0.11014599772142285,
+        "fraction_of_b": 0.8200438764130247,
+        "jaccard": 0.10754647018835276
+      },
+      "drugbank__vs__blind_all_mapped": {
+        "n_a": 1421940,
+        "n_b": 335965,
+        "n_overlap": 201065,
+        "fraction_of_a": 0.1414018875620631,
+        "fraction_of_b": 0.5984700787284389,
+        "jaccard": 0.12914943089848668
+      },
+      "blind_positive_mapped__vs__blind_all_mapped": {
+        "n_a": 190991,
+        "n_b": 335965,
+        "n_overlap": 190991,
+        "fraction_of_a": 1.0,
+        "fraction_of_b": 0.5684848124060542,
+        "jaccard": 0.5684848124060542
+      }
+    },
+    "drug_overlap": {
+      "biosnap_vs_mendeley": {
+        "n_a": 645,
+        "n_b": 1866,
+        "n_overlap": 329,
+        "fraction_of_a": 0.5100775193798449,
+        "fraction_of_b": 0.17631296891747053,
+        "jaccard": 0.15077910174152154
+      },
+      "biosnap_vs_drugbank": {
+        "n_a": 645,
+        "n_b": 4464,
+        "n_overlap": 347,
+        "fraction_of_a": 0.537984496124031,
+        "fraction_of_b": 0.07773297491039427,
+        "jaccard": 0.07286854262914742
+      },
+      "mendeley_vs_drugbank": {
+        "n_a": 1866,
+        "n_b": 4464,
+        "n_overlap": 1826,
+        "fraction_of_a": 0.9785637727759914,
+        "fraction_of_b": 0.4090501792114695,
+        "jaccard": 0.40541740674955595
+      },
+      "blind_unified_vs_biosnap": {
+        "n_a": 1699,
+        "n_b": 645,
+        "n_overlap": 326,
+        "fraction_of_a": 0.1918775750441436,
+        "fraction_of_b": 0.5054263565891473,
+        "jaccard": 0.16154608523290387
+      },
+      "blind_unified_vs_drugbank": {
+        "n_a": 1699,
+        "n_b": 4464,
+        "n_overlap": 1667,
+        "fraction_of_a": 0.9811653914067098,
+        "fraction_of_b": 0.3734318996415771,
+        "jaccard": 0.3707740213523132
+      },
+      "blind_unified_vs_mendeley": {
+        "n_a": 1699,
+        "n_b": 1866,
+        "n_overlap": 1686,
+        "fraction_of_a": 0.9923484402589758,
+        "fraction_of_b": 0.9035369774919614,
+        "jaccard": 0.8972857903139968
+      },
+      "blind_smiles_vs_biosnap_smiles": {
+        "n_a": 1706,
+        "n_b": 645,
+        "n_overlap": 326,
+        "fraction_of_a": 0.1910902696365768,
+        "fraction_of_b": 0.5054263565891473,
+        "jaccard": 0.16098765432098766
+      },
+      "blind_smiles_vs_mendeley_smiles": {
+        "n_a": 1706,
+        "n_b": 1858,
+        "n_overlap": 1687,
+        "fraction_of_a": 0.988862837045721,
+        "fraction_of_b": 0.9079655543595264,
+        "jaccard": 0.8987746403835908
+      },
+      "blind_smiles_vs_drugbank_smiles": {
+        "n_a": 1706,
+        "n_b": 3736,
+        "n_overlap": 1667,
+        "fraction_of_a": 0.9771395076201641,
+        "fraction_of_b": 0.44619914346895073,
+        "jaccard": 0.44158940397350993
+      },
+      "n_blind_smiles_valid": 1706
+    },
+    "blind_stats": {
+      "n_rows": 337333,
+      "n_positive": 191402,
+      "n_negative": 145931,
+      "n_unique_drug_smiles_raw": 1706,
+      "n_unique_drug_smiles_valid": 1706,
+      "invalid_smiles_count": 0,
+      "n_unique_canonical_pairs": 337333,
+      "n_unique_positive_pairs": 191402,
+      "duplicate_pair_rows": 0,
+      "self_loop_rows": 0,
+      "rows_both_unified_mapped": 335965,
+      "n_unique_valid_drug_canonical_smiles": 1706
+    },
+    "blind_label_agreement": {
+      "note": "Exact pair match on unified indices (mapped blind rows only); unified label uses positive-wins aggregation across sources, biosnap_label preserves the original BioSNAP label.",
+      "blind_all_mapped_vs_unified_edges": {
+        "n_overlap": 235301,
+        "same_label": 189547,
+        "conflicts": 45754,
+        "blinded_positive_dataset_negative": 7,
+        "blinded_negative_dataset_positive": 45747
+      },
+      "blind_all_mapped_vs_biosnap_all": {
+        "n_overlap": 14182,
+        "same_label": 8348,
+        "conflicts": 5834,
+        "blinded_positive_biosnap_negative": 3978,
+        "blinded_negative_biosnap_positive": 1856
+      }
+    }
+  },
+  "splits": {
+    "manifest_file": "data/splits/split_manifests.json",
+    "protocols": {
+      "random": {
+        "name": "random_split",
+        "split_file": "data\\splits\\random_split.parquet",
+        "split_sha256": "c470d029932916566e28858a09c3104c06dbeb6b39f70024e8cb1e8966d11d00",
+        "n_rows": 1568075,
+        "split_counts": {
+          "test": {
+            "n": 156808,
+            "n_positive": 151341,
+            "n_negative": 5467
+          },
+          "train": {
+            "n": 1254460,
+            "n_positive": 1210728,
+            "n_negative": 43732
+          },
+          "val": {
+            "n": 156807,
+            "n_positive": 151341,
+            "n_negative": 5466
+          }
+        },
+        "eval_split": "test",
+        "hard_negative_eval_file": "data\\splits\\random_split_hard_negative_eval.parquet",
+        "hard_negative_eval_sha256": "1554a0c20c1e968f637ea039aad2c22150c74f83a89045be9c4ebe52dc6cf576",
+        "n_test_positive_total": 151341,
+        "n_test_positive_sampled": 20000,
+        "hard_negative_sampling": {
+          "requested": 20000,
+          "generated": 20000,
+          "fallback_random": 52,
+          "attempts": 47855,
+          "mean_abs_endpoint_degree_diff": 422.6057,
+          "mean_positive_degree_sum": 2235.6465,
+          "mean_negative_degree_sum": 2098.939,
+          "degree_bins": 11
+        },
+        "n_hard_negatives_generated": 20000,
+        "n_eval_rows_total": 40000,
+        "seed": 0,
+        "stratified_by": "label",
+        "fracs": {
+          "train": 0.8,
+          "val": 0.1,
+          "test": 0.1
+        }
+      },
+      "cold_start_96": {
+        "name": "cold_start_96",
+        "split_file": "data\\splits\\cold_start_96.parquet",
+        "split_sha256": "b6d65945145cb729f0f100780566763f4610674d72a874a8538a1d6623c3cb28",
+        "n_rows": 1568075,
+        "split_counts": {
+          "test": {
+            "n": 50808,
+            "n_positive": 50082,
+            "n_negative": 726
+          },
+          "train": {
+            "n": 1504504,
+            "n_positive": 1450831,
+            "n_negative": 53673
+          },
+          "val": {
+            "n": 12763,
+            "n_positive": 12497,
+            "n_negative": 266
+          }
+        },
+        "eval_split": "test",
+        "hard_negative_eval_file": "data\\splits\\cold_start_96_hard_negative_eval.parquet",
+        "hard_negative_eval_sha256": "f9242785320f3865f6b09e2cc4b3be7ee3d49c3a2423436c63e46f5e7902b023",
+        "n_test_positive_total": 50082,
+        "n_test_positive_sampled": 20000,
+        "hard_negative_sampling": {
+          "requested": 20000,
+          "generated": 20000,
+          "fallback_random": 97,
+          "attempts": 54112,
+          "mean_abs_endpoint_degree_diff": 424.80785,
+          "mean_positive_degree_sum": 2280.5606,
+          "mean_negative_degree_sum": 2158.13805,
+          "degree_bins": 11
+        },
+        "n_hard_negatives_generated": 20000,
+        "n_eval_rows_total": 40000,
+        "seed": 0,
+        "n_cold_requested": 96,
+        "n_cold_actual": 96,
+        "n_val_cold": 24,
+        "n_test_cold": 72,
+        "val_cold_drugs": [
+          480,
+          1270,
+          1284,
+          1337,
+          1761,
+          1842,
+          1996,
+          2495,
+          2530,
+          2614,
+          2625,
+          2830,
+          2964,
+          2979,
+          3309,
+          3493,
+          3535,
+          3673,
+          3776,
+          3898,
+          4057,
+          4060,
+          4384,
+          4593
+        ],
+        "test_cold_drugs": [
+          80,
+          149,
+          252,
+          340,
+          420,
+          459,
+          743,
+          779,
+          878,
+          894,
+          1111,
+          1119,
+          1152,
+          1249,
+          1347,
+          1355,
+          1500,
+          1514,
+          1596,
+          1604,
+          1758,
+          1764,
+          1817,
+          1914,
+          1953,
+          1972,
+          2077,
+          2188,
+          2190,
+          2222,
+          2338,
+          2364,
+          2525,
+          2649,
+          2680,
+          2774,
+          2797,
+          2857,
+          2914,
+          3007,
+          3028,
+          3058,
+          3154,
+          3232,
+          3257,
+          3287,
+          3340,
+          3559,
+          3638,
+          3655,
+          3840,
+          3940,
+          4005,
+          4017,
+          4104,
+          4141,
+          4264,
+          4295,
+          4298,
+          4299,
+          4316,
+          4395,
+          4416,
+          4483,
+          4502,
+          4531,
+          4587,
+          4665,
+          4707,
+          4724,
+          4741,
+          4791
+        ],
+        "all_cold_drugs": [
+          80,
+          149,
+          252,
+          340,
+          420,
+          459,
+          480,
+          743,
+          779,
+          878,
+          894,
+          1111,
+          1119,
+          1152,
+          1249,
+          1270,
+          1284,
+          1337,
+          1347,
+          1355,
+          1500,
+          1514,
+          1596,
+          1604,
+          1758,
+          1761,
+          1764,
+          1817,
+          1842,
+          1914,
+          1953,
+          1972,
+          1996,
+          2077,
+          2188,
+          2190,
+          2222,
+          2338,
+          2364,
+          2495,
+          2525,
+          2530,
+          2614,
+          2625,
+          2649,
+          2680,
+          2774,
+          2797,
+          2830,
+          2857,
+          2914,
+          2964,
+          2979,
+          3007,
+          3028,
+          3058,
+          3154,
+          3232,
+          3257,
+          3287,
+          3309,
+          3340,
+          3493,
+          3535,
+          3559,
+          3638,
+          3655,
+          3673,
+          3776,
+          3840,
+          3898,
+          3940,
+          4005,
+          4017,
+          4057,
+          4060,
+          4104,
+          4141,
+          4264,
+          4295,
+          4298,
+          4299,
+          4316,
+          4384,
+          4395,
+          4416,
+          4483,
+          4502,
+          4531,
+          4587,
+          4593,
+          4665,
+          4707,
+          4724,
+          4741,
+          4791
+        ],
+        "cold_drug_ids_sample": [
+          "cid000002471",
+          "cid000003016",
+          "cid000003784",
+          "cid000004603",
+          "cid000005372",
+          "cid000005651",
+          "cid000012620",
+          "DB00135",
+          "DB00198",
+          "DB00351"
+        ]
+      },
+      "leave_one_source_out_biosnap": {
+        "name": "loso_biosnap",
+        "split_file": "data\\splits\\loso_biosnap.parquet",
+        "split_sha256": "c9d0e80305db1b170ffaf8b3b0c933adf5bb6ca8398941c2721faf6034ee7754",
+        "n_rows": 1568075,
+        "split_counts": {
+          "test": {
+            "n": 126946,
+            "n_positive": 72281,
+            "n_negative": 54665
+          },
+          "train": {
+            "n": 1441129,
+            "n_positive": 1441129,
+            "n_negative": 0
+          }
+        },
+        "eval_split": "test",
+        "hard_negative_eval_file": "data\\splits\\loso_biosnap_hard_negative_eval.parquet",
+        "hard_negative_eval_sha256": "3ce42090e5928175ae93affb19673624c05fe2a498920d23e8114116d16411b3",
+        "n_test_positive_total": 72281,
+        "n_test_positive_sampled": 20000,
+        "hard_negative_sampling": {
+          "requested": 20000,
+          "generated": 20000,
+          "fallback_random": 6966,
+          "attempts": 350033,
+          "mean_abs_endpoint_degree_diff": 332.45295,
+          "mean_positive_degree_sum": 636.08,
+          "mean_negative_degree_sum": 342.33685,
+          "degree_bins": 10
+        },
+        "n_hard_negatives_generated": 20000,
+        "n_eval_rows_total": 40000,
+        "held_out_source": "biosnap",
+        "seed": 0,
+        "meta": {
+          "held_out_source": "biosnap",
+          "n_train_pairs": 1441129,
+          "n_test_pairs": 126946,
+          "n_test_rows_shared_with_other_sources": 21672
+        }
+      },
+      "leave_one_source_out_drugbank": {
+        "name": "loso_drugbank",
+        "split_file": "data\\splits\\loso_drugbank.parquet",
+        "split_sha256": "32fef16d4e14b5b39187e9d9507d248274750f25427799ebba34f91b6681c9b4",
+        "n_rows": 1568075,
+        "split_counts": {
+          "test": {
+            "n": 1421940,
+            "n_positive": 1421940,
+            "n_negative": 0
+          },
+          "train": {
+            "n": 146135,
+            "n_positive": 91470,
+            "n_negative": 54665
+          }
+        },
+        "eval_split": "test",
+        "hard_negative_eval_file": "data\\splits\\loso_drugbank_hard_negative_eval.parquet",
+        "hard_negative_eval_sha256": "2bf2fb44cdc566c585818c1129ee64b86a654ae0ece9890286a077f77b2e3d2a",
+        "n_test_positive_total": 1421940,
+        "n_test_positive_sampled": 20000,
+        "hard_negative_sampling": {
+          "requested": 20000,
+          "generated": 20000,
+          "fallback_random": 83,
+          "attempts": 49791,
+          "mean_abs_endpoint_degree_diff": 418.70835,
+          "mean_positive_degree_sum": 2172.46065,
+          "mean_negative_degree_sum": 2035.7777,
+          "degree_bins": 12
+        },
+        "n_hard_negatives_generated": 20000,
+        "n_eval_rows_total": 40000,
+        "held_out_source": "drugbank",
+        "seed": 0,
+        "meta": {
+          "held_out_source": "drugbank",
+          "n_train_pairs": 146135,
+          "n_test_pairs": 1421940,
+          "n_test_rows_shared_with_other_sources": 191557
+        }
+      },
+      "leave_one_source_out_mendeley": {
+        "name": "loso_mendeley",
+        "split_file": "data\\splits\\loso_mendeley.parquet",
+        "split_sha256": "735530f0c1102c401a7465d9d9edd839e3c294f757af364470ecda7426354817",
+        "n_rows": 1568075,
+        "split_counts": {
+          "test": {
+            "n": 221847,
+            "n_positive": 221847,
+            "n_negative": 0
+          },
+          "train": {
+            "n": 1346228,
+            "n_positive": 1291563,
+            "n_negative": 54665
+          }
+        },
+        "eval_split": "test",
+        "hard_negative_eval_file": "data\\splits\\loso_mendeley_hard_negative_eval.parquet",
+        "hard_negative_eval_sha256": "1558ef478e467829a9e87a9f4e54a76b76ca594e656c50b1938309a8d9babe65",
+        "n_test_positive_total": 221847,
+        "n_test_positive_sampled": 20000,
+        "hard_negative_sampling": {
+          "requested": 20000,
+          "generated": 20000,
+          "fallback_random": 398,
+          "attempts": 91243,
+          "mean_abs_endpoint_degree_diff": 188.6859,
+          "mean_positive_degree_sum": 849.71225,
+          "mean_negative_degree_sum": 773.53455,
+          "degree_bins": 11
+        },
+        "n_hard_negatives_generated": 20000,
+        "n_eval_rows_total": 40000,
+        "held_out_source": "mendeley",
+        "seed": 0,
+        "meta": {
+          "held_out_source": "mendeley",
+          "n_train_pairs": 1346228,
+          "n_test_pairs": 221847,
+          "n_test_rows_shared_with_other_sources": 182028
+        }
+      }
+    }
+  },
+  "shift_audit": {
+    "overlap_report": {
+      "generated_at": "2026-12-26T09:14:03.413192+00:00",
+      "source_files": {
+        "processed_dir": "data\\processed",
+        "structure_cache_dir": "data\\structure_cache",
+        "mendeley_csv": "data\\DDI_data (1).csv",
+        "drugbank_edges_csv": "data\\drugbank_edges_from_clean.csv",
+        "drugbank_drugs_csv": "data\\drugbank_drugs_dedup.csv",
+        "blind_csv": "data\\external_ddi.csv",
+        "local_smiles_path": "C:\\Users\\chand\\NEXUSDDI\\.venv-2\\Lib\\site-packages\\numpy\\random\\tests\\data\\drug_smiles.csv",
+        "ddi_types_path": "data\\DDI_types.xlsx",
+        "ddi_types_merged_path": "data\\DDI_types_merged.xlsx"
+      },
+      "identity_bridge": {
+        "method": "BioSNAP RDKit canonical SMILES == DrugBank canonical SMILES",
+        "n_biosnap_drugs": 645,
+        "n_all_db_ids_considered": 4518,
+        "n_db_ids_bridged_to_biosnap": 363,
+        "n_new_drugbank_or_mendeley_nodes": 4155,
+        "n_unified_drugs": 4800,
+        "notes": "BioSNAP indices 0..644 preserved as unified indices. DrugBank and Mendeley IDs are assigned to existing BioSNAP nodes when canonical SMILES match, otherwise appended deterministically sorted by DrugBank ID."
+      },
+      "dedup_and_filter": {
+        "biosnap": {
+          "input_rows": 126946,
+          "self_loops_dropped": 0,
+          "invalid_endpoint_rows_dropped": 0,
+          "unique_invalid_endpoints": 0,
+          "rows_after_endpoint_filter": 126946,
+          "unique_undirected_pairs": 126946,
+          "duplicate_rows_collapsed": 0,
+          "positive_pairs": 63473,
+          "negative_pairs": 63473
+        },
+        "mendeley": {
+          "input_rows": 222696,
+          "self_loops_dropped": 0,
+          "invalid_endpoint_rows_dropped": 0,
+          "unique_invalid_endpoints": 0,
+          "rows_after_endpoint_filter": 222696,
+          "unique_undirected_pairs": 222271,
+          "duplicate_rows_collapsed": 425,
+          "same_orientation_duplicates": 425,
+          "reverse_orientation_duplicates": 0,
+          "n_rows": 222696,
+          "positive_pairs": 221847,
+          "type_mapping_source": "deterministic_keyword_fallback",
+          "n_observed_types": 114,
+          "type_mapping_diagnostics": {
+            "ddi_types_path": "data\\DDI_types.xlsx",
+            "ddi_types_exists": false,
+            "ddi_types_merged_path": "data\\DDI_types_merged.xlsx",
+            "ddi_types_merged_exists": false,
+            "fallback_reason": "Mendeley xlsx files absent"
+          },
+          "severity_label_counts": {
+            "0": 4456,
+            "1": 204592,
+            "2": 12799
+          }
+        },
+        "drugbank": {
+          "input_rows": 2867056,
+          "self_loops_dropped": 0,
+          "invalid_endpoint_rows_dropped": 534,
+          "unique_invalid_endpoints": 1,
+          "rows_after_endpoint_filter": 2866522,
+          "unique_undirected_pairs": 1433261,
+          "duplicate_rows_collapsed": 1433261,
+          "same_orientation_duplicates": 0,
+          "reverse_orientation_duplicates": 1433261,
+          "post_bridge_duplicates_collapsed": 11321,
+          "n_rows": 2867056,
+          "positive_pairs": 1421940
+        },
+        "unified_edge_conflicts": {
+          "n_pairs_with_source_label_conflict": 8808,
+          "n_biosnap_negative_flipped_positive_by_other_source": 8808,
+          "n_pairs_positive_in_multiple_sources": 192599,
+          "n_biosnap_negatives_unchanged": 63473,
+          "n_biosnap_positives_original": 63473
+        }
+      },
+      "counts": {
+        "n_unified_drugs": 4800,
+        "n_unified_edges": 1568075,
+        "unified_positive_edges": 1513410,
+        "unified_negative_edges": 54665,
+        "unified_severity_masked_edges": 278405,
+        "unified_severity_class_counts": {
+          "0": 23817,
+          "1": 220946,
+          "2": 33642
+        },
+        "unified_drugs_with_smiles": 4093,
+        "unified_drugs_missing_smiles": 707,
+        "unified_structure_source_counts": {
+          "pubchem:drugbank_id": 1901,
+          "local_drug_smiles_cache": 1343,
+          "unresolved": 699,
+          "biosnap_rdkit": 645,
+          "pubchem:name": 165,
+          "local_drug_smiles": 30,
+          "chembl:name": 9,
+          "unresolved_missing_structure": 8
+        },
+        "long_edge_rows": 1770733,
+        "long_edge_source_counts": {
+          "drugbank": 1421940,
+          "mendeley": 221847,
+          "biosnap": 126946
+        },
+        "blind_rows": 337333,
+        "blind_both_unified_mapped_rows": 335965
+      },
+      "drug_membership_counts": {
+        "biosnap": 645,
+        "mendeley": 1866,
+        "drugbank": 4464,
+        "unified_total": 4800,
+        "biosnap_only": 296,
+        "drugbank_only": 2618,
+        "mendeley_only": 38,
+        "multi_source": 1848
+      },
+      "exact_pair_overlap": {
+        "blind_positive_vs_biosnap_positive": {
+          "n_a": 191402,
+          "n_b": 63473,
+          "n_overlap": 6587,
+          "fraction_of_a": 0.03441447842760264,
+          "fraction_of_b": 0.10377640886676225,
+          "jaccard": 0.026529675215878335
+        },
+        "blind_positive_vs_mendeley": {
+          "n_a": 191402,
+          "n_b": 221834,
+          "n_overlap": 186288,
+          "fraction_of_a": 0.9732813659209413,
+          "fraction_of_b": 0.8397630660764356,
+          "jaccard": 0.8208400162151682
+        },
+        "blind_positive_vs_drugbank": {
+          "n_a": 191402,
+          "n_b": 1209298,
+          "n_overlap": 156678,
+          "fraction_of_a": 0.8185807880795394,
+          "fraction_of_b": 0.1295611172763041,
+          "jaccard": 0.12594471801945625
+        },
+        "blind_all_vs_biosnap_positive": {
+          "n_a": 337333,
+          "n_b": 63473,
+          "n_overlap": 8443,
+          "fraction_of_a": 0.025028680858380295,
+          "fraction_of_b": 0.13301718841082036,
+          "jaccard": 0.021518338885165012
+        },
+        "blind_all_vs_drugbank": {
+          "n_a": 337333,
+          "n_b": 1209298,
+          "n_overlap": 201130,
+          "fraction_of_a": 0.5962357670313904,
+          "fraction_of_b": 0.1663196333740732,
+          "jaccard": 0.14948335229776863
+        },
+        "biosnap_positive_vs_mendeley": {
+          "n_a": 63473,
+          "n_b": 221834,
+          "n_overlap": 6915,
+          "fraction_of_a": 0.10894396042411734,
+          "fraction_of_b": 0.031171957409594563,
+          "jaccard": 0.024839075835512515
+        },
+        "biosnap_positive_vs_drugbank": {
+          "n_a": 63473,
+          "n_b": 1209298,
+          "n_overlap": 12308,
+          "fraction_of_a": 0.1939092212436784,
+          "fraction_of_b": 0.010177805635997083,
+          "jaccard": 0.009764665841044124
+        },
+        "mendeley_vs_drugbank": {
+          "n_a": 221834,
+          "n_b": 1209298,
+          "n_overlap": 181659,
+          "fraction_of_a": 0.8188961115068024,
+          "fraction_of_b": 0.15021855655099073,
+          "jaccard": 0.145388495789825
+        }
+      },
+      "unified_index_pair_overlap": {
+        "biosnap_positive__vs__biosnap_all": {
+          "n_a": 63473,
+          "n_b": 126946,
+          "n_overlap": 63473,
+          "fraction_of_a": 1.0,
+          "fraction_of_b": 0.5,
+          "jaccard": 0.5
+        },
+        "biosnap_positive__vs__mendeley": {
+          "n_a": 63473,
+          "n_b": 221847,
+          "n_overlap": 6915,
+          "fraction_of_a": 0.10894396042411734,
+          "fraction_of_b": 0.03117013076579805,
+          "jaccard": 0.02483791598570428
+        },
+        "biosnap_positive__vs__drugbank": {
+          "n_a": 63473,
+          "n_b": 1421940,
+          "n_overlap": 12308,
+          "fraction_of_a": 0.1939092212436784,
+          "fraction_of_b": 0.008655780131369818,
+          "jaccard": 0.008355141011672623
+        },
+        "biosnap_positive__vs__blind_positive_mapped": {
+          "n_a": 63473,
+          "n_b": 190991,
+          "n_overlap": 6587,
+          "fraction_of_a": 0.10377640886676225,
+          "fraction_of_b": 0.03448853610903132,
+          "jaccard": 0.02657366355087402
+        },
+        "biosnap_positive__vs__blind_all_mapped": {
+          "n_a": 63473,
+          "n_b": 335965,
+          "n_overlap": 8443,
+          "fraction_of_a": 0.13301718841082036,
+          "fraction_of_b": 0.025130593960680427,
+          "jaccard": 0.021593626516963133
+        },
+        "biosnap_all__vs__mendeley": {
+          "n_a": 126946,
+          "n_b": 221847,
+          "n_overlap": 11101,
+          "fraction_of_a": 0.08744663085091299,
+          "fraction_of_b": 0.05003899083602663,
+          "jaccard": 0.032873150681686274
+        },
+        "biosnap_all__vs__drugbank": {
+          "n_a": 126946,
+          "n_b": 1421940,
+          "n_overlap": 20630,
+          "fraction_of_a": 0.1625100436406031,
+          "fraction_of_b": 0.014508347750256691,
+          "jaccard": 0.013499047280036853
+        },
+        "biosnap_all__vs__blind_positive_mapped": {
+          "n_a": 126946,
+          "n_b": 190991,
+          "n_overlap": 10565,
+          "fraction_of_a": 0.08322436311502529,
+          "fraction_of_b": 0.05531674267373855,
+          "jaccard": 0.034372031284567235
+        },
+        "biosnap_all__vs__blind_all_mapped": {
+          "n_a": 126946,
+          "n_b": 335965,
+          "n_overlap": 14182,
+          "fraction_of_a": 0.11171679296708836,
+          "fraction_of_b": 0.04221273049275966,
+          "jaccard": 0.031604821618393286
+        },
+        "mendeley__vs__drugbank": {
+          "n_a": 221847,
+          "n_b": 1421940,
+          "n_overlap": 180986,
+          "fraction_of_a": 0.8158145027879574,
+          "fraction_of_b": 0.12728103858109344,
+          "jaccard": 0.1237256468925028
+        },
+        "mendeley__vs__blind_positive_mapped": {
+          "n_a": 221847,
+          "n_b": 190991,
+          "n_overlap": 186265,
+          "fraction_of_a": 0.8396101817919557,
+          "fraction_of_b": 0.9752553785256897,
+          "jaccard": 0.8220970724667105
+        },
+        "mendeley__vs__blind_all_mapped": {
+          "n_a": 221847,
+          "n_b": 335965,
+          "n_overlap": 188581,
+          "fraction_of_a": 0.8500498091026698,
+          "fraction_of_b": 0.5613114461327817,
+          "jaccard": 0.5107398891209026
+        },
+        "drugbank__vs__blind_positive_mapped": {
+          "n_a": 1421940,
+          "n_b": 190991,
+          "n_overlap": 156621,
+          "fraction_of_a": 0.11014599772142285,
+          "fraction_of_b": 0.8200438764130247,
+          "jaccard": 0.10754647018835276
+        },
+        "drugbank__vs__blind_all_mapped": {
+          "n_a": 1421940,
+          "n_b": 335965,
+          "n_overlap": 201065,
+          "fraction_of_a": 0.1414018875620631,
+          "fraction_of_b": 0.5984700787284389,
+          "jaccard": 0.12914943089848668
+        },
+        "blind_positive_mapped__vs__blind_all_mapped": {
+          "n_a": 190991,
+          "n_b": 335965,
+          "n_overlap": 190991,
+          "fraction_of_a": 1.0,
+          "fraction_of_b": 0.5684848124060542,
+          "jaccard": 0.5684848124060542
+        }
+      },
+      "exact_drug_overlap": {
+        "biosnap_vs_mendeley": {
+          "n_a": 645,
+          "n_b": 1866,
+          "n_overlap": 329,
+          "fraction_of_a": 0.5100775193798449,
+          "fraction_of_b": 0.17631296891747053,
+          "jaccard": 0.15077910174152154
+        },
+        "biosnap_vs_drugbank": {
+          "n_a": 645,
+          "n_b": 4464,
+          "n_overlap": 347,
+          "fraction_of_a": 0.537984496124031,
+          "fraction_of_b": 0.07773297491039427,
+          "jaccard": 0.07286854262914742
+        },
+        "mendeley_vs_drugbank": {
+          "n_a": 1866,
+          "n_b": 4464,
+          "n_overlap": 1826,
+          "fraction_of_a": 0.9785637727759914,
+          "fraction_of_b": 0.4090501792114695,
+          "jaccard": 0.40541740674955595
+        },
+        "blind_unified_vs_biosnap": {
+          "n_a": 1699,
+          "n_b": 645,
+          "n_overlap": 326,
+          "fraction_of_a": 0.1918775750441436,
+          "fraction_of_b": 0.5054263565891473,
+          "jaccard": 0.16154608523290387
+        },
+        "blind_unified_vs_drugbank": {
+          "n_a": 1699,
+          "n_b": 4464,
+          "n_overlap": 1667,
+          "fraction_of_a": 0.9811653914067098,
+          "fraction_of_b": 0.3734318996415771,
+          "jaccard": 0.3707740213523132
+        },
+        "blind_unified_vs_mendeley": {
+          "n_a": 1699,
+          "n_b": 1866,
+          "n_overlap": 1686,
+          "fraction_of_a": 0.9923484402589758,
+          "fraction_of_b": 0.9035369774919614,
+          "jaccard": 0.8972857903139968
+        },
+        "blind_smiles_vs_biosnap_smiles": {
+          "n_a": 1706,
+          "n_b": 645,
+          "n_overlap": 326,
+          "fraction_of_a": 0.1910902696365768,
+          "fraction_of_b": 0.5054263565891473,
+          "jaccard": 0.16098765432098766
+        },
+        "blind_smiles_vs_mendeley_smiles": {
+          "n_a": 1706,
+          "n_b": 1858,
+          "n_overlap": 1687,
+          "fraction_of_a": 0.988862837045721,
+          "fraction_of_b": 0.9079655543595264,
+          "jaccard": 0.8987746403835908
+        },
+        "blind_smiles_vs_drugbank_smiles": {
+          "n_a": 1706,
+          "n_b": 3736,
+          "n_overlap": 1667,
+          "fraction_of_a": 0.9771395076201641,
+          "fraction_of_b": 0.44619914346895073,
+          "jaccard": 0.44158940397350993
+        },
+        "n_blind_smiles_valid": 1706
+      },
+      "blind_mapping": {
+        "n_rows": 337333,
+        "n_positive": 191402,
+        "n_negative": 145931,
+        "n_unique_drug_smiles_raw": 1706,
+        "n_unique_drug_smiles_valid": 1706,
+        "invalid_smiles_count": 0,
+        "n_unique_canonical_pairs": 337333,
+        "n_unique_positive_pairs": 191402,
+        "duplicate_pair_rows": 0,
+        "self_loop_rows": 0,
+        "rows_both_unified_mapped": 335965,
+        "n_unique_valid_drug_canonical_smiles": 1706
+      },
+      "blind_label_agreement": {
+        "note": "Exact pair match on unified indices (mapped blind rows only); unified label uses positive-wins aggregation across sources, biosnap_label preserves the original BioSNAP label.",
+        "blind_all_mapped_vs_unified_edges": {
+          "n_overlap": 235301,
+          "same_label": 189547,
+          "conflicts": 45754,
+          "blinded_positive_dataset_negative": 7,
+          "blinded_negative_dataset_positive": 45747
+        },
+        "blind_all_mapped_vs_biosnap_all": {
+          "n_overlap": 14182,
+          "same_label": 8348,
+          "conflicts": 5834,
+          "blinded_positive_biosnap_negative": 3978,
+          "blinded_negative_biosnap_positive": 1856
+        }
+      },
+      "definitions": {
+        "pair_identity": "undirected (min(id1,id2), max(id1,id2)); for cross-source SMILES sets: canonical RDKit SMILES unordered pair",
+        "drug_identity": "RDKit canonical SMILES when comparing across source ID namespaces; unified index otherwise",
+        "blind_coverage_caveat": "Blind rows map onto unified structures only where canonical SMILES overlap the resolved BioSNAP/DrugBank/Mendeley structure map; unresolved structures cannot participate in ID overlap."
+      }
+    },
+    "distribution_shift": {
+      "generated_at": "2026-12-26T09:14:04.832872+00:00",
+      "definitions": {
+        "degree_in_source_positive": "number of positive interaction pairs involving the drug within that source",
+        "degree_in_unified_positive": "number of unique unified-edge positive pairs involving the drug across all sources",
+        "blind_degree_in_blind_positive": "positive-pair degree computed on blind canonical SMILES"
+      },
+      "per_source_drug_level": {
+        "biosnap": {
+          "n_drugs": 645,
+          "n_drugs_with_smiles": 645,
+          "smiles_coverage": 1.0,
+          "n_with_targets": 213,
+          "targets_present_rate": 0.3302325581395349,
+          "targets_missing_rate": 0.6697674418604651,
+          "n_with_enzymes": 173,
+          "enzymes_present_rate": 0.2682170542635659,
+          "enzymes_missing_rate": 0.7317829457364341,
+          "n_with_description": 347,
+          "description_present_rate": 0.537984496124031,
+          "drug_type_counts": {
+            "small molecule": 348,
+            "unknown": 296,
+            "biotech": 1
+          },
+          "degree_in_source_positive": {
+            "n": 645,
+            "mean": 196.815503875969,
+            "std": 149.42414032919248,
+            "min": 1.0,
+            "p10": 28.0,
+            "p25": 69.0,
+            "median": 167.0,
+            "p75": 300.0,
+            "p90": 434.20000000000005,
+            "p95": 482.39999999999986,
+            "p99": 537.0,
+            "max": 599.0
+          },
+          "degree_in_unified_positive": {
+            "n": 645,
+            "mean": 825.2248062015503,
+            "std": 742.0439615919262,
+            "min": 1.0,
+            "p10": 60.400000000000006,
+            "p25": 159.0,
+            "median": 480.0,
+            "p75": 1495.0,
+            "p90": 1936.0000000000005,
+            "p95": 2133.0,
+            "p99": 2437.24,
+            "max": 2706.0
+          },
+          "all_degree": {
+            "n": 645,
+            "mean": 825.2248062015503,
+            "std": 742.0439615919262,
+            "min": 1.0,
+            "p10": 60.400000000000006,
+            "p25": 159.0,
+            "median": 480.0,
+            "p75": 1495.0,
+            "p90": 1936.0000000000005,
+            "p95": 2133.0,
+            "p99": 2437.24,
+            "max": 2706.0
+          }
+        },
+        "mendeley": {
+          "n_drugs": 1866,
+          "n_drugs_with_smiles": 1858,
+          "smiles_coverage": 0.9957127545551983,
+          "n_with_targets": 1252,
+          "targets_present_rate": 0.6709539121114684,
+          "targets_missing_rate": 0.3290460878885316,
+          "n_with_enzymes": 875,
+          "enzymes_present_rate": 0.46891747052518756,
+          "enzymes_missing_rate": 0.5310825294748125,
+          "n_with_description": 1859,
+          "description_present_rate": 0.9962486602357985,
+          "drug_type_counts": {
+            "small molecule": 1858,
+            "biotech": 8
+          },
+          "degree_in_source_positive": {
+            "n": 1866,
+            "mean": 237.77813504823152,
+            "std": 211.1369139565774,
+            "min": 1.0,
+            "p10": 8.0,
+            "p25": 50.25,
+            "median": 185.0,
+            "p75": 376.75,
+            "p90": 528.5,
+            "p95": 665.0,
+            "p99": 811.0499999999997,
+            "max": 1027.0
+          },
+          "degree_in_unified_positive": {
+            "n": 1866,
+            "mean": 979.3451232583066,
+            "std": 594.4763940988241,
+            "min": 1.0,
+            "p10": 123.0,
+            "p25": 496.75,
+            "median": 966.5,
+            "p75": 1415.0,
+            "p90": 1768.0,
+            "p95": 1966.75,
+            "p99": 2324.0999999999995,
+            "max": 2706.0
+          },
+          "all_degree": {
+            "n": 1866,
+            "mean": 979.3451232583066,
+            "std": 594.4763940988241,
+            "min": 1.0,
+            "p10": 123.0,
+            "p25": 496.75,
+            "median": 966.5,
+            "p75": 1415.0,
+            "p90": 1768.0,
+            "p95": 1966.75,
+            "p99": 2324.0999999999995,
+            "max": 2706.0
+          }
+        },
+        "drugbank": {
+          "n_drugs": 4464,
+          "n_drugs_with_smiles": 3765,
+          "smiles_coverage": 0.8434139784946236,
+          "n_with_targets": 2345,
+          "targets_present_rate": 0.5253136200716846,
+          "targets_missing_rate": 0.4746863799283154,
+          "n_with_enzymes": 1376,
+          "enzymes_present_rate": 0.30824372759856633,
+          "enzymes_missing_rate": 0.6917562724014337,
+          "n_with_description": 4016,
+          "description_present_rate": 0.899641577060932,
+          "drug_type_counts": {
+            "small molecule": 3766,
+            "biotech": 698
+          },
+          "degree_in_source_positive": {
+            "n": 4464,
+            "mean": 637.0698924731183,
+            "std": 535.7987079302279,
+            "min": 1.0,
+            "p10": 36.0,
+            "p25": 127.0,
+            "median": 587.5,
+            "p75": 974.25,
+            "p90": 1400.0,
+            "p95": 1641.5499999999984,
+            "p99": 2008.8499999999995,
+            "max": 2502.0
+          },
+          "degree_in_unified_positive": {
+            "n": 4464,
+            "mean": 664.8075716845879,
+            "std": 558.591598048531,
+            "min": 1.0,
+            "p10": 36.0,
+            "p25": 148.0,
+            "median": 603.0,
+            "p75": 1009.25,
+            "p90": 1459.0,
+            "p95": 1727.0,
+            "p99": 2164.37,
+            "max": 2706.0
+          },
+          "all_degree": {
+            "n": 4464,
+            "mean": 664.8075716845879,
+            "std": 558.591598048531,
+            "min": 1.0,
+            "p10": 36.0,
+            "p25": 148.0,
+            "median": 603.0,
+            "p75": 1009.25,
+            "p90": 1459.0,
+            "p95": 1727.0,
+            "p99": 2164.37,
+            "max": 2706.0
+          }
+        },
+        "blind": {
+          "n_drugs_valid_smiles": 1706,
+          "n_drugs_mapped_to_unified": 1699,
+          "smiles_coverage_by_construction": 1.0,
+          "degree_in_blind_positive": {
+            "n": 1706,
+            "mean": 224.3868698710434,
+            "std": 195.46515097013562,
+            "min": 1.0,
+            "p10": 7.5,
+            "p25": 58.0,
+            "median": 182.0,
+            "p75": 351.0,
+            "p90": 501.5,
+            "p95": 613.25,
+            "p99": 754.95,
+            "max": 913.0
+          },
+          "degree_in_unified_positive_for_mapped": {
+            "n": 1699,
+            "mean": 1009.6468510888758,
+            "std": 589.0794606950278,
+            "min": 1.0,
+            "p10": 156.0,
+            "p25": 562.5,
+            "median": 995.0,
+            "p75": 1431.5,
+            "p90": 1777.0,
+            "p95": 1973.2999999999997,
+            "p99": 2380.02,
+            "max": 2706.0
+          },
+          "targets_present_rate_for_mapped": 0.6827545615067687,
+          "targets_missing_rate_for_mapped": 0.3172454384932313,
+          "enzymes_present_rate_for_mapped": 0.47969393761035906,
+          "enzymes_missing_rate_for_mapped": 0.5203060623896409,
+          "has_smiles_coverage_for_mapped": 1.0
+        }
+      },
+      "statistical_tests_vs_biosnap": {
+        "mendeley_vs_biosnap": {
+          "degree_ks_2samp": {
+            "statistic": 0.10626885017074204,
+            "p_value": 3.5856910845818125e-05
+          },
+          "degree_mannwhitneyu": {
+            "statistic": 572069.0,
+            "p_value": 0.061184926587240424
+          },
+          "has_smiles_chi2": {
+            "a_rate": 0.9957127545551983,
+            "b_rate": 1.0,
+            "rate_difference_a_minus_b": -0.004287245444801746,
+            "test": "chi2_contingency(correction=False)",
+            "statistic": 2.7741115805727663,
+            "p_value": 0.09579979925197886,
+            "table_[[a_success,a_fail],[b_success,b_fail]]": [
+              [
+                1858,
+                8
+              ],
+              [
+                645,
+                0
+              ]
+            ]
+          },
+          "has_targets_chi2": {
+            "a_rate": 0.6709539121114684,
+            "b_rate": 0.3302325581395349,
+            "rate_difference_a_minus_b": 0.3407213539719335,
+            "test": "chi2_contingency(correction=False)",
+            "statistic": 228.9535929729838,
+            "p_value": 1.0082047109495472e-51,
+            "table_[[a_success,a_fail],[b_success,b_fail]]": [
+              [
+                1252,
+                614
+              ],
+              [
+                213,
+                432
+              ]
+            ]
+          },
+          "has_enzymes_chi2": {
+            "a_rate": 0.46891747052518756,
+            "b_rate": 0.2682170542635659,
+            "rate_difference_a_minus_b": 0.20070041626162166,
+            "test": "chi2_contingency(correction=False)",
+            "statistic": 79.39789790808868,
+            "p_value": 5.078010984748813e-19,
+            "table_[[a_success,a_fail],[b_success,b_fail]]": [
+              [
+                875,
+                991
+              ],
+              [
+                173,
+                472
+              ]
+            ]
+          }
+        },
+        "drugbank_vs_biosnap": {
+          "degree_ks_2samp": {
+            "statistic": 0.502346419938318,
+            "p_value": 4.096638697756632e-131
+          },
+          "degree_mannwhitneyu": {
+            "statistic": 777268.5,
+            "p_value": 8.211620749173894e-80
+          },
+          "has_smiles_chi2": {
+            "a_rate": 0.8434139784946236,
+            "b_rate": 1.0,
+            "rate_difference_a_minus_b": -0.15658602150537637,
+            "test": "chi2_contingency(correction=False)",
+            "statistic": 117.00650784507351,
+            "p_value": 2.8612719685167496e-27,
+            "table_[[a_success,a_fail],[b_success,b_fail]]": [
+              [
+                3765,
+                699
+              ],
+              [
+                645,
+                0
+              ]
+            ]
+          },
+          "has_targets_chi2": {
+            "a_rate": 0.5253136200716846,
+            "b_rate": 0.3302325581395349,
+            "rate_difference_a_minus_b": 0.1950810619321497,
+            "test": "chi2_contingency(correction=False)",
+            "statistic": 85.79046594025107,
+            "p_value": 2.000483506047563e-20,
+            "table_[[a_success,a_fail],[b_success,b_fail]]": [
+              [
+                2345,
+                2119
+              ],
+              [
+                213,
+                432
+              ]
+            ]
+          },
+          "has_enzymes_chi2": {
+            "a_rate": 0.30824372759856633,
+            "b_rate": 0.2682170542635659,
+            "rate_difference_a_minus_b": 0.04002667333500043,
+            "test": "chi2_contingency(correction=False)",
+            "statistic": 4.2738313580070635,
+            "p_value": 0.03870356963197786,
+            "table_[[a_success,a_fail],[b_success,b_fail]]": [
+              [
+                1376,
+                3088
+              ],
+              [
+                173,
+                472
+              ]
+            ]
+          }
+        },
+        "blind_mapped_vs_biosnap": {
+          "degree_ks_2samp_on_unified_degree": {
+            "statistic": 0.7487331809409091,
+            "p_value": 3.705208993644927e-259
+          },
+          "has_targets_chi2": {
+            "a_rate": 0.6827545615067687,
+            "b_rate": 0.3302325581395349,
+            "rate_difference_a_minus_b": 0.3525220033672338,
+            "test": "chi2_contingency(correction=False)",
+            "statistic": 239.43817451758213,
+            "p_value": 5.214457629838698e-54,
+            "table_[[a_success,a_fail],[b_success,b_fail]]": [
+              [
+                1160,
+                539
+              ],
+              [
+                213,
+                432
+              ]
+            ]
+          },
+          "has_enzymes_chi2": {
+            "a_rate": 0.47969393761035906,
+            "b_rate": 0.2682170542635659,
+            "rate_difference_a_minus_b": 0.21147688334679315,
+            "test": "chi2_contingency(correction=False)",
+            "statistic": 85.74718459402399,
+            "p_value": 2.0447516185195462e-20,
+            "table_[[a_success,a_fail],[b_success,b_fail]]": [
+              [
+                815,
+                884
+              ],
+              [
+                173,
+                472
+              ]
+            ]
+          },
+          "has_smiles_chi2": {
+            "a_rate": 1.0,
+            "b_rate": 1.0,
+            "test": "chi2_contingency",
+            "statistic": null,
+            "p_value": null,
+            "rate_difference_a_minus_b": null,
+            "note": "degenerate table"
+          }
+        }
+      }
+    },
+    "domain_classifier": {
+      "generated_at": "2026-12-26T09:14:11.321066+00:00",
+      "model": "StandardScaler+LogisticRegression(class_weight=balanced), 5-fold stratified CV",
+      "drug_level_classifiers": {
+        "drugbank_vs_biosnap": {
+          "n": 4415,
+          "class_counts": {
+            "0": 298,
+            "1": 4117
+          },
+          "cv_folds": 5,
+          "cv_auroc": 0.9986852679917775,
+          "cv_auprc": 0.9998941527464923,
+          "cv_accuracy": 0.9995469988674972,
+          "cv_f1": 0.9997571636716853,
+          "cv_precision": 0.9995144452537024,
+          "cv_recall": 1.0,
+          "feature_coefficients_standardized": {
+            "is_small_molecule": 4.523228880291088,
+            "is_biotech": 3.6668604204099813,
+            "has_targets": -1.4337249686400673,
+            "has_enzymes": 1.3178328319939332,
+            "has_smiles": -1.2322548308689758,
+            "has_description": 0.7840709070809382,
+            "log1p_unified_positive_degree": 0.21324565342893442
+          },
+          "feature_names": [
+            "log1p_unified_positive_degree",
+            "has_smiles",
+            "has_targets",
+            "has_enzymes",
+            "has_description",
+            "is_small_molecule",
+            "is_biotech"
+          ],
+          "model": "StandardScaler+LogisticRegression(class_weight=balanced)",
+          "caveat": "Pair-level CV splits are not drug-grouped; shared drugs make pair-level separation optimistic and quantify distribution difference rather than generalization."
+        },
+        "mendeley_vs_biosnap": {
+          "n": 1853,
+          "class_counts": {
+            "0": 316,
+            "1": 1537
+          },
+          "cv_folds": 5,
+          "cv_auroc": 0.9709620500234717,
+          "cv_auprc": 0.986184115817121,
+          "cv_accuracy": 0.9827307069616837,
+          "cv_f1": 0.9896103896103896,
+          "cv_precision": 0.9876863253402463,
+          "cv_recall": 0.9915419648666233,
+          "feature_coefficients_standardized": {
+            "is_small_molecule": 2.3478158220992813,
+            "has_description": 1.3186730613987965,
+            "has_enzymes": 0.5284776814552974,
+            "has_targets": -0.39700290504042257,
+            "is_biotech": 0.2885648370122559,
+            "has_smiles": -0.23433257779749977,
+            "log1p_unified_positive_degree": 0.05068998926298477
+          },
+          "feature_names": [
+            "log1p_unified_positive_degree",
+            "has_smiles",
+            "has_targets",
+            "has_enzymes",
+            "has_description",
+            "is_small_molecule",
+            "is_biotech"
+          ],
+          "model": "StandardScaler+LogisticRegression(class_weight=balanced)",
+          "caveat": "Pair-level CV splits are not drug-grouped; shared drugs make pair-level separation optimistic and quantify distribution difference rather than generalization."
+        },
+        "biosnap_vs_other_db": {
+          "n": 4451,
+          "class_counts": {
+            "0": 296,
+            "1": 4155
+          },
+          "cv_folds": 5,
+          "cv_auroc": 1.0,
+          "cv_auprc": 1.0,
+          "cv_accuracy": 1.0,
+          "cv_f1": 1.0,
+          "cv_precision": 1.0,
+          "cv_recall": 1.0,
+          "feature_coefficients_standardized": {
+            "is_small_molecule": 4.759817850825812,
+            "is_biotech": 2.720801790700635,
+            "has_description": 1.3640215072859496,
+            "has_smiles": -1.0573133767807508,
+            "has_targets": 0.3861783415412494,
+            "has_enzymes": 0.15493830815934567,
+            "log1p_unified_positive_degree": 0.028970342734062855
+          },
+          "feature_names": [
+            "log1p_unified_positive_degree",
+            "has_smiles",
+            "has_targets",
+            "has_enzymes",
+            "has_description",
+            "is_small_molecule",
+            "is_biotech"
+          ],
+          "model": "StandardScaler+LogisticRegression(class_weight=balanced)",
+          "caveat": "Pair-level CV splits are not drug-grouped; shared drugs make pair-level separation optimistic and quantify distribution difference rather than generalization."
+        }
+      },
+      "pair_level_classifiers": {
+        "pair_drugbank_vs_biosnap": {
+          "n": 60000,
+          "class_counts": {
+            "0": 30000,
+            "1": 30000
+          },
+          "cv_folds": 5,
+          "cv_auroc": 0.815594688888889,
+          "cv_auprc": 0.7989633665675734,
+          "cv_accuracy": 0.7548333333333334,
+          "cv_f1": 0.7568595041322314,
+          "cv_precision": 0.750655737704918,
+          "cv_recall": 0.7631666666666667,
+          "feature_coefficients_standardized": {
+            "mean_has_smiles": -3.097636753430317,
+            "min_log1p_degree": 0.8632450838105229,
+            "max_has_targets": 0.5192934647843398,
+            "min_has_targets": 0.3668909290056513,
+            "max_log1p_degree": -0.1811748890169222,
+            "max_has_enzymes": -0.1713422655957253,
+            "min_has_enzymes": 0.0488651776685576
+          },
+          "feature_names": [
+            "min_log1p_degree",
+            "max_log1p_degree",
+            "mean_has_smiles",
+            "min_has_targets",
+            "max_has_targets",
+            "min_has_enzymes",
+            "max_has_enzymes"
+          ],
+          "model": "StandardScaler+LogisticRegression(class_weight=balanced)",
+          "caveat": "Pair-level CV splits are not drug-grouped; shared drugs make pair-level separation optimistic and quantify distribution difference rather than generalization."
+        },
+        "pair_mendeley_vs_biosnap": {
+          "n": 60000,
+          "class_counts": {
+            "0": 30000,
+            "1": 30000
+          },
+          "cv_folds": 5,
+          "cv_auroc": 0.831354016111111,
+          "cv_auprc": 0.7634581082878826,
+          "cv_accuracy": 0.7782666666666667,
+          "cv_f1": 0.7839417955047421,
+          "cv_precision": 0.7643780086141373,
+          "cv_recall": 0.8045333333333333,
+          "feature_coefficients_standardized": {
+            "min_log1p_degree": 1.0490687788243604,
+            "min_has_targets": 0.6303288661750337,
+            "max_has_targets": 0.6063915112633749,
+            "mean_has_smiles": -0.3379204198125692,
+            "max_has_enzymes": -0.20480837504563,
+            "min_has_enzymes": -0.028239232387930486,
+            "max_log1p_degree": 0.02818461875760854
+          },
+          "feature_names": [
+            "min_log1p_degree",
+            "max_log1p_degree",
+            "mean_has_smiles",
+            "min_has_targets",
+            "max_has_targets",
+            "min_has_enzymes",
+            "max_has_enzymes"
+          ],
+          "model": "StandardScaler+LogisticRegression(class_weight=balanced)",
+          "caveat": "Pair-level CV splits are not drug-grouped; shared drugs make pair-level separation optimistic and quantify distribution difference rather than generalization."
+        },
+        "pair_blind_mapped_positive_vs_biosnap_positive": {
+          "n": 60000,
+          "class_counts": {
+            "0": 30000,
+            "1": 30000
+          },
+          "cv_folds": 5,
+          "cv_auroc": 0.8318924294444445,
+          "cv_auprc": 0.7618406454809069,
+          "cv_accuracy": 0.7801,
+          "cv_f1": 0.7868153174987882,
+          "cv_precision": 0.7634995296331138,
+          "cv_recall": 0.8116,
+          "feature_coefficients_standardized": {
+            "min_log1p_degree": 1.0926077034016028,
+            "max_has_targets": 0.6511100173492749,
+            "min_has_targets": 0.6287908441113748,
+            "max_has_enzymes": -0.2411571070701947,
+            "min_has_enzymes": -0.060817065084252095,
+            "max_log1p_degree": 0.02176507285556081,
+            "mean_has_smiles": 0.0
+          },
+          "feature_names": [
+            "min_log1p_degree",
+            "max_log1p_degree",
+            "mean_has_smiles",
+            "min_has_targets",
+            "max_has_targets",
+            "min_has_enzymes",
+            "max_has_enzymes"
+          ],
+          "model": "StandardScaler+LogisticRegression(class_weight=balanced)",
+          "caveat": "Pair-level CV splits are not drug-grouped; shared drugs make pair-level separation optimistic and quantify distribution difference rather than generalization."
+        }
+      },
+      "interpretation": "Source classification AUC substantially above 0.5 is evidence of covariate/distribution shift between BioSNAP and external DDI sources across degree, structure availability, and target/enzyme missingness features."
+    },
+    "frozen_eval_and_calibration": {
+      "generated_at": "2026-12-26T09:14:19.623431+00:00",
+      "checkpoint": "checkpoints\\model.pt",
+      "checkpoint_threshold": 0.36,
+      "calibration": {
+        "fit_source": "biosnap_warm_val (frozen model.pt predictions)",
+        "platt_scaling": {
+          "a": 0.8570848492577405,
+          "b": -0.15183835022625444,
+          "nll": 0.26754343153121946,
+          "success": true,
+          "raw_threshold_equivalent_for_0.5": 0.5441737123275384
+        },
+        "temperature_scaling": {
+          "temperature": 1.1577985658339112,
+          "nll": 0.2685138989289907,
+          "success": true,
+          "raw_threshold_equivalent_for_0.5": 0.5
+        },
+        "what_is_compared": "The existing 0.36 raw-score threshold is compared with the raw-score cutoff equivalent to a calibrated probability threshold of 0.5 after Platt scaling and temperature scaling. Calibration is monotone, so AUROC/AUPRC are unchanged; F1/precision/recall/Brier/ECE change."
+      },
+      "biosnap_warm_val": {
+        "n": 9167,
+        "pos_rate": 0.4978728046252864,
+        "raw_0.36": {
+          "n": 9167,
+          "pos_rate": 0.4978728046252864,
+          "threshold": 0.36,
+          "auroc": 0.9553766234458608,
+          "auprc": 0.959113073597468,
+          "f1": 0.8769953051643192,
+          "precision": 0.8370842461661023,
+          "recall": 0.9209027169149868,
+          "accuracy": 0.8713864950365441,
+          "brier": 0.08508624960641042,
+          "nll": 0.270761124505133
+        },
+        "platt": {
+          "n": 9167,
+          "pos_rate": 0.4978728046252864,
+          "threshold": 0.5,
+          "auroc": 0.9553766234458608,
+          "auprc": 0.959113073597468,
+          "f1": 0.8787307222900255,
+          "precision": 0.890087660148348,
+          "recall": 0.8676599474145487,
+          "accuracy": 0.8807679720737428,
+          "brier": 0.08451818054655977,
+          "nll": 0.26754343153121946
+        },
+        "temperature": {
+          "n": 9167,
+          "pos_rate": 0.4978728046252864,
+          "threshold": 0.5,
+          "auroc": 0.9553766234458608,
+          "auprc": 0.959113073597468,
+          "f1": 0.8795536593370529,
+          "precision": 0.8783045663098099,
+          "recall": 0.880806310254163,
+          "accuracy": 0.8798952765353987,
+          "brier": 0.08479892061665609,
+          "nll": 0.2685138989289907
+        }
+      },
+      "biosnap_cold_test": {
+        "n": 26980,
+        "pos_rate": 0.5121200889547813,
+        "thresholds": {
+          "existing_raw_0.36": 0.36,
+          "platt_raw_equivalent_for_calibrated_0.5": 0.5441737123275384,
+          "temperature_raw_equivalent_for_calibrated_0.5": 0.5
+        },
+        "calibration_params": {
+          "platt": {
+            "a": 0.8570848492577405,
+            "b": -0.15183835022625444,
+            "nll": 0.26754343153121946,
+            "success": true
+          },
+          "temperature": {
+            "temperature": 1.1577985658339112,
+            "nll": 0.2685138989289907,
+            "success": true
+          },
+          "fit_source": "biosnap_warm_val_logits"
+        },
+        "metrics_raw_at_existing_0.36": {
+          "n": 26980,
+          "pos_rate": 0.5121200889547813,
+          "threshold": 0.36,
+          "auroc": 0.817611441436846,
+          "auprc": 0.8217377492448008,
+          "f1": 0.7423773751657092,
+          "precision": 0.7556788364944899,
+          "recall": 0.7295360787435767,
+          "accuracy": 0.7406968124536694,
+          "brier": 0.19683033533747238,
+          "nll": 0.714266713449801
+        },
+        "metrics_calibrated_platt_at_0.5": {
+          "n": 26980,
+          "pos_rate": 0.5121200889547813,
+          "threshold": 0.5,
+          "auroc": 0.817611441436846,
+          "auprc": 0.8217377492448008,
+          "f1": 0.7125114811708798,
+          "precision": 0.7948146828225232,
+          "recall": 0.6456539046102627,
+          "accuracy": 0.7331727205337287,
+          "brier": 0.1944742736461168,
+          "nll": 0.6652882183394185
+        },
+        "metrics_raw_at_platt_equivalent_threshold": {
+          "n": 26980,
+          "pos_rate": 0.5121200889547813,
+          "threshold": 0.5441737123275384,
+          "auroc": 0.817611441436846,
+          "auprc": 0.8217377492448008,
+          "f1": 0.7125114811708798,
+          "precision": 0.7948146828225232,
+          "recall": 0.6456539046102627,
+          "accuracy": 0.7331727205337287,
+          "brier": 0.19683033533747238,
+          "nll": 0.714266713449801
+        },
+        "metrics_calibrated_temperature_at_0.5": {
+          "n": 26980,
+          "pos_rate": 0.5121200889547813,
+          "threshold": 0.5,
+          "auroc": 0.817611441436846,
+          "auprc": 0.8217377492448008,
+          "f1": 0.7216624191335033,
+          "precision": 0.7873887748117727,
+          "recall": 0.6660635449084461,
+          "accuracy": 0.7368791697553744,
+          "brier": 0.19198528694743466,
+          "nll": 0.6584296728485662
+        },
+        "metrics_raw_at_temperature_equivalent_threshold": {
+          "n": 26980,
+          "pos_rate": 0.5121200889547813,
+          "threshold": 0.5,
+          "auroc": 0.817611441436846,
+          "auprc": 0.8217377492448008,
+          "f1": 0.7216624191335033,
+          "precision": 0.7873887748117727,
+          "recall": 0.6660635449084461,
+          "accuracy": 0.7368791697553744,
+          "brier": 0.19683033533747238,
+          "nll": 0.714266713449801
+        },
+        "calibration_error": {
+          "raw": {
+            "brier": 0.19683033533747238,
+            "ece_10bin": 0.13744614748072628
+          },
+          "platt": {
+            "brier": 0.1944742736461168,
+            "ece_10bin": 0.129507157633537
+          },
+          "temperature": {
+            "brier": 0.19198528694743466,
+            "ece_10bin": 0.12136534902434372
+          }
+        },
+        "bootstrap": {
+          "n_boot": 500,
+          "point": {
+            "auroc": 0.817611441436846,
+            "auprc": 0.8217377492448008,
+            "f1@raw_0.36": 0.7423773751657092,
+            "precision@raw_0.36": 0.7556788364944899,
+            "recall@raw_0.36": 0.7295360787435767,
+            "accuracy@raw_0.36": 0.7406968124536694,
+            "f1@platt_equiv": 0.7125114811708798,
+            "precision@platt_equiv": 0.7948146828225232,
+            "recall@platt_equiv": 0.6456539046102627,
+            "accuracy@platt_equiv": 0.7331727205337287,
+            "f1@temperature_equiv": 0.7216624191335033,
+            "precision@temperature_equiv": 0.7873887748117727,
+            "recall@temperature_equiv": 0.6660635449084461,
+            "accuracy@temperature_equiv": 0.7368791697553744
+          },
+          "ci95": {
+            "auroc": {
+              "point": 0.817611441436846,
+              "ci_lower": 0.8128435299151408,
+              "ci_upper": 0.8230859220571901,
+              "bootstrap_mean": 0.8176638656176506
+            },
+            "auprc": {
+              "point": 0.8217377492448008,
+              "ci_lower": 0.8165426033392273,
+              "ci_upper": 0.8274458167496973,
+              "bootstrap_mean": 0.821885851212513
+            },
+            "f1@raw_0.36": {
+              "point": 0.7423773751657092,
+              "ci_lower": 0.7364294565655571,
+              "ci_upper": 0.7478625348365278,
+              "bootstrap_mean": 0.7424975040456994
+            },
+            "precision@raw_0.36": {
+              "point": 0.7556788364944899,
+              "ci_lower": 0.7501666696698914,
+              "ci_upper": 0.7615144285139905,
+              "bootstrap_mean": 0.7558590370480256
+            },
+            "recall@raw_0.36": {
+              "point": 0.7295360787435767,
+              "ci_lower": 0.7213541289715568,
+              "ci_upper": 0.736529275530144,
+              "bootstrap_mean": 0.7296104798436709
+            },
+            "accuracy@raw_0.36": {
+              "point": 0.7406968124536694,
+              "ci_lower": 0.735544848035582,
+              "ci_upper": 0.7457570422535211,
+              "bootstrap_mean": 0.7408366197183098
+            },
+            "f1@platt_equiv": {
+              "point": 0.7125114811708798,
+              "ci_lower": 0.7065407580773236,
+              "ci_upper": 0.7189950797371604,
+              "bootstrap_mean": 0.7126440198085708
+            },
+            "precision@platt_equiv": {
+              "point": 0.7948146828225232,
+              "ci_lower": 0.7887026014054138,
+              "ci_upper": 0.8014210895314298,
+              "bootstrap_mean": 0.7950660618120966
+            },
+            "recall@platt_equiv": {
+              "point": 0.6456539046102627,
+              "ci_lower": 0.6380165737859159,
+              "ci_upper": 0.653839473112832,
+              "bootstrap_mean": 0.6457177390171528
+            },
+            "accuracy@platt_equiv": {
+              "point": 0.7331727205337287,
+              "ci_lower": 0.7280578206078576,
+              "ci_upper": 0.7385915492957746,
+              "bootstrap_mean": 0.7333251297257227
+            },
+            "f1@temperature_equiv": {
+              "point": 0.7216624191335033,
+              "ci_lower": 0.715825407951605,
+              "ci_upper": 0.7278334358875801,
+              "bootstrap_mean": 0.7217981930776165
+            },
+            "precision@temperature_equiv": {
+              "point": 0.7873887748117727,
+              "ci_lower": 0.7816718047091168,
+              "ci_upper": 0.794075085670222,
+              "bootstrap_mean": 0.7876098793215999
+            },
+            "recall@temperature_equiv": {
+              "point": 0.6660635449084461,
+              "ci_lower": 0.658753709198813,
+              "ci_upper": 0.6741351233987117,
+              "bootstrap_mean": 0.6661480784540782
+            },
+            "accuracy@temperature_equiv": {
+              "point": 0.7368791697553744,
+              "ci_lower": 0.7320042624166049,
+              "ci_upper": 0.7425129725722758,
+              "bootstrap_mean": 0.7370290585618977
+            }
+          }
+        }
+      },
+      "biosnap_warm_test": {
+        "n": 9170,
+        "pos_rate": 0.49781897491821153,
+        "thresholds": {
+          "existing_raw_0.36": 0.36,
+          "platt_raw_equivalent_for_calibrated_0.5": 0.5441737123275384,
+          "temperature_raw_equivalent_for_calibrated_0.5": 0.5
+        },
+        "calibration_params": {
+          "platt": {
+            "a": 0.8570848492577405,
+            "b": -0.15183835022625444,
+            "nll": 0.26754343153121946,
+            "success": true
+          },
+          "temperature": {
+            "temperature": 1.1577985658339112,
+            "nll": 0.2685138989289907,
+            "success": true
+          },
+          "fit_source": "biosnap_warm_val_logits"
+        },
+        "metrics_raw_at_existing_0.36": {
+          "n": 9170,
+          "pos_rate": 0.49781897491821153,
+          "threshold": 0.36,
+          "auroc": 0.954996010099028,
+          "auprc": 0.9586522124887497,
+          "f1": 0.875578947368421,
+          "precision": 0.8427558257345491,
+          "recall": 0.9110624315443593,
+          "accuracy": 0.8711014176663031,
+          "brier": 0.08563249721606107,
+          "nll": 0.2713274589109756
+        },
+        "metrics_calibrated_platt_at_0.5": {
+          "n": 9170,
+          "pos_rate": 0.49781897491821153,
+          "threshold": 0.5,
+          "auroc": 0.954996010099028,
+          "auprc": 0.9586522124887497,
+          "f1": 0.8760053619302949,
+          "precision": 0.8937770686118076,
+          "recall": 0.8589266155531216,
+          "accuracy": 0.8789531079607416,
+          "brier": 0.08517645569993604,
+          "nll": 0.2687190745942514
+        },
+        "metrics_raw_at_platt_equivalent_threshold": {
+          "n": 9170,
+          "pos_rate": 0.49781897491821153,
+          "threshold": 0.5441737123275384,
+          "auroc": 0.954996010099028,
+          "auprc": 0.9586522124887497,
+          "f1": 0.8760053619302949,
+          "precision": 0.8937770686118076,
+          "recall": 0.8589266155531216,
+          "accuracy": 0.8789531079607416,
+          "brier": 0.08563249721606107,
+          "nll": 0.2713274589109756
+        },
+        "metrics_calibrated_temperature_at_0.5": {
+          "n": 9170,
+          "pos_rate": 0.49781897491821153,
+          "threshold": 0.5,
+          "auroc": 0.954996010099028,
+          "auprc": 0.9586522124887497,
+          "f1": 0.8754268091199471,
+          "precision": 0.8803721754541427,
+          "recall": 0.8705366922234392,
+          "accuracy": 0.8766630316248637,
+          "brier": 0.0851536710555711,
+          "nll": 0.2687742811370982
+        },
+        "metrics_raw_at_temperature_equivalent_threshold": {
+          "n": 9170,
+          "pos_rate": 0.49781897491821153,
+          "threshold": 0.5,
+          "auroc": 0.954996010099028,
+          "auprc": 0.9586522124887497,
+          "f1": 0.8754268091199471,
+          "precision": 0.8803721754541427,
+          "recall": 0.8705366922234392,
+          "accuracy": 0.8766630316248637,
+          "brier": 0.08563249721606107,
+          "nll": 0.2713274589109756
+        },
+        "calibration_error": {
+          "raw": {
+            "brier": 0.08563249721606107,
+            "ece_10bin": 0.01904646147934765
+          },
+          "platt": {
+            "brier": 0.08517645569993604,
+            "ece_10bin": 0.008306876853763545
+          },
+          "temperature": {
+            "brier": 0.0851536710555711,
+            "ece_10bin": 0.00934236969429831
+          }
+        },
+        "bootstrap": {
+          "n_boot": 500,
+          "point": {
+            "auroc": 0.954996010099028,
+            "auprc": 0.9586522124887497,
+            "f1@raw_0.36": 0.875578947368421,
+            "precision@raw_0.36": 0.8427558257345491,
+            "recall@raw_0.36": 0.9110624315443593,
+            "accuracy@raw_0.36": 0.8711014176663031,
+            "f1@platt_equiv": 0.8760053619302949,
+            "precision@platt_equiv": 0.8937770686118076,
+            "recall@platt_equiv": 0.8589266155531216,
+            "accuracy@platt_equiv": 0.8789531079607416,
+            "f1@temperature_equiv": 0.8754268091199471,
+            "precision@temperature_equiv": 0.8803721754541427,
+            "recall@temperature_equiv": 0.8705366922234392,
+            "accuracy@temperature_equiv": 0.8766630316248637
+          },
+          "ci95": {
+            "auroc": {
+              "point": 0.954996010099028,
+              "ci_lower": 0.9514218187526534,
+              "ci_upper": 0.9586329505169033,
+              "bootstrap_mean": 0.9550019758988575
+            },
+            "auprc": {
+              "point": 0.9586522124887497,
+              "ci_lower": 0.9553691864116473,
+              "ci_upper": 0.9618855604845791,
+              "bootstrap_mean": 0.9586614828456496
+            },
+            "f1@raw_0.36": {
+              "point": 0.875578947368421,
+              "ci_lower": 0.8687959235236268,
+              "ci_upper": 0.8816277262586453,
+              "bootstrap_mean": 0.875699747963414
+            },
+            "precision@raw_0.36": {
+              "point": 0.8427558257345491,
+              "ci_lower": 0.8338990010726737,
+              "ci_upper": 0.8515602402943947,
+              "bootstrap_mean": 0.8429579792085213
+            },
+            "recall@raw_0.36": {
+              "point": 0.9110624315443593,
+              "ci_lower": 0.9025191675794085,
+              "ci_upper": 0.9191675794085432,
+              "bootstrap_mean": 0.9111084337349397
+            },
+            "accuracy@raw_0.36": {
+              "point": 0.8711014176663031,
+              "ci_lower": 0.8639040348964013,
+              "ci_upper": 0.877592693565976,
+              "bootstrap_mean": 0.8712362050163577
+            },
+            "f1@platt_equiv": {
+              "point": 0.8760053619302949,
+              "ci_lower": 0.8692492864090948,
+              "ci_upper": 0.882907105892984,
+              "bootstrap_mean": 0.8760886213979212
+            },
+            "precision@platt_equiv": {
+              "point": 0.8937770686118076,
+              "ci_lower": 0.8857578913599342,
+              "ci_upper": 0.9026511998388042,
+              "bootstrap_mean": 0.894060452618257
+            },
+            "recall@platt_equiv": {
+              "point": 0.8589266155531216,
+              "ci_lower": 0.8488499452354874,
+              "ci_upper": 0.8688992332968236,
+              "bootstrap_mean": 0.8588477546549836
+            },
+            "accuracy@platt_equiv": {
+              "point": 0.8789531079607416,
+              "ci_lower": 0.8726226826608506,
+              "ci_upper": 0.8858287895310796,
+              "bootstrap_mean": 0.8790615049073065
+            },
+            "f1@temperature_equiv": {
+              "point": 0.8754268091199471,
+              "ci_lower": 0.8686986567883009,
+              "ci_upper": 0.8822470579065119,
+              "bootstrap_mean": 0.8755626549353196
+            },
+            "precision@temperature_equiv": {
+              "point": 0.8803721754541427,
+              "ci_lower": 0.8723116145999895,
+              "ci_upper": 0.888645809910632,
+              "bootstrap_mean": 0.880737988613024
+            },
+            "recall@temperature_equiv": {
+              "point": 0.8705366922234392,
+              "ci_lower": 0.8606790799561884,
+              "ci_upper": 0.8801752464403066,
+              "bootstrap_mean": 0.8704705366922235
+            },
+            "accuracy@temperature_equiv": {
+              "point": 0.8766630316248637,
+              "ci_lower": 0.8702808069792802,
+              "ci_upper": 0.8833724100327154,
+              "bootstrap_mean": 0.8768287895310796
+            }
+          }
+        }
+      },
+      "blind_cross_db": {
+        "n": 337333,
+        "pos_rate": 0.5673977938713378,
+        "thresholds": {
+          "existing_raw_0.36": 0.36,
+          "platt_raw_equivalent_for_calibrated_0.5": 0.5441737123275384,
+          "temperature_raw_equivalent_for_calibrated_0.5": 0.5
+        },
+        "calibration_params": {
+          "platt": {
+            "a": 0.8570848492577405,
+            "b": -0.15183835022625444,
+            "nll": 0.26754343153121946,
+            "success": true
+          },
+          "temperature": {
+            "temperature": 1.1577985658339112,
+            "nll": 0.2685138989289907,
+            "success": true
+          },
+          "fit_source": "biosnap_warm_val_logits"
+        },
+        "metrics_raw_at_existing_0.36": {
+          "n": 337333,
+          "pos_rate": 0.5673977938713378,
+          "threshold": 0.36,
+          "auroc": 0.5337159227540687,
+          "auprc": 0.601929291252803,
+          "f1": 0.5670099200034523,
+          "precision": 0.5860373319060681,
+          "recall": 0.5491792144282713,
+          "accuracy": 0.5240963676841578,
+          "brier": 0.37309697875196324,
+          "nll": 1.531102101488441
+        },
+        "metrics_calibrated_platt_at_0.5": {
+          "n": 337333,
+          "pos_rate": 0.5673977938713378,
+          "threshold": 0.5,
+          "auroc": 0.5337159227540687,
+          "auprc": 0.601929291252803,
+          "f1": 0.49847649404336647,
+          "precision": 0.5996679693238915,
+          "recall": 0.42650547016227625,
+          "accuracy": 0.5130449733645982,
+          "brier": 0.3660655505834416,
+          "nll": 1.3797339010290515
+        },
+        "metrics_raw_at_platt_equivalent_threshold": {
+          "n": 337333,
+          "pos_rate": 0.5673977938713378,
+          "threshold": 0.5441737123275384,
+          "auroc": 0.5337159227540687,
+          "auprc": 0.601929291252803,
+          "f1": 0.49847649404336647,
+          "precision": 0.5996679693238915,
+          "recall": 0.42650547016227625,
+          "accuracy": 0.5130449733645982,
+          "brier": 0.37309697875196324,
+          "nll": 1.531102101488441
+        },
+        "metrics_calibrated_temperature_at_0.5": {
+          "n": 337333,
+          "pos_rate": 0.5673977938713378,
+          "threshold": 0.5,
+          "auroc": 0.5337159227540687,
+          "auprc": 0.601929291252803,
+          "f1": 0.5162220192410348,
+          "precision": 0.5969655815740017,
+          "recall": 0.4547183415011337,
+          "accuracy": 0.5164184944846784,
+          "brier": 0.3623254982915371,
+          "nll": 1.371109359102689
+        },
+        "metrics_raw_at_temperature_equivalent_threshold": {
+          "n": 337333,
+          "pos_rate": 0.5673977938713378,
+          "threshold": 0.5,
+          "auroc": 0.5337159227540687,
+          "auprc": 0.601929291252803,
+          "f1": 0.5162220192410348,
+          "precision": 0.5969655815740017,
+          "recall": 0.4547183415011337,
+          "accuracy": 0.5164184944846784,
+          "brier": 0.37309697875196324,
+          "nll": 1.531102101488441
+        },
+        "calibration_error": {
+          "raw": {
+            "brier": 0.37309697875196324,
+            "ece_10bin": 0.32202008084930245
+          },
+          "platt": {
+            "brier": 0.3660655505834416,
+            "ece_10bin": 0.3123771880742779
+          },
+          "temperature": {
+            "brier": 0.3623254982915371,
+            "ece_10bin": 0.3051890370575232
+          }
+        },
+        "bootstrap": {
+          "n_boot": 500,
+          "point": {
+            "auroc": 0.5337159227540687,
+            "auprc": 0.601929291252803,
+            "f1@raw_0.36": 0.5670099200034523,
+            "precision@raw_0.36": 0.5860373319060681,
+            "recall@raw_0.36": 0.5491792144282713,
+            "accuracy@raw_0.36": 0.5240963676841578,
+            "f1@platt_equiv": 0.49847649404336647,
+            "precision@platt_equiv": 0.5996679693238915,
+            "recall@platt_equiv": 0.42650547016227625,
+            "accuracy@platt_equiv": 0.5130449733645982,
+            "f1@temperature_equiv": 0.5162220192410348,
+            "precision@temperature_equiv": 0.5969655815740017,
+            "recall@temperature_equiv": 0.4547183415011337,
+            "accuracy@temperature_equiv": 0.5164184944846784
+          },
+          "ci95": {
+            "auroc": {
+              "point": 0.5337159227540687,
+              "ci_lower": 0.5317984628034923,
+              "ci_upper": 0.5354401351191026,
+              "bootstrap_mean": 0.5337454866418553
+            },
+            "auprc": {
+              "point": 0.601929291252803,
+              "ci_lower": 0.6002148627683792,
+              "ci_upper": 0.6035777608447573,
+              "bootstrap_mean": 0.6019654120119714
+            },
+            "f1@raw_0.36": {
+              "point": 0.5670099200034523,
+              "ci_lower": 0.565144326178415,
+              "ci_upper": 0.5687878817597882,
+              "bootstrap_mean": 0.5670087605398201
+            },
+            "precision@raw_0.36": {
+              "point": 0.5860373319060681,
+              "ci_lower": 0.5844850187184748,
+              "ci_upper": 0.5875331036110615,
+              "bootstrap_mean": 0.5860714075223148
+            },
+            "recall@raw_0.36": {
+              "point": 0.5491792144282713,
+              "ci_lower": 0.5466994858987889,
+              "ci_upper": 0.5513971902069988,
+              "bootstrap_mean": 0.5491477414029111
+            },
+            "accuracy@raw_0.36": {
+              "point": 0.5240963676841578,
+              "ci_lower": 0.52244132652305,
+              "ci_upper": 0.5257420708913744,
+              "bootstrap_mean": 0.5241220870771611
+            },
+            "f1@platt_equiv": {
+              "point": 0.49847649404336647,
+              "ci_lower": 0.49658200732604124,
+              "ci_upper": 0.5004486655047383,
+              "bootstrap_mean": 0.49846773298935926
+            },
+            "precision@platt_equiv": {
+              "point": 0.5996679693238915,
+              "ci_lower": 0.597836990974555,
+              "ci_upper": 0.6015369218218989,
+              "bootstrap_mean": 0.5996915740640164
+            },
+            "recall@platt_equiv": {
+              "point": 0.42650547016227625,
+              "ci_lower": 0.42442059121639275,
+              "ci_upper": 0.4286687181952122,
+              "bootstrap_mean": 0.42648141607715695
+            },
+            "accuracy@platt_equiv": {
+              "point": 0.5130449733645982,
+              "ci_lower": 0.5114351397580432,
+              "ci_upper": 0.5145689867282478,
+              "bootstrap_mean": 0.5130562796998811
+            },
+            "f1@temperature_equiv": {
+              "point": 0.5162220192410348,
+              "ci_lower": 0.5143745250321391,
+              "ci_upper": 0.5180209449272233,
+              "bootstrap_mean": 0.516202106981471
+            },
+            "precision@temperature_equiv": {
+              "point": 0.5969655815740017,
+              "ci_lower": 0.5950467449874951,
+              "ci_upper": 0.5985981542332006,
+              "bootstrap_mean": 0.596978352500118
+            },
+            "recall@temperature_equiv": {
+              "point": 0.4547183415011337,
+              "ci_lower": 0.45269367613713546,
+              "ci_upper": 0.4568575563473736,
+              "bootstrap_mean": 0.454680713890137
+            },
+            "accuracy@temperature_equiv": {
+              "point": 0.5164184944846784,
+              "ci_lower": 0.5148042883441584,
+              "ci_upper": 0.5178933724242811,
+              "bootstrap_mean": 0.5164207296647526
+            }
+          }
+        },
+        "blind_saved_npz": "results\\sir_review_suite\\cross_db_blind_probs.npz",
+        "alignment_verified_against_external_csv": true,
+        "blind_saved_npz_sha256": "f2a3ca0501417eb13a1c00ae368894f6cb15d4f41c8f6be0bdf2d707201c5f45",
+        "gat_only_ablation": {
+          "auroc": 0.5351119210382362,
+          "auprc": 0.6026478406146107
+        }
+      },
+      "split_protocol_evaluations": {
+        "random_split_biosnap_test_subset": {
+          "n": 12722,
+          "pos_rate": 0.5022009118063198,
+          "thresholds": {
+            "existing_raw_0.36": 0.36,
+            "platt_raw_equivalent_for_calibrated_0.5": 0.5441737123275384,
+            "temperature_raw_equivalent_for_calibrated_0.5": 0.5
+          },
+          "calibration_params": {
+            "platt": {
+              "a": 0.8570848492577405,
+              "b": -0.15183835022625444,
+              "nll": 0.26754343153121946,
+              "success": true
+            },
+            "temperature": {
+              "temperature": 1.1577985658339112,
+              "nll": 0.2685138989289907,
+              "success": true
+            },
+            "fit_source": "biosnap_warm_val_logits"
+          },
+          "metrics_raw_at_existing_0.36": {
+            "n": 12722,
+            "pos_rate": 0.5022009118063198,
+            "threshold": 0.36,
+            "auroc": 0.9219332177124167,
+            "auprc": 0.9258908566497549,
+            "f1": 0.8446932445722066,
+            "precision": 0.8174231332357248,
+            "recall": 0.8738456722491783,
+            "accuracy": 0.8386260022009118,
+            "brier": 0.11432982481347556,
+            "nll": 0.3874905271355665
+          },
+          "metrics_calibrated_platt_at_0.5": {
+            "n": 12722,
+            "pos_rate": 0.5022009118063198,
+            "threshold": 0.5,
+            "auroc": 0.9219332177124167,
+            "auprc": 0.9258908566497549,
+            "f1": 0.8372093023255814,
+            "precision": 0.8679435483870968,
+            "recall": 0.8085772421349194,
+            "accuracy": 0.8420845778965571,
+            "brier": 0.11340116933188917,
+            "nll": 0.3721384124710448
+          },
+          "metrics_raw_at_platt_equivalent_threshold": {
+            "n": 12722,
+            "pos_rate": 0.5022009118063198,
+            "threshold": 0.5441737123275384,
+            "auroc": 0.9219332177124167,
+            "auprc": 0.9258908566497549,
+            "f1": 0.8372093023255814,
+            "precision": 0.8679435483870968,
+            "recall": 0.8085772421349194,
+            "accuracy": 0.8420845778965571,
+            "brier": 0.11432982481347556,
+            "nll": 0.3874905271355665
+          },
+          "metrics_calibrated_temperature_at_0.5": {
+            "n": 12722,
+            "pos_rate": 0.5022009118063198,
+            "threshold": 0.5,
+            "auroc": 0.9219332177124167,
+            "auprc": 0.9258908566497549,
+            "f1": 0.8403575989782887,
+            "precision": 0.8574686431014823,
+            "recall": 0.8239161058068555,
+            "accuracy": 0.8427920138343028,
+            "brier": 0.11285306351837233,
+            "nll": 0.3710539699491508
+          },
+          "metrics_raw_at_temperature_equivalent_threshold": {
+            "n": 12722,
+            "pos_rate": 0.5022009118063198,
+            "threshold": 0.5,
+            "auroc": 0.9219332177124167,
+            "auprc": 0.9258908566497549,
+            "f1": 0.8403575989782887,
+            "precision": 0.8574686431014823,
+            "recall": 0.8239161058068555,
+            "accuracy": 0.8427920138343028,
+            "brier": 0.11432982481347556,
+            "nll": 0.3874905271355665
+          },
+          "calibration_error": {
+            "raw": {
+              "brier": 0.11432982481347556,
+              "ece_10bin": 0.04458022846542738
+            },
+            "platt": {
+              "brier": 0.11340116933188917,
+              "ece_10bin": 0.03644354777658341
+            },
+            "temperature": {
+              "brier": 0.11285306351837233,
+              "ece_10bin": 0.03047146909201854
+            }
+          },
+          "bootstrap": {
+            "n_boot": 200,
+            "point": {
+              "auroc": 0.9219332177124167,
+              "auprc": 0.9258908566497549,
+              "f1@raw_0.36": 0.8446932445722066,
+              "precision@raw_0.36": 0.8174231332357248,
+              "recall@raw_0.36": 0.8738456722491783,
+              "accuracy@raw_0.36": 0.8386260022009118,
+              "f1@platt_equiv": 0.8372093023255814,
+              "precision@platt_equiv": 0.8679435483870968,
+              "recall@platt_equiv": 0.8085772421349194,
+              "accuracy@platt_equiv": 0.8420845778965571,
+              "f1@temperature_equiv": 0.8403575989782887,
+              "precision@temperature_equiv": 0.8574686431014823,
+              "recall@temperature_equiv": 0.8239161058068555,
+              "accuracy@temperature_equiv": 0.8427920138343028
+            },
+            "ci95": {
+              "auroc": {
+                "point": 0.9219332177124167,
+                "ci_lower": 0.9172729310184139,
+                "ci_upper": 0.925862103928479,
+                "bootstrap_mean": 0.9217932317425311
+              },
+              "auprc": {
+                "point": 0.9258908566497549,
+                "ci_lower": 0.9214557399402132,
+                "ci_upper": 0.9302370714339832,
+                "bootstrap_mean": 0.9259558699459096
+              },
+              "f1@raw_0.36": {
+                "point": 0.8446932445722066,
+                "ci_lower": 0.838151802234152,
+                "ci_upper": 0.8498329180807841,
+                "bootstrap_mean": 0.8443110212953855
+              },
+              "precision@raw_0.36": {
+                "point": 0.8174231332357248,
+                "ci_lower": 0.8103525570563815,
+                "ci_upper": 0.824505292540336,
+                "bootstrap_mean": 0.8171583077369367
+              },
+              "recall@raw_0.36": {
+                "point": 0.8738456722491783,
+                "ci_lower": 0.8658592894036625,
+                "ci_upper": 0.8815307559868524,
+                "bootstrap_mean": 0.8733455939896697
+              },
+              "accuracy@raw_0.36": {
+                "point": 0.8386260022009118,
+                "ci_lower": 0.831706885709794,
+                "ci_upper": 0.8443012105014934,
+                "bootstrap_mean": 0.8382475239742179
+              },
+              "f1@platt_equiv": {
+                "point": 0.8372093023255814,
+                "ci_lower": 0.8299008289218434,
+                "ci_upper": 0.8428050280758914,
+                "bootstrap_mean": 0.8371145517066313
+              },
+              "precision@platt_equiv": {
+                "point": 0.8679435483870968,
+                "ci_lower": 0.8601544172092921,
+                "ci_upper": 0.8758687082671379,
+                "bootstrap_mean": 0.868266483299043
+              },
+              "recall@platt_equiv": {
+                "point": 0.8085772421349194,
+                "ci_lower": 0.7994678353419941,
+                "ci_upper": 0.8168923149162624,
+                "bootstrap_mean": 0.8081382062920645
+              },
+              "accuracy@platt_equiv": {
+                "point": 0.8420845778965571,
+                "ci_lower": 0.835403238484515,
+                "ci_upper": 0.8472763716396793,
+                "bootstrap_mean": 0.8420637478383901
+              },
+              "f1@temperature_equiv": {
+                "point": 0.8403575989782887,
+                "ci_lower": 0.8335557744516257,
+                "ci_upper": 0.8456369022340143,
+                "bootstrap_mean": 0.8401010800393215
+              },
+              "precision@temperature_equiv": {
+                "point": 0.8574686431014823,
+                "ci_lower": 0.8497760425446939,
+                "ci_upper": 0.8649809476474486,
+                "bootstrap_mean": 0.8576355529171461
+              },
+              "recall@temperature_equiv": {
+                "point": 0.8239161058068555,
+                "ci_lower": 0.8151510408514635,
+                "ci_upper": 0.8305290342776647,
+                "bootstrap_mean": 0.8232861167631867
+              },
+              "accuracy@temperature_equiv": {
+                "point": 0.8427920138343028,
+                "ci_lower": 0.8359495362364407,
+                "ci_upper": 0.8482942933501022,
+                "bootstrap_mean": 0.8426139757899702
+              }
+            }
+          },
+          "protocol": "frozen BioSNAP model on BioSNAP pairs in unified random test split",
+          "n_total_pairs": 12722,
+          "n_eligible_with_smiles": 12722,
+          "n_evaluated": 12722,
+          "bootstrap_note": "bootstrap capped at min(--bootstrap, 200) for sampled split audits",
+          "eval_file": "data\\splits\\random_split_biosnap_eval.parquet",
+          "eval_sha256": "51eefc78e8fca5bc05896a917018345870a8e7789a24c71fdaaca586ce8c38c7"
+        },
+        "cold_start_96_biosnap_test_subset": {
+          "n": 2725,
+          "pos_rate": 0.6763302752293578,
+          "thresholds": {
+            "existing_raw_0.36": 0.36,
+            "platt_raw_equivalent_for_calibrated_0.5": 0.5441737123275384,
+            "temperature_raw_equivalent_for_calibrated_0.5": 0.5
+          },
+          "calibration_params": {
+            "platt": {
+              "a": 0.8570848492577405,
+              "b": -0.15183835022625444,
+              "nll": 0.26754343153121946,
+              "success": true
+            },
+            "temperature": {
+              "temperature": 1.1577985658339112,
+              "nll": 0.2685138989289907,
+              "success": true
+            },
+            "fit_source": "biosnap_warm_val_logits"
+          },
+          "metrics_raw_at_existing_0.36": {
+            "n": 2725,
+            "pos_rate": 0.6763302752293578,
+            "threshold": 0.36,
+            "auroc": 0.9223900448224145,
+            "auprc": 0.9584899955959632,
+            "f1": 0.8953996401953226,
+            "precision": 0.8505859375,
+            "recall": 0.9451980466630494,
+            "accuracy": 0.8506422018348624,
+            "brier": 0.10334751820777274,
+            "nll": 0.3465766836339476
+          },
+          "metrics_calibrated_platt_at_0.5": {
+            "n": 2725,
+            "pos_rate": 0.6763302752293578,
+            "threshold": 0.5,
+            "auroc": 0.9223900448224145,
+            "auprc": 0.9584899955959632,
+            "f1": 0.891877353415815,
+            "precision": 0.8842666666666666,
+            "recall": 0.8996201844818231,
+            "accuracy": 0.8524770642201834,
+            "brier": 0.10282618065539186,
+            "nll": 0.3364647674970206
+          },
+          "metrics_raw_at_platt_equivalent_threshold": {
+            "n": 2725,
+            "pos_rate": 0.6763302752293578,
+            "threshold": 0.5441737123275384,
+            "auroc": 0.9223900448224145,
+            "auprc": 0.9584899955959632,
+            "f1": 0.891877353415815,
+            "precision": 0.8842666666666666,
+            "recall": 0.8996201844818231,
+            "accuracy": 0.8524770642201834,
+            "brier": 0.10334751820777274,
+            "nll": 0.3465766836339476
+          },
+          "metrics_calibrated_temperature_at_0.5": {
+            "n": 2725,
+            "pos_rate": 0.6763302752293578,
+            "threshold": 0.5,
+            "auroc": 0.9223900448224145,
+            "auprc": 0.9584899955959632,
+            "f1": 0.8934469898774641,
+            "precision": 0.8775510204081632,
+            "recall": 0.9099294628323386,
+            "accuracy": 0.8532110091743119,
+            "brier": 0.1026662421261401,
+            "nll": 0.33660900615333716
+          },
+          "metrics_raw_at_temperature_equivalent_threshold": {
+            "n": 2725,
+            "pos_rate": 0.6763302752293578,
+            "threshold": 0.5,
+            "auroc": 0.9223900448224145,
+            "auprc": 0.9584899955959632,
+            "f1": 0.8934469898774641,
+            "precision": 0.8775510204081632,
+            "recall": 0.9099294628323386,
+            "accuracy": 0.8532110091743119,
+            "brier": 0.10334751820777274,
+            "nll": 0.3465766836339476
+          },
+          "calibration_error": {
+            "raw": {
+              "brier": 0.10334751820777274,
+              "ece_10bin": 0.03419007692714607
+            },
+            "platt": {
+              "brier": 0.10282618065539186,
+              "ece_10bin": 0.023749275024218554
+            },
+            "temperature": {
+              "brier": 0.1026662421261401,
+              "ece_10bin": 0.02583000817074993
+            }
+          },
+          "bootstrap": {
+            "n_boot": 200,
+            "point": {
+              "auroc": 0.9223900448224145,
+              "auprc": 0.9584899955959632,
+              "f1@raw_0.36": 0.8953996401953226,
+              "precision@raw_0.36": 0.8505859375,
+              "recall@raw_0.36": 0.9451980466630494,
+              "accuracy@raw_0.36": 0.8506422018348624,
+              "f1@platt_equiv": 0.891877353415815,
+              "precision@platt_equiv": 0.8842666666666666,
+              "recall@platt_equiv": 0.8996201844818231,
+              "accuracy@platt_equiv": 0.8524770642201834,
+              "f1@temperature_equiv": 0.8934469898774641,
+              "precision@temperature_equiv": 0.8775510204081632,
+              "recall@temperature_equiv": 0.9099294628323386,
+              "accuracy@temperature_equiv": 0.8532110091743119
+            },
+            "ci95": {
+              "auroc": {
+                "point": 0.9223900448224145,
+                "ci_lower": 0.9128095767154755,
+                "ci_upper": 0.9315871139557287,
+                "bootstrap_mean": 0.9223552622351165
+              },
+              "auprc": {
+                "point": 0.9584899955959632,
+                "ci_lower": 0.9519862933978771,
+                "ci_upper": 0.9651205673459942,
+                "bootstrap_mean": 0.9588193326286785
+              },
+              "f1@raw_0.36": {
+                "point": 0.8953996401953226,
+                "ci_lower": 0.8873477969130001,
+                "ci_upper": 0.9028675600406767,
+                "bootstrap_mean": 0.8949002781225428
+              },
+              "precision@raw_0.36": {
+                "point": 0.8505859375,
+                "ci_lower": 0.8388427371239872,
+                "ci_upper": 0.8623037804269259,
+                "bootstrap_mean": 0.8502393294193922
+              },
+              "recall@raw_0.36": {
+                "point": 0.9451980466630494,
+                "ci_lower": 0.9359603906673901,
+                "ci_upper": 0.9544221378187737,
+                "bootstrap_mean": 0.9445496473141617
+              },
+              "accuracy@raw_0.36": {
+                "point": 0.8506422018348624,
+                "ci_lower": 0.8388990825688073,
+                "ci_upper": 0.8616788990825688,
+                "bootstrap_mean": 0.8499357798165138
+              },
+              "f1@platt_equiv": {
+                "point": 0.891877353415815,
+                "ci_lower": 0.882806883239359,
+                "ci_upper": 0.9013165388581966,
+                "bootstrap_mean": 0.8917454254881214
+              },
+              "precision@platt_equiv": {
+                "point": 0.8842666666666666,
+                "ci_lower": 0.8712315896748615,
+                "ci_upper": 0.8950047800520077,
+                "bootstrap_mean": 0.884037073506637
+              },
+              "recall@platt_equiv": {
+                "point": 0.8996201844818231,
+                "ci_lower": 0.8865979381443299,
+                "ci_upper": 0.914270211611503,
+                "bootstrap_mean": 0.8996310363537711
+              },
+              "accuracy@platt_equiv": {
+                "point": 0.8524770642201834,
+                "ci_lower": 0.84,
+                "ci_upper": 0.8645963302752293,
+                "bootstrap_mean": 0.852275229357798
+              },
+              "f1@temperature_equiv": {
+                "point": 0.8934469898774641,
+                "ci_lower": 0.8849641230889576,
+                "ci_upper": 0.9010409053750573,
+                "bootstrap_mean": 0.8934681208164461
+              },
+              "precision@temperature_equiv": {
+                "point": 0.8775510204081632,
+                "ci_lower": 0.8652793248563764,
+                "ci_upper": 0.888659125721692,
+                "bootstrap_mean": 0.8775701440689851
+              },
+              "recall@temperature_equiv": {
+                "point": 0.9099294628323386,
+                "ci_lower": 0.8979788388497016,
+                "ci_upper": 0.9218936516549104,
+                "bootstrap_mean": 0.909991861096039
+              },
+              "accuracy@temperature_equiv": {
+                "point": 0.8532110091743119,
+                "ci_lower": 0.8418256880733945,
+                "ci_upper": 0.8635045871559632,
+                "bootstrap_mean": 0.8532311926605505
+              }
+            }
+          },
+          "protocol": "frozen BioSNAP model on BioSNAP pairs in unified 96-drug cold-start test split",
+          "n_total_pairs": 2725,
+          "n_eligible_with_smiles": 2725,
+          "n_evaluated": 2725,
+          "bootstrap_note": "bootstrap capped at min(--bootstrap, 200) for sampled split audits",
+          "eval_file": "data\\splits\\cold_start_96_biosnap_eval.parquet",
+          "eval_sha256": "280e12e5ad53dbe678800134deae4de95336f148491296289ab7cc53fccfd34c"
+        },
+        "loso_biosnap": {
+          "n": 6000,
+          "pos_rate": 0.5071666666666667,
+          "thresholds": {
+            "existing_raw_0.36": 0.36,
+            "platt_raw_equivalent_for_calibrated_0.5": 0.5441737123275384,
+            "temperature_raw_equivalent_for_calibrated_0.5": 0.5
+          },
+          "calibration_params": {
+            "platt": {
+              "a": 0.8570848492577405,
+              "b": -0.15183835022625444,
+              "nll": 0.26754343153121946,
+              "success": true
+            },
+            "temperature": {
+              "temperature": 1.1577985658339112,
+              "nll": 0.2685138989289907,
+              "success": true
+            },
+            "fit_source": "biosnap_warm_val_logits"
+          },
+          "metrics_raw_at_existing_0.36": {
+            "n": 6000,
+            "pos_rate": 0.5071666666666667,
+            "threshold": 0.36,
+            "auroc": 0.7533231549459438,
+            "auprc": 0.7818072600223078,
+            "f1": 0.6959157165536153,
+            "precision": 0.6204323211528564,
+            "recall": 0.7923102201774564,
+            "accuracy": 0.6488333333333334,
+            "brier": 0.2378206906990788,
+            "nll": 0.8951172096147155
+          },
+          "metrics_calibrated_platt_at_0.5": {
+            "n": 6000,
+            "pos_rate": 0.5071666666666667,
+            "threshold": 0.5,
+            "auroc": 0.7533231549459438,
+            "auprc": 0.7818072600223078,
+            "f1": 0.7053231939163498,
+            "precision": 0.6809421841541756,
+            "recall": 0.7315149523496549,
+            "accuracy": 0.69,
+            "brier": 0.2282594400786113,
+            "nll": 0.8066206558999528
+          },
+          "metrics_raw_at_platt_equivalent_threshold": {
+            "n": 6000,
+            "pos_rate": 0.5071666666666667,
+            "threshold": 0.5441737123275384,
+            "auroc": 0.7533231549459438,
+            "auprc": 0.7818072600223078,
+            "f1": 0.7053231939163498,
+            "precision": 0.6809421841541756,
+            "recall": 0.7315149523496549,
+            "accuracy": 0.69,
+            "brier": 0.2378206906990788,
+            "nll": 0.8951172096147155
+          },
+          "metrics_calibrated_temperature_at_0.5": {
+            "n": 6000,
+            "pos_rate": 0.5071666666666667,
+            "threshold": 0.5,
+            "auroc": 0.7533231549459438,
+            "auprc": 0.7818072600223078,
+            "f1": 0.702928870292887,
+            "precision": 0.6651026392961877,
+            "recall": 0.7453171212619126,
+            "accuracy": 0.6805,
+            "brier": 0.23205875649940455,
+            "nll": 0.8195870753680865
+          },
+          "metrics_raw_at_temperature_equivalent_threshold": {
+            "n": 6000,
+            "pos_rate": 0.5071666666666667,
+            "threshold": 0.5,
+            "auroc": 0.7533231549459438,
+            "auprc": 0.7818072600223078,
+            "f1": 0.702928870292887,
+            "precision": 0.6651026392961877,
+            "recall": 0.7453171212619126,
+            "accuracy": 0.6805,
+            "brier": 0.2378206906990788,
+            "nll": 0.8951172096147155
+          },
+          "calibration_error": {
+            "raw": {
+              "brier": 0.2378206906990788,
+              "ece_10bin": 0.18650867078895197
+            },
+            "platt": {
+              "brier": 0.2282594400786113,
+              "ece_10bin": 0.16534150225348346
+            },
+            "temperature": {
+              "brier": 0.23205875649940455,
+              "ece_10bin": 0.1719354326494515
+            }
+          },
+          "bootstrap": {
+            "n_boot": 200,
+            "point": {
+              "auroc": 0.7533231549459438,
+              "auprc": 0.7818072600223078,
+              "f1@raw_0.36": 0.6959157165536153,
+              "precision@raw_0.36": 0.6204323211528564,
+              "recall@raw_0.36": 0.7923102201774564,
+              "accuracy@raw_0.36": 0.6488333333333334,
+              "f1@platt_equiv": 0.7053231939163498,
+              "precision@platt_equiv": 0.6809421841541756,
+              "recall@platt_equiv": 0.7315149523496549,
+              "accuracy@platt_equiv": 0.69,
+              "f1@temperature_equiv": 0.702928870292887,
+              "precision@temperature_equiv": 0.6651026392961877,
+              "recall@temperature_equiv": 0.7453171212619126,
+              "accuracy@temperature_equiv": 0.6805
+            },
+            "ci95": {
+              "auroc": {
+                "point": 0.7533231549459438,
+                "ci_lower": 0.7416557621115716,
+                "ci_upper": 0.7652614075936267,
+                "bootstrap_mean": 0.753696187416726
+              },
+              "auprc": {
+                "point": 0.7818072600223078,
+                "ci_lower": 0.7697396736460032,
+                "ci_upper": 0.7944418571470785,
+                "bootstrap_mean": 0.782612935111706
+              },
+              "f1@raw_0.36": {
+                "point": 0.6959157165536153,
+                "ci_lower": 0.6875307218482383,
+                "ci_upper": 0.7059599766205572,
+                "bootstrap_mean": 0.6965094504658722
+              },
+              "precision@raw_0.36": {
+                "point": 0.6204323211528564,
+                "ci_lower": 0.6129494787283986,
+                "ci_upper": 0.6295363341289156,
+                "bootstrap_mean": 0.6209777763818833
+              },
+              "recall@raw_0.36": {
+                "point": 0.7923102201774564,
+                "ci_lower": 0.7794774893197502,
+                "ci_upper": 0.8087413736444299,
+                "bootstrap_mean": 0.7929986855077226
+              },
+              "accuracy@raw_0.36": {
+                "point": 0.6488333333333334,
+                "ci_lower": 0.6396583333333333,
+                "ci_upper": 0.6608333333333334,
+                "bootstrap_mean": 0.64952
+              },
+              "f1@platt_equiv": {
+                "point": 0.7053231939163498,
+                "ci_lower": 0.6950308713389913,
+                "ci_upper": 0.7166962882545569,
+                "bootstrap_mean": 0.7055554827362323
+              },
+              "precision@platt_equiv": {
+                "point": 0.6809421841541756,
+                "ci_lower": 0.6695384119818617,
+                "ci_upper": 0.6938489727077584,
+                "bootstrap_mean": 0.6815085444466379
+              },
+              "recall@platt_equiv": {
+                "point": 0.7315149523496549,
+                "ci_lower": 0.7144265527440026,
+                "ci_upper": 0.7489319750246467,
+                "bootstrap_mean": 0.7314147223135063
+              },
+              "accuracy@platt_equiv": {
+                "point": 0.69,
+                "ci_lower": 0.6788208333333333,
+                "ci_upper": 0.70285,
+                "bootstrap_mean": 0.6903999999999999
+              },
+              "f1@temperature_equiv": {
+                "point": 0.702928870292887,
+                "ci_lower": 0.693245555632239,
+                "ci_upper": 0.7135176409095871,
+                "bootstrap_mean": 0.7033347968365422
+              },
+              "precision@temperature_equiv": {
+                "point": 0.6651026392961877,
+                "ci_lower": 0.6552843509639212,
+                "ci_upper": 0.6771602916643128,
+                "bootstrap_mean": 0.6657807146450682
+              },
+              "recall@temperature_equiv": {
+                "point": 0.7453171212619126,
+                "ci_lower": 0.7292063752875452,
+                "ci_upper": 0.760787052251068,
+                "bootstrap_mean": 0.745428853105488
+              },
+              "accuracy@temperature_equiv": {
+                "point": 0.6805,
+                "ci_lower": 0.6693250000000001,
+                "ci_upper": 0.6931666666666667,
+                "bootstrap_mean": 0.6810833333333335
+              }
+            }
+          },
+          "protocol": "frozen BioSNAP model zero-shot on leave-one-source-out (biosnap) sampled positives + degree-matched hard negatives",
+          "n_total_pairs": 40000,
+          "n_eligible_with_smiles": 6000,
+          "n_evaluated": 6000,
+          "bootstrap_note": "bootstrap capped at min(--bootstrap, 200) for sampled split audits",
+          "hard_negative_eval_file": "data\\splits\\loso_biosnap_hard_negative_eval.parquet",
+          "split_file": "data\\splits\\loso_biosnap.parquet"
+        },
+        "loso_mendeley": {
+          "n": 6000,
+          "pos_rate": 0.5066666666666667,
+          "thresholds": {
+            "existing_raw_0.36": 0.36,
+            "platt_raw_equivalent_for_calibrated_0.5": 0.5441737123275384,
+            "temperature_raw_equivalent_for_calibrated_0.5": 0.5
+          },
+          "calibration_params": {
+            "platt": {
+              "a": 0.8570848492577405,
+              "b": -0.15183835022625444,
+              "nll": 0.26754343153121946,
+              "success": true
+            },
+            "temperature": {
+              "temperature": 1.1577985658339112,
+              "nll": 0.2685138989289907,
+              "success": true
+            },
+            "fit_source": "biosnap_warm_val_logits"
+          },
+          "metrics_raw_at_existing_0.36": {
+            "n": 6000,
+            "pos_rate": 0.5066666666666667,
+            "threshold": 0.36,
+            "auroc": 0.5381984019381223,
+            "auprc": 0.5429616081777529,
+            "f1": 0.5406275140788415,
+            "precision": 0.5291338582677165,
+            "recall": 0.5526315789473685,
+            "accuracy": 0.5241666666666667,
+            "brier": 0.3616934183509787,
+            "nll": 1.5121376648769898
+          },
+          "metrics_calibrated_platt_at_0.5": {
+            "n": 6000,
+            "pos_rate": 0.5066666666666667,
+            "threshold": 0.5,
+            "auroc": 0.5381984019381223,
+            "auprc": 0.5429616081777529,
+            "f1": 0.4830900018480872,
+            "precision": 0.5512442007591734,
+            "recall": 0.4299342105263158,
+            "accuracy": 0.5338333333333334,
+            "brier": 0.3533926473727394,
+            "nll": 1.3557474588201681
+          },
+          "metrics_raw_at_platt_equivalent_threshold": {
+            "n": 6000,
+            "pos_rate": 0.5066666666666667,
+            "threshold": 0.5441737123275384,
+            "auroc": 0.5381984019381223,
+            "auprc": 0.5429616081777529,
+            "f1": 0.4830900018480872,
+            "precision": 0.5512442007591734,
+            "recall": 0.4299342105263158,
+            "accuracy": 0.5338333333333334,
+            "brier": 0.3616934183509787,
+            "nll": 1.5121376648769898
+          },
+          "metrics_calibrated_temperature_at_0.5": {
+            "n": 6000,
+            "pos_rate": 0.5066666666666667,
+            "threshold": 0.5,
+            "auroc": 0.5381984019381223,
+            "auprc": 0.5429616081777529,
+            "f1": 0.4972296693476318,
+            "precision": 0.5444227005870842,
+            "recall": 0.4575657894736842,
+            "accuracy": 0.5311666666666667,
+            "brier": 0.3517274086185063,
+            "nll": 1.355749394329034
+          },
+          "metrics_raw_at_temperature_equivalent_threshold": {
+            "n": 6000,
+            "pos_rate": 0.5066666666666667,
+            "threshold": 0.5,
+            "auroc": 0.5381984019381223,
+            "auprc": 0.5429616081777529,
+            "f1": 0.4972296693476318,
+            "precision": 0.5444227005870842,
+            "recall": 0.4575657894736842,
+            "accuracy": 0.5311666666666667,
+            "brier": 0.3616934183509787,
+            "nll": 1.5121376648769898
+          },
+          "calibration_error": {
+            "raw": {
+              "brier": 0.3616934183509787,
+              "ece_10bin": 0.30187288435029036
+            },
+            "platt": {
+              "brier": 0.3533926473727394,
+              "ece_10bin": 0.2860812643213697
+            },
+            "temperature": {
+              "brier": 0.3517274086185063,
+              "ece_10bin": 0.2845034718687206
+            }
+          },
+          "bootstrap": {
+            "n_boot": 200,
+            "point": {
+              "auroc": 0.5381984019381223,
+              "auprc": 0.5429616081777529,
+              "f1@raw_0.36": 0.5406275140788415,
+              "precision@raw_0.36": 0.5291338582677165,
+              "recall@raw_0.36": 0.5526315789473685,
+              "accuracy@raw_0.36": 0.5241666666666667,
+              "f1@platt_equiv": 0.4830900018480872,
+              "precision@platt_equiv": 0.5512442007591734,
+              "recall@platt_equiv": 0.4299342105263158,
+              "accuracy@platt_equiv": 0.5338333333333334,
+              "f1@temperature_equiv": 0.4972296693476318,
+              "precision@temperature_equiv": 0.5444227005870842,
+              "recall@temperature_equiv": 0.4575657894736842,
+              "accuracy@temperature_equiv": 0.5311666666666667
+            },
+            "ci95": {
+              "auroc": {
+                "point": 0.5381984019381223,
+                "ci_lower": 0.5224347703480618,
+                "ci_upper": 0.5523485855818813,
+                "bootstrap_mean": 0.5381169466238442
+              },
+              "auprc": {
+                "point": 0.5429616081777529,
+                "ci_lower": 0.5285321077616071,
+                "ci_upper": 0.5576826498702641,
+                "bootstrap_mean": 0.5436752183331
+              },
+              "f1@raw_0.36": {
+                "point": 0.5406275140788415,
+                "ci_lower": 0.5279645609202441,
+                "ci_upper": 0.5515214716881139,
+                "bootstrap_mean": 0.5403563719599291
+              },
+              "precision@raw_0.36": {
+                "point": 0.5291338582677165,
+                "ci_lower": 0.516998370346334,
+                "ci_upper": 0.5403170945255145,
+                "bootstrap_mean": 0.5287447093581611
+              },
+              "recall@raw_0.36": {
+                "point": 0.5526315789473685,
+                "ci_lower": 0.5358552631578948,
+                "ci_upper": 0.5674588815789474,
+                "bootstrap_mean": 0.5525263157894738
+              },
+              "accuracy@raw_0.36": {
+                "point": 0.5241666666666667,
+                "ci_lower": 0.5113333333333333,
+                "ci_upper": 0.5361708333333334,
+                "bootstrap_mean": 0.5237641666666666
+              },
+              "f1@platt_equiv": {
+                "point": 0.4830900018480872,
+                "ci_lower": 0.4687211576517179,
+                "ci_upper": 0.4976245567901873,
+                "bootstrap_mean": 0.4830803903296653
+              },
+              "precision@platt_equiv": {
+                "point": 0.5512442007591734,
+                "ci_lower": 0.5350398646867586,
+                "ci_upper": 0.5664847448353827,
+                "bootstrap_mean": 0.5511158297489228
+              },
+              "recall@platt_equiv": {
+                "point": 0.4299342105263158,
+                "ci_lower": 0.41511513157894736,
+                "ci_upper": 0.4470476973684211,
+                "bootstrap_mean": 0.4300378289473684
+              },
+              "accuracy@platt_equiv": {
+                "point": 0.5338333333333334,
+                "ci_lower": 0.5213125,
+                "ci_upper": 0.5450208333333334,
+                "bootstrap_mean": 0.5337466666666667
+              },
+              "f1@temperature_equiv": {
+                "point": 0.4972296693476318,
+                "ci_lower": 0.4822037330664764,
+                "ci_upper": 0.5133441525856934,
+                "bootstrap_mean": 0.4973661440287369
+              },
+              "precision@temperature_equiv": {
+                "point": 0.5444227005870842,
+                "ci_lower": 0.529077752494183,
+                "ci_upper": 0.5588177024682716,
+                "bootstrap_mean": 0.544309116188325
+              },
+              "recall@temperature_equiv": {
+                "point": 0.4575657894736842,
+                "ci_lower": 0.4421052631578947,
+                "ci_upper": 0.4746792763157895,
+                "bootstrap_mean": 0.45791940789473684
+              },
+              "accuracy@temperature_equiv": {
+                "point": 0.5311666666666667,
+                "ci_lower": 0.5183125,
+                "ci_upper": 0.5433375,
+                "bootstrap_mean": 0.5311025
+              }
+            }
+          },
+          "protocol": "frozen BioSNAP model zero-shot on leave-one-source-out (mendeley) sampled positives + degree-matched hard negatives",
+          "n_total_pairs": 40000,
+          "n_eligible_with_smiles": 6000,
+          "n_evaluated": 6000,
+          "bootstrap_note": "bootstrap capped at min(--bootstrap, 200) for sampled split audits",
+          "hard_negative_eval_file": "data\\splits\\loso_mendeley_hard_negative_eval.parquet",
+          "split_file": "data\\splits\\loso_mendeley.parquet"
+        },
+        "loso_drugbank": {
+          "n": 6000,
+          "pos_rate": 0.471,
+          "thresholds": {
+            "existing_raw_0.36": 0.36,
+            "platt_raw_equivalent_for_calibrated_0.5": 0.5441737123275384,
+            "temperature_raw_equivalent_for_calibrated_0.5": 0.5
+          },
+          "calibration_params": {
+            "platt": {
+              "a": 0.8570848492577405,
+              "b": -0.15183835022625444,
+              "nll": 0.26754343153121946,
+              "success": true
+            },
+            "temperature": {
+              "temperature": 1.1577985658339112,
+              "nll": 0.2685138989289907,
+              "success": true
+            },
+            "fit_source": "biosnap_warm_val_logits"
+          },
+          "metrics_raw_at_existing_0.36": {
+            "n": 6000,
+            "pos_rate": 0.471,
+            "threshold": 0.36,
+            "auroc": 0.5023602175496147,
+            "auprc": 0.47989985980379607,
+            "f1": 0.5077958312817988,
+            "precision": 0.47352310988674623,
+            "recall": 0.5474168435951875,
+            "accuracy": 0.5001666666666666,
+            "brier": 0.3722020523433294,
+            "nll": 1.5084752868861941
+          },
+          "metrics_calibrated_platt_at_0.5": {
+            "n": 6000,
+            "pos_rate": 0.471,
+            "threshold": 0.5,
+            "auroc": 0.5023602175496147,
+            "auprc": 0.47989985980379607,
+            "f1": 0.43102450318348445,
+            "precision": 0.4739075095460331,
+            "recall": 0.39525831564048125,
+            "accuracy": 0.5085,
+            "brier": 0.3622281560705855,
+            "nll": 1.3516293257770988
+          },
+          "metrics_raw_at_platt_equivalent_threshold": {
+            "n": 6000,
+            "pos_rate": 0.471,
+            "threshold": 0.5441737123275384,
+            "auroc": 0.5023602175496147,
+            "auprc": 0.47989985980379607,
+            "f1": 0.43102450318348445,
+            "precision": 0.4739075095460331,
+            "recall": 0.39525831564048125,
+            "accuracy": 0.5085,
+            "brier": 0.3722020523433294,
+            "nll": 1.5084752868861941
+          },
+          "metrics_calibrated_temperature_at_0.5": {
+            "n": 6000,
+            "pos_rate": 0.471,
+            "threshold": 0.5,
+            "auroc": 0.5023602175496147,
+            "auprc": 0.47989985980379607,
+            "f1": 0.44997215518841654,
+            "precision": 0.4732526356891839,
+            "recall": 0.4288747346072187,
+            "accuracy": 0.5061666666666667,
+            "brier": 0.3618246825578997,
+            "nll": 1.3565505129693876
+          },
+          "metrics_raw_at_temperature_equivalent_threshold": {
+            "n": 6000,
+            "pos_rate": 0.471,
+            "threshold": 0.5,
+            "auroc": 0.5023602175496147,
+            "auprc": 0.47989985980379607,
+            "f1": 0.44997215518841654,
+            "precision": 0.4732526356891839,
+            "recall": 0.4288747346072187,
+            "accuracy": 0.5061666666666667,
+            "brier": 0.3722020523433294,
+            "nll": 1.5084752868861941
+          },
+          "calibration_error": {
+            "raw": {
+              "brier": 0.3722020523433294,
+              "ece_10bin": 0.30877002561842287
+            },
+            "platt": {
+              "brier": 0.3622281560705855,
+              "ece_10bin": 0.2926258536329074
+            },
+            "temperature": {
+              "brier": 0.3618246825578997,
+              "ece_10bin": 0.29098457397200883
+            }
+          },
+          "bootstrap": {
+            "n_boot": 200,
+            "point": {
+              "auroc": 0.5023602175496147,
+              "auprc": 0.47989985980379607,
+              "f1@raw_0.36": 0.5077958312817988,
+              "precision@raw_0.36": 0.47352310988674623,
+              "recall@raw_0.36": 0.5474168435951875,
+              "accuracy@raw_0.36": 0.5001666666666666,
+              "f1@platt_equiv": 0.43102450318348445,
+              "precision@platt_equiv": 0.4739075095460331,
+              "recall@platt_equiv": 0.39525831564048125,
+              "accuracy@platt_equiv": 0.5085,
+              "f1@temperature_equiv": 0.44997215518841654,
+              "precision@temperature_equiv": 0.4732526356891839,
+              "recall@temperature_equiv": 0.4288747346072187,
+              "accuracy@temperature_equiv": 0.5061666666666667
+            },
+            "ci95": {
+              "auroc": {
+                "point": 0.5023602175496147,
+                "ci_lower": 0.4867795667402921,
+                "ci_upper": 0.5165841529795119,
+                "bootstrap_mean": 0.5016220312352978
+              },
+              "auprc": {
+                "point": 0.47989985980379607,
+                "ci_lower": 0.4691952699115624,
+                "ci_upper": 0.493758107952151,
+                "bootstrap_mean": 0.4800212410518281
+              },
+              "f1@raw_0.36": {
+                "point": 0.5077958312817988,
+                "ci_lower": 0.49349866258495106,
+                "ci_upper": 0.5219810912555907,
+                "bootstrap_mean": 0.5080422259782247
+              },
+              "precision@raw_0.36": {
+                "point": 0.47352310988674623,
+                "ci_lower": 0.4623251167015187,
+                "ci_upper": 0.4861390615325511,
+                "bootstrap_mean": 0.47367027115676863
+              },
+              "recall@raw_0.36": {
+                "point": 0.5474168435951875,
+                "ci_lower": 0.5290074309978768,
+                "ci_upper": 0.5686571125265393,
+                "bootstrap_mean": 0.5478379334748762
+              },
+              "accuracy@raw_0.36": {
+                "point": 0.5001666666666666,
+                "ci_lower": 0.48749166666666666,
+                "ci_upper": 0.5136708333333334,
+                "bootstrap_mean": 0.5003116666666666
+              },
+              "f1@platt_equiv": {
+                "point": 0.43102450318348445,
+                "ci_lower": 0.4142481804264151,
+                "ci_upper": 0.4449152808277948,
+                "bootstrap_mean": 0.4300558928567915
+              },
+              "precision@platt_equiv": {
+                "point": 0.4739075095460331,
+                "ci_lower": 0.45785897901386974,
+                "ci_upper": 0.4890890339548122,
+                "bootstrap_mean": 0.4730017674308439
+              },
+              "recall@platt_equiv": {
+                "point": 0.39525831564048125,
+                "ci_lower": 0.3764950460014154,
+                "ci_upper": 0.4133050247699929,
+                "bootstrap_mean": 0.3943152866242038
+              },
+              "accuracy@platt_equiv": {
+                "point": 0.5085,
+                "ci_lower": 0.49566666666666664,
+                "ci_upper": 0.5205083333333334,
+                "bootstrap_mean": 0.5077908333333333
+              },
+              "f1@temperature_equiv": {
+                "point": 0.44997215518841654,
+                "ci_lower": 0.43276125931169557,
+                "ci_upper": 0.4641255557287116,
+                "bootstrap_mean": 0.4494344176363939
+              },
+              "precision@temperature_equiv": {
+                "point": 0.4732526356891839,
+                "ci_lower": 0.4582811405985319,
+                "ci_upper": 0.4888227003283429,
+                "bootstrap_mean": 0.4726772006279484
+              },
+              "recall@temperature_equiv": {
+                "point": 0.4288747346072187,
+                "ci_lower": 0.410102618542109,
+                "ci_upper": 0.4462402689313517,
+                "bootstrap_mean": 0.42842002830856335
+              },
+              "accuracy@temperature_equiv": {
+                "point": 0.5061666666666667,
+                "ci_lower": 0.4933208333333333,
+                "ci_upper": 0.5195083333333333,
+                "bootstrap_mean": 0.5056641666666666
+              }
+            }
+          },
+          "protocol": "frozen BioSNAP model zero-shot on leave-one-source-out (drugbank) sampled positives + degree-matched hard negatives",
+          "n_total_pairs": 40000,
+          "n_eligible_with_smiles": 6000,
+          "n_evaluated": 6000,
+          "bootstrap_note": "bootstrap capped at min(--bootstrap, 200) for sampled split audits",
+          "hard_negative_eval_file": "data\\splits\\loso_drugbank_hard_negative_eval.parquet",
+          "split_file": "data\\splits\\loso_drugbank.parquet"
+        }
+      },
+      "notes": [
+        "Frozen model.pt is evaluated without retraining; unseen structures get GAT embeddings with zero KG half.",
+        "Random/cold-start unified split evaluations restrict to BioSNAP pairs with original BioSNAP labels so the frozen BioSNAP model has defined embeddings; full unified split manifests are saved for future retraining.",
+        "Calibration fit uses BioSNAP warm validation only; blind probabilities come from saved row-aligned cross_db_blind_probs.npz."
+      ]
+    }
+  },
+  "ablation": {
+    "results_file": "results/ablations/ablation_results.json",
+    "config": {
+      "multisource_dir": "data/processed/multisource",
+      "biosnap_processed_dir": "data/processed",
+      "output_dir": "results/ablations",
+      "checkpoint_dir": "checkpoints",
+      "cache_dir": "data/processed/ablations_cache",
+      "seed": 0,
+      "epochs": 4,
+      "steps_per_epoch": 3,
+      "pair_chunk": 4096,
+      "graph_batch": 256,
+      "lr": 0.001,
+      "weight_decay": 1e-05,
+      "id_dropout": 0.1,
+      "emb_dropout": 0.1,
+      "patience": 3,
+      "drugbank_positives": 20000,
+      "drugbank_test_positives": 5000,
+      "severity_weight": 0.05,
+      "bootstrap": 200,
+      "max_graph_atoms": 512,
+      "variants": [
+        "a_biosnap_only",
+        "b_multisource_masked",
+        "c_multisource_masked_has_smiles_gating"
+      ],
+      "skip_existing": false
+    },
+    "feature_cache_meta": {
+      "n_drugs": 4800,
+      "n_biosnap_drugs": 645,
+      "n_has_smiles_feature": 4093,
+      "n_graph_built_has_structure": 4093,
+      "n_missing_structure": 707,
+      "n_graph_failed_with_smiles": 0,
+      "n_graph_too_large": 0,
+      "max_graph_atoms": 512,
+      "feature_dim": 2223,
+      "tanimoto_shape": [
+        4800,
+        4800
+      ],
+      "warm_reference_size": 549,
+      "elapsed_seconds": 55.04,
+      "graphs_file": "data\\processed\\ablations_cache\\unified_graphs.pt",
+      "features_file": "data\\processed\\ablations_cache\\unified_features.npz"
+    },
+    "ablation_data_stats": {
+      "n_db_unique_disjoint": 1230383,
+      "n_db_train_available": 984556,
+      "n_db_test_available": 245827,
+      "n_db_train_pos_sample": 20000,
+      "n_db_train_neg_sample": 20000,
+      "n_db_test_pos_sample": 5000,
+      "n_db_test_neg_sample": 5000,
+      "db_train_neg_sampling": {
+        "requested": 20000,
+        "generated": 20000,
+        "fallback_random": 1,
+        "attempts": 36275,
+        "mean_abs_endpoint_degree_diff": 6.74115,
+        "mean_positive_degree_sum": 31.4526,
+        "mean_negative_degree_sum": 29.52275,
+        "degree_bins": 6
+      },
+      "db_test_neg_sampling": {
+        "requested": 5000,
+        "generated": 5000,
+        "fallback_random": 0,
+        "attempts": 8487,
+        "mean_abs_endpoint_degree_diff": 2.1892,
+        "mean_positive_degree_sum": 9.2508,
+        "mean_negative_degree_sum": 8.6244,
+        "degree_bins": 5
+      },
+      "all_positive_pairs_excluded_from_hard_negatives": 1513410
+    },
+    "variants": {
+      "a_biosnap_only": {
+        "best_epoch": 4,
+        "best_val_cold_auroc": 0.606990489547513,
+        "best_val_threshold": 0.375,
+        "use_missing_modality": false,
+        "has_smiles_gating": false,
+        "add_reverse_edges": true,
+        "protocol": {
+          "n_drugbank_train_rows": 0,
+          "n_drugbank_train_rows_severity_masked_zero": 0,
+          "n_biosnap_train_real_severity_rows": 45644
+        },
+        "checkpoint": "checkpoints\\ablation_a_biosnap_only.pt",
+        "checkpoint_sha256": "ffd3a1c9087c1a121f337ccc3cdb90ce2a791e67da4fba09d1d672d2a9efafc6",
+        "metrics": {
+          "biosnap_cold_test": {
+            "n": 26980,
+            "auroc_at_0.36": 0.5975347375452095,
+            "auprc_at_0.36": 0.6038936616026768,
+            "f1_at_0.36": 0.6773703304245514,
+            "precision_at_0.36": 0.5121390711293969,
+            "recall_at_0.36": 1.0,
+            "auroc_bootstrap_ci": {
+              "point": 0.5975347375452095,
+              "ci_lower": 0.5913580340555011,
+              "ci_upper": 0.6042441602065651,
+              "bootstrap_mean": 0.597845983781742,
+              "n_boot": 200
+            },
+            "f1_bootstrap_ci": {
+              "point": 0.6773703304245514,
+              "ci_lower": 0.6773537269897296,
+              "ci_upper": 0.6774035397362357,
+              "bootstrap_mean": 0.6773702477655399,
+              "n_boot": 200
+            },
+            "val_tuned_threshold": 0.375,
+            "auroc_at_val_tuned_threshold": 0.5975347375452095,
+            "f1_at_val_tuned_threshold": 0.6776559472122059,
+            "severity_exploratory": {
+              "n_masked_rows": 13817,
+              "accuracy": 0.3521024824491568,
+              "macro_f1": 0.27730429089270453,
+              "note": "exploratory severity head; trained only on real labels"
+            },
+            "status": null
+          },
+          "biosnap_warm_test": {
+            "n": 9170,
+            "auroc_at_0.36": 0.6778273056692271,
+            "auprc_at_0.36": 0.6729264391197108,
+            "f1_at_0.36": 0.6647251547142337,
+            "precision_at_0.36": 0.49781897491821153,
+            "recall_at_0.36": 1.0,
+            "auroc_bootstrap_ci": {
+              "point": 0.6778273056692271,
+              "ci_lower": 0.6682121241852217,
+              "ci_upper": 0.689409737261156,
+              "bootstrap_mean": 0.6783619066137218,
+              "n_boot": 200
+            },
+            "f1_bootstrap_ci": {
+              "point": 0.6647251547142337,
+              "ci_lower": 0.6647251547142337,
+              "ci_upper": 0.6647251547142337,
+              "bootstrap_mean": 0.6647251547142335,
+              "n_boot": 200
+            },
+            "val_tuned_threshold": 0.375,
+            "auroc_at_val_tuned_threshold": 0.6778273056692271,
+            "f1_at_val_tuned_threshold": 0.6656944950783813,
+            "severity_exploratory": {
+              "n_masked_rows": 4565,
+              "accuracy": 0.384446878422782,
+              "macro_f1": 0.30281036266660927,
+              "note": "exploratory severity head; trained only on real labels"
+            },
+            "status": null
+          },
+          "drugbank_heldout_test": {
+            "n": null,
+            "auroc_at_0.36": null,
+            "auprc_at_0.36": null,
+            "f1_at_0.36": null,
+            "precision_at_0.36": null,
+            "recall_at_0.36": null,
+            "auroc_bootstrap_ci": null,
+            "f1_bootstrap_ci": null,
+            "val_tuned_threshold": null,
+            "auroc_at_val_tuned_threshold": null,
+            "f1_at_val_tuned_threshold": null,
+            "severity_exploratory": null,
+            "status": "not_applicable"
+          }
+        }
+      },
+      "b_multisource_masked": {
+        "best_epoch": 4,
+        "best_val_cold_auroc": 0.5850015803677705,
+        "best_val_threshold": 0.34500000000000003,
+        "use_missing_modality": false,
+        "has_smiles_gating": false,
+        "add_reverse_edges": true,
+        "protocol": {
+          "n_drugbank_train_rows": 40000,
+          "n_drugbank_train_rows_severity_masked_zero": 40000,
+          "n_biosnap_train_real_severity_rows": 45644,
+          "n_total_train_rows": 131683
+        },
+        "checkpoint": "checkpoints\\ablation_b_multisource_masked.pt",
+        "checkpoint_sha256": "77e6be479e6411b0c372ef3396d9a067463192a2904e96d3777ec3c8a624b117",
+        "metrics": {
+          "biosnap_cold_test": {
+            "n": 26980,
+            "auroc_at_0.36": 0.5925498709207638,
+            "auprc_at_0.36": 0.6006006687188788,
+            "f1_at_0.36": 0.6800755805280693,
+            "precision_at_0.36": 0.5179700814239727,
+            "recall_at_0.36": 0.9898675544618948,
+            "auroc_bootstrap_ci": {
+              "point": 0.5925498709207638,
+              "ci_lower": 0.5865580347884296,
+              "ci_upper": 0.5999285042294666,
+              "bootstrap_mean": 0.5927933878851214,
+              "n_boot": 200
+            },
+            "f1_bootstrap_ci": {
+              "point": 0.6800755805280693,
+              "ci_lower": 0.679034116627143,
+              "ci_upper": 0.6810168786821734,
+              "bootstrap_mean": 0.6800316678672327,
+              "n_boot": 200
+            },
+            "val_tuned_threshold": 0.34500000000000003,
+            "auroc_at_val_tuned_threshold": 0.5925498709207638,
+            "f1_at_val_tuned_threshold": 0.6788782462723413,
+            "severity_exploratory": {
+              "n_masked_rows": 13817,
+              "accuracy": 0.35188535861619746,
+              "macro_f1": 0.2936258276920794,
+              "note": "exploratory severity head; trained only on real labels"
+            },
+            "status": null
+          },
+          "biosnap_warm_test": {
+            "n": 9170,
+            "auroc_at_0.36": 0.6741871602489318,
+            "auprc_at_0.36": 0.6681149453622359,
+            "f1_at_0.36": 0.6703247812546345,
+            "precision_at_0.36": 0.5066696558681762,
+            "recall_at_0.36": 0.9901423877327492,
+            "auroc_bootstrap_ci": {
+              "point": 0.6741871602489318,
+              "ci_lower": 0.6643957327682063,
+              "ci_upper": 0.6856661190215408,
+              "bootstrap_mean": 0.674637518031855,
+              "n_boot": 200
+            },
+            "f1_bootstrap_ci": {
+              "point": 0.6703247812546345,
+              "ci_lower": 0.6686880268829837,
+              "ci_upper": 0.6721156479814276,
+              "bootstrap_mean": 0.6703842081031698,
+              "n_boot": 200
+            },
+            "val_tuned_threshold": 0.34500000000000003,
+            "auroc_at_val_tuned_threshold": 0.6741871602489318,
+            "f1_at_val_tuned_threshold": 0.6683838681189285,
+            "severity_exploratory": {
+              "n_masked_rows": 4565,
+              "accuracy": 0.38357064622124865,
+              "macro_f1": 0.34487987620671406,
+              "note": "exploratory severity head; trained only on real labels"
+            },
+            "status": null
+          },
+          "drugbank_heldout_test": {
+            "n": 10000,
+            "auroc_at_0.36": 0.55304442,
+            "auprc_at_0.36": 0.5564749388947426,
+            "f1_at_0.36": 0.6570247933884298,
+            "precision_at_0.36": 0.5010504201680672,
+            "recall_at_0.36": 0.954,
+            "auroc_bootstrap_ci": {
+              "point": 0.55304442,
+              "ci_lower": 0.5404965599999999,
+              "ci_upper": 0.5637831505,
+              "bootstrap_mean": 0.5530103918,
+              "n_boot": 200
+            },
+            "f1_bootstrap_ci": {
+              "point": 0.6570247933884298,
+              "ci_lower": 0.6542647836345105,
+              "ci_upper": 0.6598435303951016,
+              "bootstrap_mean": 0.657291484824509,
+              "n_boot": 200
+            },
+            "val_tuned_threshold": 0.34500000000000003,
+            "auroc_at_val_tuned_threshold": 0.55304442,
+            "f1_at_val_tuned_threshold": 0.6636547538772758,
+            "severity_exploratory": null,
+            "status": null
+          }
+        }
+      },
+      "c_multisource_masked_has_smiles_gating": {
+        "best_epoch": 4,
+        "best_val_cold_auroc": 0.5627286076679817,
+        "best_val_threshold": 0.375,
+        "use_missing_modality": true,
+        "has_smiles_gating": true,
+        "add_reverse_edges": true,
+        "protocol": {
+          "n_drugbank_train_rows": 40000,
+          "n_drugbank_train_rows_severity_masked_zero": 40000,
+          "n_biosnap_train_real_severity_rows": 45644,
+          "n_total_train_rows": 131683
+        },
+        "checkpoint": "checkpoints\\ablation_c_multisource_masked_has_smiles_gating.pt",
+        "checkpoint_sha256": "b9b40b0fa4c405ffc7528f3a28024effae47d2bd4810b376d05b8a9cd11e5fe3",
+        "metrics": {
+          "biosnap_cold_test": {
+            "n": 26980,
+            "auroc_at_0.36": 0.5907191336098715,
+            "auprc_at_0.36": 0.5929835889808438,
+            "f1_at_0.36": 0.6797878899987668,
+            "precision_at_0.36": 0.5156016162825501,
+            "recall_at_0.36": 0.9973945140044872,
+            "auroc_bootstrap_ci": {
+              "point": 0.5907191336098715,
+              "ci_lower": 0.5842198174600474,
+              "ci_upper": 0.5980034872075772,
+              "bootstrap_mean": 0.5911957030759639,
+              "n_boot": 200
+            },
+            "f1_bootstrap_ci": {
+              "point": 0.6797878899987668,
+              "ci_lower": 0.6791605584343092,
+              "ci_upper": 0.68040012515686,
+              "bootstrap_mean": 0.6797607487383854,
+              "n_boot": 200
+            },
+            "val_tuned_threshold": 0.375,
+            "auroc_at_val_tuned_threshold": 0.5907191336098715,
+            "f1_at_val_tuned_threshold": 0.6810590833519442,
+            "severity_exploratory": {
+              "n_masked_rows": 13817,
+              "accuracy": 0.3582543243830064,
+              "macro_f1": 0.3202436148453987,
+              "note": "exploratory severity head; trained only on real labels"
+            },
+            "status": null
+          },
+          "biosnap_warm_test": {
+            "n": 9170,
+            "auroc_at_0.36": 0.6498894363358081,
+            "auprc_at_0.36": 0.6410086561536901,
+            "f1_at_0.36": 0.6674498861884133,
+            "precision_at_0.36": 0.5019880715705766,
+            "recall_at_0.36": 0.9956188389923329,
+            "auroc_bootstrap_ci": {
+              "point": 0.6498894363358081,
+              "ci_lower": 0.6405919050796018,
+              "ci_upper": 0.6613845325037193,
+              "bootstrap_mean": 0.6504727215643742,
+              "n_boot": 200
+            },
+            "f1_bootstrap_ci": {
+              "point": 0.6674498861884133,
+              "ci_lower": 0.6662263125886569,
+              "ci_upper": 0.6684846373090603,
+              "bootstrap_mean": 0.6674263087422997,
+              "n_boot": 200
+            },
+            "val_tuned_threshold": 0.375,
+            "auroc_at_val_tuned_threshold": 0.6498894363358081,
+            "f1_at_val_tuned_threshold": 0.6693321486746631,
+            "severity_exploratory": {
+              "n_masked_rows": 4565,
+              "accuracy": 0.4008762322015334,
+              "macro_f1": 0.36843017223388247,
+              "note": "exploratory severity head; trained only on real labels"
+            },
+            "status": null
+          },
+          "drugbank_heldout_test": {
+            "n": 10000,
+            "auroc_at_0.36": 0.5730335799999999,
+            "auprc_at_0.36": 0.5697261699862621,
+            "f1_at_0.36": 0.666083327724305,
+            "precision_at_0.36": 0.5019782895404281,
+            "recall_at_0.36": 0.9896,
+            "auroc_bootstrap_ci": {
+              "point": 0.5730335799999999,
+              "ci_lower": 0.5625993585,
+              "ci_upper": 0.583569556,
+              "bootstrap_mean": 0.5731636768,
+              "n_boot": 200
+            },
+            "f1_bootstrap_ci": {
+              "point": 0.666083327724305,
+              "ci_lower": 0.6646472601622037,
+              "ci_upper": 0.6674332501717312,
+              "bootstrap_mean": 0.6659517932060026,
+              "n_boot": 200
+            },
+            "val_tuned_threshold": 0.375,
+            "auroc_at_val_tuned_threshold": 0.5730335799999999,
+            "f1_at_val_tuned_threshold": 0.6611053180396246,
+            "severity_exploratory": null,
+            "status": null
+          }
+        }
+      }
+    },
+    "summary_rows": [
+      {
+        "variant": "a_biosnap_only",
+        "best_epoch": 4,
+        "best_val_cold_auroc": 0.606990489547513,
+        "use_missing_modality": false,
+        "add_reverse_edges": true,
+        "biosnap_cold_test_auroc_at_0.36": 0.5975347375452095,
+        "biosnap_cold_test_auprc_at_0.36": 0.6038936616026768,
+        "biosnap_cold_test_f1_at_0.36": 0.6773703304245514,
+        "biosnap_cold_test_precision_at_0.36": 0.5121390711293969,
+        "biosnap_cold_test_recall_at_0.36": 1.0,
+        "biosnap_cold_test_auroc_ci_low": 0.5913580340555011,
+        "biosnap_cold_test_auroc_ci_high": 0.6042441602065651,
+        "biosnap_cold_test_severity_acc": 0.3521024824491568,
+        "biosnap_cold_test_severity_macro_f1": 0.27730429089270453,
+        "biosnap_warm_test_auroc_at_0.36": 0.6778273056692271,
+        "biosnap_warm_test_auprc_at_0.36": 0.6729264391197108,
+        "biosnap_warm_test_f1_at_0.36": 0.6647251547142337,
+        "biosnap_warm_test_precision_at_0.36": 0.49781897491821153,
+        "biosnap_warm_test_recall_at_0.36": 1.0,
+        "biosnap_warm_test_auroc_ci_low": 0.6682121241852217,
+        "biosnap_warm_test_auroc_ci_high": 0.689409737261156,
+        "biosnap_warm_test_severity_acc": 0.384446878422782,
+        "biosnap_warm_test_severity_macro_f1": 0.30281036266660927,
+        "drugbank_heldout_test_status": "not_applicable"
+      },
+      {
+        "variant": "b_multisource_masked",
+        "best_epoch": 4,
+        "best_val_cold_auroc": 0.5850015803677705,
+        "use_missing_modality": false,
+        "add_reverse_edges": true,
+        "biosnap_cold_test_auroc_at_0.36": 0.5925498709207638,
+        "biosnap_cold_test_auprc_at_0.36": 0.6006006687188788,
+        "biosnap_cold_test_f1_at_0.36": 0.6800755805280693,
+        "biosnap_cold_test_precision_at_0.36": 0.5179700814239727,
+        "biosnap_cold_test_recall_at_0.36": 0.9898675544618948,
+        "biosnap_cold_test_auroc_ci_low": 0.5865580347884296,
+        "biosnap_cold_test_auroc_ci_high": 0.5999285042294666,
+        "biosnap_cold_test_severity_acc": 0.35188535861619746,
+        "biosnap_cold_test_severity_macro_f1": 0.2936258276920794,
+        "biosnap_warm_test_auroc_at_0.36": 0.6741871602489318,
+        "biosnap_warm_test_auprc_at_0.36": 0.6681149453622359,
+        "biosnap_warm_test_f1_at_0.36": 0.6703247812546345,
+        "biosnap_warm_test_precision_at_0.36": 0.5066696558681762,
+        "biosnap_warm_test_recall_at_0.36": 0.9901423877327492,
+        "biosnap_warm_test_auroc_ci_low": 0.6643957327682063,
+        "biosnap_warm_test_auroc_ci_high": 0.6856661190215408,
+        "biosnap_warm_test_severity_acc": 0.38357064622124865,
+        "biosnap_warm_test_severity_macro_f1": 0.34487987620671406,
+        "drugbank_heldout_test_auroc_at_0.36": 0.55304442,
+        "drugbank_heldout_test_auprc_at_0.36": 0.5564749388947426,
+        "drugbank_heldout_test_f1_at_0.36": 0.6570247933884298,
+        "drugbank_heldout_test_precision_at_0.36": 0.5010504201680672,
+        "drugbank_heldout_test_recall_at_0.36": 0.954,
+        "drugbank_heldout_test_auroc_ci_low": 0.5404965599999999,
+        "drugbank_heldout_test_auroc_ci_high": 0.5637831505
+      },
+      {
+        "variant": "c_multisource_masked_has_smiles_gating",
+        "best_epoch": 4,
+        "best_val_cold_auroc": 0.5627286076679817,
+        "use_missing_modality": true,
+        "add_reverse_edges": true,
+        "biosnap_cold_test_auroc_at_0.36": 0.5907191336098715,
+        "biosnap_cold_test_auprc_at_0.36": 0.5929835889808438,
+        "biosnap_cold_test_f1_at_0.36": 0.6797878899987668,
+        "biosnap_cold_test_precision_at_0.36": 0.5156016162825501,
+        "biosnap_cold_test_recall_at_0.36": 0.9973945140044872,
+        "biosnap_cold_test_auroc_ci_low": 0.5842198174600474,
+        "biosnap_cold_test_auroc_ci_high": 0.5980034872075772,
+        "biosnap_cold_test_severity_acc": 0.3582543243830064,
+        "biosnap_cold_test_severity_macro_f1": 0.3202436148453987,
+        "biosnap_warm_test_auroc_at_0.36": 0.6498894363358081,
+        "biosnap_warm_test_auprc_at_0.36": 0.6410086561536901,
+        "biosnap_warm_test_f1_at_0.36": 0.6674498861884133,
+        "biosnap_warm_test_precision_at_0.36": 0.5019880715705766,
+        "biosnap_warm_test_recall_at_0.36": 0.9956188389923329,
+        "biosnap_warm_test_auroc_ci_low": 0.6405919050796018,
+        "biosnap_warm_test_auroc_ci_high": 0.6613845325037193,
+        "biosnap_warm_test_severity_acc": 0.4008762322015334,
+        "biosnap_warm_test_severity_macro_f1": 0.36843017223388247,
+        "drugbank_heldout_test_auroc_at_0.36": 0.5730335799999999,
+        "drugbank_heldout_test_auprc_at_0.36": 0.5697261699862621,
+        "drugbank_heldout_test_f1_at_0.36": 0.666083327724305,
+        "drugbank_heldout_test_precision_at_0.36": 0.5019782895404281,
+        "drugbank_heldout_test_recall_at_0.36": 0.9896,
+        "drugbank_heldout_test_auroc_ci_low": 0.5625993585,
+        "drugbank_heldout_test_auroc_ci_high": 0.583569556
+      }
+    ]
+  },
+  "artifacts": {
+    "n_files_recorded": 52,
+    "n_existing": 52,
+    "all_existing_hashed": true,
+    "files": [
+      {
+        "category": "source",
+        "label": "Mendeley Data DDI interactions snapshot used by this repository",
+        "path": "data/DDI_data (1).csv",
+        "exists": true,
+        "bytes": 14951142,
+        "sha256": "816c0dbbc434b31c02baa1186cb010bd330c09f98150150e25aadbd6717a0e59",
+        "rows": 222696,
+        "source_key": "mendeley_ddi_csv"
+      },
+      {
+        "category": "source",
+        "label": "DrugBank drug metadata (deduplicated snapshot shipped in data/)",
+        "path": "data/drugbank_drugs_dedup.csv",
+        "exists": true,
+        "bytes": 41517856,
+        "sha256": "38fe764d1a79aaf7d52198ab11803fdcd3b1d6409b784530579fca147910ec88",
+        "rows": 36067,
+        "source_key": "drugbank_drugs_dedup_csv"
+      },
+      {
+        "category": "source",
+        "label": "DrugBank DDI edge extract (shipped snapshot)",
+        "path": "data/drugbank_edges_from_clean.csv",
+        "exists": true,
+        "bytes": 45872922,
+        "sha256": "df4030d51ab5b336ca4a1ae3fc494b7ab884f7fa8205bbe6d26d58fb842978a3",
+        "rows": 2867056,
+        "source_key": "drugbank_edges_csv"
+      },
+      {
+        "category": "source",
+        "label": "DrugBank clean snapshot",
+        "path": "data/drugbank_clean.csv",
+        "exists": true,
+        "bytes": 41832514,
+        "sha256": "c4e72244fdfe7116c40532851a761fcd7f8ae51c0eb67732c9ba1669f384b8fa",
+        "rows": 37594,
+        "source_key": "drugbank_clean_csv"
+      },
+      {
+        "category": "source",
+        "label": "External blind DDI evaluation table",
+        "path": "data/external_ddi.csv",
+        "exists": true,
+        "bytes": 38844985,
+        "sha256": "949b05fd837d32ae81b8f73d955da7b95d0ef6398217286b9fbca9090e822983",
+        "rows": 337333,
+        "source_key": "external_blind_csv"
+      },
+      {
+        "category": "auxiliary",
+        "label": "Optional local SMILES provider fallback cache",
+        "path": ".venv-2/Lib/site-packages/numpy/random/tests/data/drug_smiles.csv",
+        "exists": true,
+        "bytes": 125408,
+        "sha256": "d37e9dc9d6c0978c837b9c9b9eb913e7e053b86b1ec703e6385c329b07120880",
+        "rows": 1706
+      },
+      {
+        "category": "biosnap_processed",
+        "label": "BioSNAP molecular graphs",
+        "path": "data/processed/drug_graphs.pt",
+        "exists": true,
+        "bytes": 3589788,
+        "sha256": "0ec9bd86553255bd8bbd26793d8ea0b8b2efd1973cacbdafb7f638c768a836d7"
+      },
+      {
+        "category": "biosnap_processed",
+        "label": "BioSNAP knowledge graph",
+        "path": "data/processed/kg.pt",
+        "exists": true,
+        "bytes": 898877,
+        "sha256": "d7e009677c20857f75ce075eb4088cc8dedacea120417797fe9e2ac62d47561b"
+      },
+      {
+        "category": "biosnap_processed",
+        "label": "BioSNAP DDI pairs/effect counts/cold split",
+        "path": "data/processed/pairs.pt",
+        "exists": true,
+        "bytes": 1883297,
+        "sha256": "2c623dc15ade02e0068b71b34a9cfea48eee7a3038b952144b4684d3d705f55c"
+      },
+      {
+        "category": "structure_cache",
+        "label": "DrugBank-edge drug structure resolution provenance table",
+        "path": "data/structure_cache/structure_cache.parquet",
+        "exists": true,
+        "bytes": 690498,
+        "sha256": "263ba66c3ddda9dd5547e44b002151de398b6697467a19ec83ddc7b650fa1b8f",
+        "rows": 4479
+      },
+      {
+        "category": "structure_cache",
+        "label": "RDKit-validated 2,223-d chemical feature layer",
+        "path": "data/structure_cache/structure_features.npz",
+        "exists": true,
+        "bytes": 1935806,
+        "sha256": "60085dcb2caaf22f0dd2e40b7ce37b61884a055b05adbddf004f83bbb49e2ec9"
+      },
+      {
+        "category": "structure_cache",
+        "label": "Structure coverage summary",
+        "path": "data/structure_cache/coverage_summary.json",
+        "exists": true,
+        "bytes": 1860,
+        "sha256": "2ad9a19ef9ff105b133d368b7ad2977b3c73c2c6a66d569227c2a0dd964c2965"
+      },
+      {
+        "category": "structure_cache",
+        "label": "Pairwise Morgan-r2 Tanimoto matrix for cached drugs",
+        "path": "data/structure_cache/tanimoto_matrix.npy",
+        "exists": true,
+        "bytes": 80245892,
+        "sha256": "1c17d380cf02edc27e6aaea632dea76832a52b28d2e13124184e31a6dd4c1dea"
+      },
+      {
+        "category": "multisource",
+        "label": "Unified drug table with structure provenance and source membership",
+        "path": "data/processed/multisource/drugs.parquet",
+        "exists": true,
+        "bytes": 415542,
+        "sha256": "fe8bab4ed5154ccb8b55398ec510e96332df881a16ff54e16247234de357a850",
+        "rows": 4800
+      },
+      {
+        "category": "multisource",
+        "label": "Canonical undirected unified edge table with severity mask",
+        "path": "data/processed/multisource/edges_unified.parquet",
+        "exists": true,
+        "bytes": 4197067,
+        "sha256": "4df674c00446c0b327c7e774a95d47fc13424960980647c4c984de591706ec6d",
+        "rows": 1568075
+      },
+      {
+        "category": "multisource",
+        "label": "Long-format source edge table before aggregation",
+        "path": "data/processed/multisource/edges_long.parquet",
+        "exists": true,
+        "bytes": 4213425,
+        "sha256": "11e8b1cc4a0960c1599fa080e0c9c35c1a6b19edebd9f27d78749186aafae157",
+        "rows": 1770733
+      },
+      {
+        "category": "multisource",
+        "label": "External blind pairs mapped to unified indices and canonical SMILES",
+        "path": "data/processed/multisource/blind_pairs.parquet",
+        "exists": true,
+        "bytes": 1403618,
+        "sha256": "457d6a5c4101dda43582b7568357d50ea8d97206794a97e1cbf43a546fbf5b1f",
+        "rows": 337333
+      },
+      {
+        "category": "multisource",
+        "label": "DrugBank/BioSNAP ID to unified index alias map",
+        "path": "data/processed/multisource/drug_id_aliases.parquet",
+        "exists": true,
+        "bytes": 61292,
+        "sha256": "172e90b73665d16578598e0992497b87d30d102472b013a05199452a517139d8",
+        "rows": 5163
+      },
+      {
+        "category": "multisource",
+        "label": "Multi-source assembly summary, overlap and dedup statistics",
+        "path": "data/processed/multisource/summary.json",
+        "exists": true,
+        "bytes": 14766,
+        "sha256": "1b697d8444c792a406841ed652519f276736dcdca6e7d3b316a472b48ea56f68"
+      },
+      {
+        "category": "multisource",
+        "label": "Unified KG including DrugBank target/enzyme relations",
+        "path": "data/processed/multisource/kg_unified.pt",
+        "exists": true,
+        "bytes": 1193085,
+        "sha256": "3a291c69d4b5974837c92035dbb50f8e79b9eefd642887f6e9d424d257a7a5cc"
+      },
+      {
+        "category": "splits",
+        "label": "Split/eval manifest cold_start_96.parquet",
+        "path": "data/splits/cold_start_96.parquet",
+        "exists": true,
+        "bytes": 4299759,
+        "sha256": "b6d65945145cb729f0f100780566763f4610674d72a874a8538a1d6623c3cb28",
+        "rows": 1568075
+      },
+      {
+        "category": "splits",
+        "label": "Split/eval manifest cold_start_96_biosnap_eval.parquet",
+        "path": "data/splits/cold_start_96_biosnap_eval.parquet",
+        "exists": true,
+        "bytes": 12084,
+        "sha256": "280e12e5ad53dbe678800134deae4de95336f148491296289ab7cc53fccfd34c",
+        "rows": 2725
+      },
+      {
+        "category": "splits",
+        "label": "Split/eval manifest cold_start_96_hard_negative_eval.parquet",
+        "path": "data/splits/cold_start_96_hard_negative_eval.parquet",
+        "exists": true,
+        "bytes": 430763,
+        "sha256": "f9242785320f3865f6b09e2cc4b3be7ee3d49c3a2423436c63e46f5e7902b023",
+        "rows": 40000
+      },
+      {
+        "category": "splits",
+        "label": "Split/eval manifest loso_biosnap.parquet",
+        "path": "data/splits/loso_biosnap.parquet",
+        "exists": true,
+        "bytes": 3977924,
+        "sha256": "c9d0e80305db1b170ffaf8b3b0c933adf5bb6ca8398941c2721faf6034ee7754",
+        "rows": 1568075
+      },
+      {
+        "category": "splits",
+        "label": "Split/eval manifest loso_biosnap_hard_negative_eval.parquet",
+        "path": "data/splits/loso_biosnap_hard_negative_eval.parquet",
+        "exists": true,
+        "bytes": 417201,
+        "sha256": "3ce42090e5928175ae93affb19673624c05fe2a498920d23e8114116d16411b3",
+        "rows": 40000
+      },
+      {
+        "category": "splits",
+        "label": "Split/eval manifest loso_drugbank.parquet",
+        "path": "data/splits/loso_drugbank.parquet",
+        "exists": true,
+        "bytes": 3909391,
+        "sha256": "32fef16d4e14b5b39187e9d9507d248274750f25427799ebba34f91b6681c9b4",
+        "rows": 1568075
+      },
+      {
+        "category": "splits",
+        "label": "Split/eval manifest loso_drugbank_hard_negative_eval.parquet",
+        "path": "data/splits/loso_drugbank_hard_negative_eval.parquet",
+        "exists": true,
+        "bytes": 433807,
+        "sha256": "2bf2fb44cdc566c585818c1129ee64b86a654ae0ece9890286a077f77b2e3d2a",
+        "rows": 40000
+      },
+      {
+        "category": "splits",
+        "label": "Split/eval manifest loso_mendeley.parquet",
+        "path": "data/splits/loso_mendeley.parquet",
+        "exists": true,
+        "bytes": 2941201,
+        "sha256": "735530f0c1102c401a7465d9d9edd839e3c294f757af364470ecda7426354817",
+        "rows": 1568075
+      },
+      {
+        "category": "splits",
+        "label": "Split/eval manifest loso_mendeley_hard_negative_eval.parquet",
+        "path": "data/splits/loso_mendeley_hard_negative_eval.parquet",
+        "exists": true,
+        "bytes": 313057,
+        "sha256": "1558ef478e467829a9e87a9f4e54a76b76ca594e656c50b1938309a8d9babe65",
+        "rows": 40000
+      },
+      {
+        "category": "splits",
+        "label": "Split/eval manifest random_split.parquet",
+        "path": "data/splits/random_split.parquet",
+        "exists": true,
+        "bytes": 4591351,
+        "sha256": "c470d029932916566e28858a09c3104c06dbeb6b39f70024e8cb1e8966d11d00",
+        "rows": 1568075
+      },
+      {
+        "category": "splits",
+        "label": "Split/eval manifest random_split_biosnap_eval.parquet",
+        "path": "data/splits/random_split_biosnap_eval.parquet",
+        "exists": true,
+        "bytes": 30520,
+        "sha256": "51eefc78e8fca5bc05896a917018345870a8e7789a24c71fdaaca586ce8c38c7",
+        "rows": 12722
+      },
+      {
+        "category": "splits",
+        "label": "Split/eval manifest random_split_hard_negative_eval.parquet",
+        "path": "data/splits/random_split_hard_negative_eval.parquet",
+        "exists": true,
+        "bytes": 446981,
+        "sha256": "1554a0c20c1e968f637ea039aad2c22150c74f83a89045be9c4ebe52dc6cf576",
+        "rows": 40000
+      },
+      {
+        "category": "splits",
+        "label": "Split protocol manifest",
+        "path": "data/splits/split_manifests.json",
+        "exists": true,
+        "bytes": 10773,
+        "sha256": "500b4432252eac06fbb28d7fbdef18a60f7a86b00edef77e47bae0cf0edb8dd5"
+      },
+      {
+        "category": "audit",
+        "label": "Exact pair/drug overlap and dedup report",
+        "path": "results/shift_audit/overlap_report.json",
+        "exists": true,
+        "bytes": 13981,
+        "sha256": "b5910fc57a425a822c4ef201db47fc15838ff677f8885c4b992c4183a5ed56fb"
+      },
+      {
+        "category": "audit",
+        "label": "Degree / missingness / structure coverage distribution-shift report",
+        "path": "results/shift_audit/distribution_shift.json",
+        "exists": true,
+        "bytes": 11689,
+        "sha256": "8ac7b68732cb2da94220b720bfeae39cb1509355efd4de1d16448d74c4c657b6"
+      },
+      {
+        "category": "audit",
+        "label": "Drug- and pair-level domain-shift classifiers",
+        "path": "results/shift_audit/domain_classifier.json",
+        "exists": true,
+        "bytes": 7979,
+        "sha256": "36e372b2617d6004d8146dfca649548965dc780f23bf603fb5ddc1b718be7e51"
+      },
+      {
+        "category": "audit",
+        "label": "Frozen model evaluation and threshold calibration audit",
+        "path": "results/shift_audit/frozen_eval_and_calibration.json",
+        "exists": true,
+        "bytes": 63504,
+        "sha256": "a637af4476a642c2b28941de888abbdf1d95f0a288b5223ff0e2da16fdb1ddca"
+      },
+      {
+        "category": "audit",
+        "label": "Shift/split audit run summary",
+        "path": "results/shift_audit/audit_summary.json",
+        "exists": true,
+        "bytes": 1001,
+        "sha256": "dc6b8b51e7057155f4e0f1b009724310aa62a8eb0384d3ba0910a9febee3e7e5"
+      },
+      {
+        "category": "audit",
+        "label": "Full shift/split audit structured log",
+        "path": "results/shift_audit/audit.log",
+        "exists": true,
+        "bytes": 12184,
+        "sha256": "a94ad3466dc79184ad50fc384f258e7d8b4026f9e229ba369211ffced90a1123"
+      },
+      {
+        "category": "ablations",
+        "label": "3-way ablation results JSON",
+        "path": "results/ablations/ablation_results.json",
+        "exists": true,
+        "bytes": 32782,
+        "sha256": "f53157cea93f59c496417622ac5e663d9999f3c89443dd81873766dfc29254e7"
+      },
+      {
+        "category": "ablations",
+        "label": "Ablation output ablation_summary.json",
+        "path": "results/ablations/ablation_summary.json",
+        "exists": true,
+        "bytes": 4914,
+        "sha256": "6fd25c98c9820c2eb9e646756074b67ea1b69626a4b4672b5b197ecd6b97dd9e"
+      },
+      {
+        "category": "ablations",
+        "label": "Ablation output ablation_summary.csv",
+        "path": "results/ablations/ablation_summary.csv",
+        "exists": true,
+        "bytes": 2355,
+        "sha256": "e96b749d35d0efde6ef8bfe7087d7caed7be47fdc5796ceceb52ab05f9553e85"
+      },
+      {
+        "category": "ablations",
+        "label": "Ablation output run_ablations.log",
+        "path": "results/ablations/run_ablations.log",
+        "exists": true,
+        "bytes": 10613,
+        "sha256": "1ead7c57c06c304d3e5d8da63fafd2285da7e3f160ac9981eff64245215b08e4"
+      },
+      {
+        "category": "ablations",
+        "label": "Ablation variant config config_a_biosnap_only.json",
+        "path": "results/ablations/config_a_biosnap_only.json",
+        "exists": true,
+        "bytes": 650,
+        "sha256": "6534e468a92ead913583d84b1bfa0578b58f754095e8c78ddcce0fca17c1ca7f"
+      },
+      {
+        "category": "ablations",
+        "label": "Ablation variant config config_b_multisource_masked.json",
+        "path": "results/ablations/config_b_multisource_masked.json",
+        "exists": true,
+        "bytes": 778,
+        "sha256": "648b499710cfcc58c46fa4509efc38aa097a414026b2cfaf6bc9da995793da74"
+      },
+      {
+        "category": "ablations",
+        "label": "Ablation variant config config_c_multisource_masked_has_smiles_gating.json",
+        "path": "results/ablations/config_c_multisource_masked_has_smiles_gating.json",
+        "exists": true,
+        "bytes": 780,
+        "sha256": "7d1a2dd53b2627300bd90f6dc6c109821f239700979d3082bed5e88c9bba2922"
+      },
+      {
+        "category": "ablations_checkpoint",
+        "label": "Ablation checkpoint ablation_a_biosnap_only.pt",
+        "path": "checkpoints/ablation_a_biosnap_only.pt",
+        "exists": true,
+        "bytes": 16066573,
+        "sha256": "ffd3a1c9087c1a121f337ccc3cdb90ce2a791e67da4fba09d1d672d2a9efafc6"
+      },
+      {
+        "category": "ablations_checkpoint",
+        "label": "Ablation checkpoint ablation_b_multisource_masked.pt",
+        "path": "checkpoints/ablation_b_multisource_masked.pt",
+        "exists": true,
+        "bytes": 19499741,
+        "sha256": "77e6be479e6411b0c372ef3396d9a067463192a2904e96d3777ec3c8a624b117"
+      },
+      {
+        "category": "ablations_checkpoint",
+        "label": "Ablation checkpoint ablation_c_multisource_masked_has_smiles_gating.pt",
+        "path": "checkpoints/ablation_c_multisource_masked_has_smiles_gating.pt",
+        "exists": true,
+        "bytes": 19502386,
+        "sha256": "b9b40b0fa4c405ffc7528f3a28024effae47d2bd4810b376d05b8a9cd11e5fe3"
+      },
+      {
+        "category": "checkpoint",
+        "label": "Frozen checkpoint model.pt",
+        "path": "checkpoints/model.pt",
+        "exists": true,
+        "bytes": 16061661,
+        "sha256": "0d24ce4e74dc3d5123312435b368ff202a842796479f5d41af4192b00dbd6d9a"
+      },
+      {
+        "category": "checkpoint",
+        "label": "Frozen checkpoint model_mixed_crossdb.pt",
+        "path": "checkpoints/model_mixed_crossdb.pt",
+        "exists": true,
+        "bytes": 16788077,
+        "sha256": "eea91758eba2d75d4c86ee36d61503dafaddc4f4fc53dbe6942bd21de44d491d"
+      },
+      {
+        "category": "audit_input",
+        "label": "Saved blind probabilities from frozen model",
+        "path": "results/sir_review_suite/cross_db_blind_probs.npz",
+        "exists": true,
+        "bytes": 2419463,
+        "sha256": "f2a3ca0501417eb13a1c00ae368894f6cb15d4f41c8f6be0bdf2d707201c5f45"
+      }
+    ]
+  },
+  "warnings": [],
+  "elapsed_seconds": 3.25
+}
