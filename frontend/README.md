@@ -20,12 +20,13 @@ Set `VITE_API_BASE_URL` (see `../.env.example`) if the backend isn't at
 
 - `src/pages/` -- one file per route: Home (`/`), Pair (`/interactions`), Regimen
   (`/polypharmacy`), Network and drug stories (`/graph`), Model (`/evaluation`).
-- `src/components/` -- the layout, the network stage and its labels, drug search, the score
-  ladder, charts and notices.
-- `src/network/` -- the drug network model, the layout for each view, and `scene/` with the
-  three.js renderer. The scene loads separately, so pages render before it arrives.
-- `src/state/` -- the shared network, what the stage shows, and recent checks kept in
-  `localStorage`.
+- `src/components/` -- the layout, the network stage and its labels, variant picker, drug
+  search, the score ladder, 2D/3D structure & motif viewers, charts and notices.
+- `src/network/` -- the drug network model, V2000 3D molblock parser, the layout for each
+  view, and `scene/` with the three.js renderer. The scene loads separately, so pages render
+  before it arrives.
+- `src/state/` -- the shared network, selected model variant, what the stage shows, and
+  recent checks kept in `localStorage`.
 - `src/styles/` -- design tokens and one style sheet per part of the UI.
 - `src/services/api.ts` -- typed fetch wrapper for every backend endpoint.
 - `src/types/api.ts` -- TypeScript types mirroring the backend's Pydantic schemas.

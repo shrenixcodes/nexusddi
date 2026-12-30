@@ -24,22 +24,26 @@ embedding. Order does not matter — `f(a, b)` equals `f(b, a)`.
 
 | Path | Role |
 |---|---|
-| `models/gat_encoder.py` | 3-layer GAT over molecular graphs |
-| `models/rgcn_encoder.py` | 2-layer RGCN (basis decomposition) over the knowledge graph |
+| `models/gat_encoder.py` | 3-layer GAT over molecular graphs with optional missing-modality gating |
+| `models/rgcn_encoder.py` | 2-layer RGCN (basis decomposition + symmetric reverse edges in `forward`) |
 | `models/pair_decoder.py` | Tri-head decoder: probability, severity, explanation gate |
 | `utils/download_data.py` | Fetch the raw Decagon/BioSNAP files |
 | `utils/build_dataset.py` | Raw CSV to `drug_graphs.pt`, `kg.pt`, `pairs.pt`, `smiles_map.json` |
 | `utils/rdkit_parser.py` | SMILES to a PyG molecular graph |
 | `utils/resolve_names.py` | Catalogue CIDs to drug names and formulas, via PubChem |
+| `utils/chemistry_profile.py` | RDKit 2D shared-motif SVG, 3D ETKDG/MMFF SDF, and Brenk/PAINS profiling |
+| `utils/multisource.py` | Unified BioSNAP + Mendeley + DrugBank dataset builder (4,800 drugs) |
 | `utils/data_loader.py` | Datasets, negative sampling, cold-start splits |
+| `baselines/lr_baseline.py` | 209-feature logistic regression baseline on the same splits |
 | `train.py` | Training loop, threshold selection, checkpointing |
 | `evaluate.py` | Cold-start evaluation and slice reports |
 | `run_5seed_cold.py` | Five-seed cold-start ensemble run |
 | `run_warm_benchmark.py` | Warm-split benchmark for comparison |
-| `api/main.py` | FastAPI regimen screening service |
-| `api/v1.py` | Workspace routes: recorded graph, pair lookup, model reports |
+| `api/main.py` | FastAPI multi-variant screening service (`review1_anchor` + `phase2_a`/`b`/`c`) |
+| `api/v1.py` | Workspace routes: recorded graph, pair/SMILES lookup, 2D/3D chemistry, benchmarks |
 | `app/dashboard.py` | Streamlit clinician dashboard, with 3D conformers and chemistry profiling |
-| `frontend/` | React workspace: the drug network, pair checks and regimen screening |
+| `frontend/` | React workspace: 3D drug network, pair/SMILES screening, 2D/3D motifs, Phase 2 metrics |
+| `scripts/` | Pipeline verification, shift/calibration audits, XAI, and Phase 2 GPU ablations |
 | `tests/` | Contract tests for the workspace routes |
 
 Deeper walkthroughs live in [`REVIEW_GUIDE.md`](REVIEW_GUIDE.md) and
@@ -87,15 +91,19 @@ cd frontend && npm run dev                    # workspace on :5173
 streamlit run app/dashboard.py                # original clinician dashboard
 ```
 
-The API serves two surfaces over the same model. The screening endpoints (`/health`,
-`/drugs`, `/predict-regimen`) take a regimen of two or more drugs, by catalogue ID or by
-SMILES, including molecules the model has never seen. The `/api/v1` routes answer what the
-workspace asks: the recorded interaction graph, one named pair at a time, and what the
-loaded checkpoint recorded about itself. Both call the same scoring path, so they cannot
-disagree about a pair.
+The API serves two surfaces over the same multi-variant model runtime (`review1_anchor` by
+default, plus lazy-loaded Phase 2 variants `phase2_a`, `phase2_b`, and `phase2_c` with
+automatic fallback when Phase 2 checkpoints are not present locally). The screening endpoints
+(`/variants`, `/health`, `/modality-coverage`, `/drugs`, `/predict-regimen`) handle regimens
+of two or more drugs by ID or unseen SMILES. The `/api/v1` routes power the React workspace:
+the recorded interaction graph, pair/regimen scoring with abstention-band triage, RDKit
+2D shared-motif diagrams, 3D ETKDG/MMFF conformers, Brenk/PAINS alerts, loaded checkpoint
+metrics, and committed Phase 2 benchmark reports. Both surfaces share the same `predict_regimen`
+path so they cannot disagree about a pair.
 
-The Streamlit dashboard remains the only surface with the 3D conformer viewer, PubChem
-name search and chemistry profiling.
+PubChem drug name search (`utils.resolve_names` or live lookup in Streamlit) and full
+multi-source training (`scripts/run_phase2_ablations_gpu.py`) remain available for local
+rebuilds.
 
 ## Results
 
