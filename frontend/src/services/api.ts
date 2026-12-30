@@ -1,9 +1,15 @@
 import type {
+  BenchmarksResponse,
+  InteractionPredictRequest,
   InteractionPredictResponse,
   ModelInfoResponse,
   ModelMetricsResponse,
+  MoleculeProfileResponse,
   NetworkResponse,
+  PairCompareResponse,
   PolypharmacyAnalyzeResponse,
+  RegimenEntryInput,
+  VariantsResponse,
 } from "../types/api";
 
 const BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
@@ -38,31 +44,92 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-export function getNetwork(): Promise<NetworkResponse> {
-  return request("/api/v1/network");
+function querySuffix(params: Record<string, string | undefined | null>): string {
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v) qs.set(k, v);
+  }
+  const encoded = qs.toString();
+  return encoded ? `?${encoded}` : "";
+}
+
+export function getVariants(): Promise<VariantsResponse> {
+  return request("/api/v1/variants");
+}
+
+export function getNetwork(variant?: string): Promise<NetworkResponse> {
+  return request(`/api/v1/network${querySuffix({ variant })}`);
 }
 
 export function predictInteraction(
-  drugA: string,
-  drugB: string,
+  drugAOrPayload: string | InteractionPredictRequest,
+  drugB?: string,
+  variant?: string,
 ): Promise<InteractionPredictResponse> {
+  const payload: InteractionPredictRequest =
+    typeof drugAOrPayload === "string"
+      ? { drug_a: drugAOrPayload, drug_b: drugB, variant }
+      : drugAOrPayload;
   return request("/api/v1/interactions/predict", {
     method: "POST",
-    body: JSON.stringify({ drug_a: drugA, drug_b: drugB }),
+    body: JSON.stringify(payload),
   });
 }
 
-export function analyzePolypharmacy(drugIds: string[]): Promise<PolypharmacyAnalyzeResponse> {
+export function analyzePolypharmacy(
+  drugIdsOrPayload:
+    | string[]
+    | { drugIds?: string[]; drugs?: RegimenEntryInput[]; variant?: string },
+  variant?: string,
+): Promise<PolypharmacyAnalyzeResponse> {
+  const payload = Array.isArray(drugIdsOrPayload)
+    ? { drug_ids: drugIdsOrPayload, variant }
+    : {
+        drug_ids: drugIdsOrPayload.drugIds ?? [],
+        drugs: drugIdsOrPayload.drugs,
+        variant: drugIdsOrPayload.variant ?? variant,
+      };
   return request("/api/v1/polypharmacy/analyze", {
     method: "POST",
-    body: JSON.stringify({ drug_ids: drugIds }),
+    body: JSON.stringify(payload),
   });
 }
 
-export function getModelInfo(): Promise<ModelInfoResponse> {
-  return request("/api/v1/model/info");
+export function getMoleculeProfile(params: {
+  drugId?: string;
+  smiles?: string;
+  variant?: string;
+}): Promise<MoleculeProfileResponse> {
+  return request(
+    `/api/v1/molecules/profile${querySuffix({
+      drug_id: params.drugId,
+      smiles: params.smiles,
+      variant: params.variant,
+    })}`,
+  );
 }
 
-export function getModelMetrics(): Promise<ModelMetricsResponse> {
-  return request("/api/v1/model/metrics");
+export function comparePairStructures(payload: {
+  drug_a?: string;
+  drug_b?: string;
+  drug_a_smiles?: string;
+  drug_b_smiles?: string;
+  variant?: string;
+}): Promise<PairCompareResponse> {
+  return request("/api/v1/molecules/pair-compare", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function getModelInfo(variant?: string): Promise<ModelInfoResponse> {
+  return request(`/api/v1/model/info${querySuffix({ variant })}`);
+}
+
+export function getModelMetrics(variant?: string): Promise<ModelMetricsResponse> {
+  return request(`/api/v1/model/metrics${querySuffix({ variant })}`);
+}
+
+export function getModelBenchmarks(): Promise<BenchmarksResponse> {
+  return request("/api/v1/model/benchmarks");
 }

@@ -155,7 +155,7 @@ export function DrugField({
           {matches.length === 0 && (
             <span className="drug-menu__empty">
               No drug matches “{query}”. The data covers {model.drugs.length} drugs. Try another
-              spelling or a DrugBank ID.
+              spelling or drug ID.
             </span>
           )}
         </span>

@@ -4,13 +4,17 @@ import { DegreeHistogram } from "../components/DegreeHistogram";
 import { DrugBall } from "../components/DrugBall";
 import { DrugField } from "../components/DrugField";
 import { DrugChip } from "../components/DrugLink";
-import { pairPath, storyPath } from "../paths";
 import { ErrorNotice, Pending } from "../components/Notice";
+import { DrugStructureSection } from "../components/StructurePanels";
 import { usePageTitle } from "../hooks/usePageTitle";
+import { useRequest } from "../hooks/useRequest";
 import type { Drug, NetworkModel } from "../network/model";
 import { busierThan, partnersByGroup, similarDrugs } from "../network/model";
+import { pairPath, storyPath } from "../paths";
+import { getMoleculeProfile } from "../services/api";
 import { useNetwork } from "../state/network";
 import { pointsAt, useStageFocus, WHOLE_NETWORK } from "../state/stage";
+import { useVariant } from "../state/variant";
 
 const SHOWN_PARTNERS = 12;
 const SIMILAR = 6;
@@ -33,7 +37,9 @@ function narrative(model: NetworkModel, drug: Drug): string {
 function groupLine(model: NetworkModel, drug: Drug): string | null {
   if (drug.group === null) return "It is not part of any group.";
   const group = model.groups[drug.group];
-  if (group.hub === drug) return `It sits in the middle of a group of ${group.size} drugs that tend to interact with the same partners.`;
+  if (group.hub === drug) {
+    return `It sits in the middle of a group of ${group.size} drugs that tend to interact with the same partners.`;
+  }
   return `It belongs to the group of ${group.size} drugs around ${group.hub.name}.`;
 }
 
@@ -42,7 +48,10 @@ function Partners({ model, drug }: { model: NetworkModel; drug: Drug }) {
   const [all, setAll] = useState(false);
   const wanted = filter.trim().toLowerCase();
   const partners = model.partners[drug.index].filter(
-    (partner) => !wanted || partner.name.toLowerCase().includes(wanted) || partner.id.toLowerCase().includes(wanted),
+    (partner) =>
+      !wanted ||
+      partner.name.toLowerCase().includes(wanted) ||
+      partner.id.toLowerCase().includes(wanted),
   );
   const shown = all || wanted ? partners : partners.slice(0, SHOWN_PARTNERS);
   return (
@@ -84,10 +93,17 @@ function Partners({ model, drug }: { model: NetworkModel; drug: Drug }) {
 
 function Story({ model, drug }: { model: NetworkModel; drug: Drug }) {
   const navigate = useNavigate();
+  const { selected: variant } = useVariant();
   usePageTitle(drug.name);
   useStageFocus(useMemo(() => ({ kind: "drug", drug }) as const, [drug]));
   const groups = useMemo(() => partnersByGroup(model, drug), [model, drug]);
   const similar = useMemo(() => similarDrugs(model, drug, SIMILAR), [model, drug]);
+
+  const loadProfile = useMemo(
+    () => () => getMoleculeProfile({ drugId: drug.id, variant }),
+    [drug.id, variant],
+  );
+  const profileReq = useRequest(loadProfile);
 
   return (
     <article>
@@ -98,12 +114,17 @@ function Story({ model, drug }: { model: NetworkModel; drug: Drug }) {
         {drug.name}
       </h1>
       <p className="story__facts">
-        <span>DrugBank {drug.id}</span>
+        <span>ID: {drug.id}</span>
         {drug.formula && <span>{drug.formula}</span>}
+        {profileReq.status === "ready" && (
+          <span>{profileReq.data.is_cold_drug ? "Held-out cold drug" : "Training-seen catalog"}</span>
+        )}
       </p>
       <p className="lead">
         {narrative(model, drug)} {groupLine(model, drug)}
       </p>
+
+      {profileReq.status === "ready" && <DrugStructureSection profile={profileReq.data} />}
 
       <section className="section">
         <h2>Where it stands</h2>
@@ -117,7 +138,7 @@ function Story({ model, drug }: { model: NetworkModel; drug: Drug }) {
             key={drug.id}
             model={model}
             label={`Drug to check with ${drug.name}`}
-            placeholder="Search by name or DrugBank ID"
+            placeholder="Search by name or drug ID"
             value={null}
             exclude={[drug]}
             onChange={(other) => navigate(pairPath(drug, other))}
@@ -137,7 +158,10 @@ function Story({ model, drug }: { model: NetworkModel; drug: Drug }) {
                 {...(group ? pointsAt(group.hub) : {})}
               >
                 <span>{group ? `Around ${group.hub.name}` : "In no group"}</span>
-                <span className="group-row__bar" style={{ width: `${(members.length / drug.degree) * 100}%` }} />
+                <span
+                  className="group-row__bar"
+                  style={{ width: `${(members.length / drug.degree) * 100}%` }}
+                />
                 <strong>{members.length}</strong>
               </li>
             ))}
@@ -177,13 +201,13 @@ function Overview({ model }: { model: NetworkModel }) {
       <p className="lead">
         {model.drugs.length} drugs and {model.interactionCount.toLocaleString()} recorded
         interactions. Drugs that interact with the same partners sit together in groups. Click any
-        drug in the network, or find one here, to read its story.
+        drug in the network, or find one here, to read its story, 2D structure, and 3D conformer.
       </p>
       <div className="story__check">
         <DrugField
           model={model}
           label="Find a drug"
-          placeholder="Search by name or DrugBank ID"
+          placeholder="Search by name or drug ID"
           value={null}
           onChange={(drug) => navigate(storyPath(drug))}
         />

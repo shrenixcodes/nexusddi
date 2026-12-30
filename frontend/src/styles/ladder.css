@@ -50,6 +50,13 @@
   stroke-width: 2;
 }
 
+.ladder__band {
+  fill: rgb(185 214 47 / 14%);
+  stroke: var(--lime-400);
+  stroke-dasharray: 3 3;
+  stroke-width: 1;
+}
+
 .ladder--small {
   width: 100px;
   height: 18px;

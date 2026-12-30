@@ -5,6 +5,29 @@
   margin-top: 1.5rem;
 }
 
+.regimen__smiles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 160px) auto;
+  gap: 8px;
+  max-width: 620px;
+  margin-top: 0.75rem;
+}
+
+.regimen__smiles input {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1.5px solid var(--clay-300);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  font-size: var(--text-small);
+}
+
+.pick-chip--smiles {
+  padding-left: 12px;
+  background: var(--strand-50);
+  box-shadow: inset 0 0 0 1.5px var(--strand-200);
+}
+
 .regimen__drugs {
   margin-top: 1rem;
 }
@@ -112,6 +135,10 @@
   font-weight: 600;
 }
 
+.pair-row__record[data-review="true"] {
+  color: var(--lime-700);
+}
+
 .pair-row__score {
   grid-column: -2;
   color: var(--ink-soft);
@@ -134,5 +161,9 @@
   .pair-row .ladder--small {
     grid-column: 2;
     justify-self: end;
+  }
+
+  .regimen__smiles {
+    grid-template-columns: 1fr;
   }
 }

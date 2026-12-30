@@ -2,7 +2,7 @@ import { useId, type CSSProperties } from "react";
 import { formatScore } from "../format";
 
 const RUNGS = 20;
-const THRESHOLD = 0.5;
+const DEFAULT_THRESHOLD = 0.36;
 const WIDTH = 440;
 const HEIGHT = 58;
 const RAIL = 8;
@@ -12,28 +12,44 @@ interface LadderProps {
   /** Model score from 0 to 1, or null while there is none. */
   score: number | null;
   flagged: boolean;
+  /** Active flagging threshold (defaults to 0.36 when omitted). */
+  threshold?: number;
+  /** Optional [lower, upper] manual-review abstention band around threshold. */
+  abstentionBand?: [number, number] | null;
 }
 
-function describe(score: number | null, flagged: boolean) {
+function describe(score: number | null, flagged: boolean, threshold: number) {
   if (score === null) return "No score yet";
-  return `Score ${formatScore(score)} out of 1, ${flagged ? "flagged" : "not flagged"}. Pairs are flagged from ${THRESHOLD.toFixed(2)}.`;
+  return `Score ${formatScore(score)} out of 1, ${flagged ? "flagged" : "not flagged"}. Pairs are flagged from ${threshold.toFixed(2)}.`;
 }
 
 /**
  * The model's score as a ladder. Each rung that closes stands for 0.05, the same
  * way the strand between two drugs closes in the network.
  */
-export function Ladder({ score, flagged }: LadderProps) {
+export function Ladder({
+  score,
+  flagged,
+  threshold = DEFAULT_THRESHOLD,
+  abstentionBand = null,
+}: LadderProps) {
   const gradient = useId();
   const closed = score === null ? 0 : Math.round(score * RUNGS);
   const middle = HEIGHT / 2;
+  const clampedT = Math.min(Math.max(threshold, 0), 1);
+  const bandX = abstentionBand ? Math.max(0, abstentionBand[0]) * WIDTH : null;
+  const bandW =
+    abstentionBand && bandX !== null
+      ? Math.max(0, (Math.min(1, abstentionBand[1]) - Math.max(0, abstentionBand[0])) * WIDTH)
+      : null;
+
   return (
     <svg
       className="ladder"
       data-flagged={flagged}
       viewBox={`0 0 ${WIDTH} ${HEIGHT + 12}`}
       role="img"
-      aria-label={describe(score, flagged)}
+      aria-label={describe(score, flagged, clampedT)}
     >
       <defs>
         <linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1="0" x2={WIDTH} y1="0" y2="0">
@@ -42,6 +58,16 @@ export function Ladder({ score, flagged }: LadderProps) {
           <stop offset="1" className="ladder__end" />
         </linearGradient>
       </defs>
+      {bandX !== null && bandW !== null && bandW > 0 && (
+        <rect
+          className="ladder__band"
+          x={bandX}
+          y={2}
+          width={bandW}
+          height={HEIGHT - 4}
+          rx={4}
+        />
+      )}
       <g stroke={`url(#${gradient})`} strokeLinecap="round">
         {Array.from({ length: RUNGS }, (_, i) => {
           const x = STEP * (i + 0.5);
@@ -65,7 +91,7 @@ export function Ladder({ score, flagged }: LadderProps) {
           d={`M${RAIL / 2} ${HEIGHT - RAIL / 2}L${WIDTH - RAIL / 2} ${HEIGHT - RAIL / 2 + 0.01}`}
         />
       </g>
-      <path className="ladder__threshold" d={`M${WIDTH * THRESHOLD} ${HEIGHT + 3}v8`} />
+      <path className="ladder__threshold" d={`M${WIDTH * clampedT} ${HEIGHT + 3}v8`} />
     </svg>
   );
 }
