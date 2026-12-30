@@ -1,4 +1,4 @@
-"""Verify the NexusDDI data pipeline end to end.
+r"""Verify the NexusDDI data pipeline end to end.
 
 Run from the repository root with the project venv:
 

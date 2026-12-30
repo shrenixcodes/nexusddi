@@ -91,7 +91,7 @@ def build_external_csv(drug_smiles_path: Path, ddis_path: Path, output_path: Pat
             duplicate_positive_rows += 1
         positives[k] = 1
 
-    neg_raw = dd["Neg samples"].dropna().astype(str)
+    dd["Neg samples"].dropna().astype(str)
     # iterate with aligned d1/d2 for rows that have a negative sample
     negatives = {}
     skipped_self = 0

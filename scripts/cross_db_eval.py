@@ -30,7 +30,6 @@ Options:
 from __future__ import annotations
 
 import argparse
-import json
 import random
 import sys
 from datetime import datetime, timezone
@@ -47,7 +46,6 @@ import torch.nn.functional as F
 from rdkit import Chem, DataStructs
 from rdkit.Chem import Descriptors, MACCSkeys, rdFingerprintGenerator
 from sklearn.metrics import average_precision_score, roc_auc_score
-from torch_geometric.loader import DataLoader
 
 from models.gat_encoder import MolGATEncoder
 from models.pair_decoder import PairDecoder
@@ -59,7 +57,6 @@ from scripts.suite_common import (
     EXTRA_PAIR_DIM,
     FP4_BITS,
     FP6_BITS,
-    GRAPH_BATCH,
     MACCS_BITS,
     N_DESC,
     OUT_DIR,
@@ -71,7 +68,6 @@ from scripts.suite_common import (
     device,
     load_models_from_checkpoint,
     make_mode_embedding,
-    predict_pairs_np,
     save_json,
     set_seed,
 )

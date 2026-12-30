@@ -31,7 +31,6 @@ import copy
 import hashlib
 import json
 import math
-import random
 import sys
 import time
 from datetime import datetime, timezone
@@ -47,24 +46,21 @@ import pandas as pd
 import torch
 import torch.nn.functional as F
 from sklearn.metrics import f1_score
-from torch_geometric.data import Batch, Data
+from torch_geometric.data import Data
 from torch_geometric.loader import DataLoader
 
 from models.gat_encoder import MolGATEncoder
 from models.pair_decoder import PairDecoder
 from models.rgcn_encoder import KGRGCNEncoder
 from scripts.suite_common import (
-    CKPT_DIR,
     DEFAULT_ALERT_THRESHOLD,
     DRUG_DIM,
     EXTRA_PAIR_DIM,
-    GRAPH_BATCH,
     SEV_BINS,
     SEV_WEIGHT,
     build_warm_val_test,
     cold_split_from_pairs,
     make_xy,
-    make_xy_np,
     set_seed,
     split_3way,
 )
@@ -135,7 +131,7 @@ def build_or_load_cache(ms_dir: Path, biosnap_dir: Path, cache_dir: Path, cfg: d
     t0 = time.time()
     drugs = pd.read_parquet(ms_dir / "drugs.parquet")
     kg = torch.load(ms_dir / "kg_unified.pt", map_location="cpu", weights_only=False)
-    biosnap_graphs = torch.load(biosnap_dir / "drug_graphs.pt", map_location="cpu", weights_only=False)
+    torch.load(biosnap_dir / "drug_graphs.pt", map_location="cpu", weights_only=False)
     biosnap_pairs = torch.load(biosnap_dir / "pairs.pt", map_location="cpu", weights_only=False)
     n_bio = int(kg["n_biosnap_drugs"])
     n_drugs = int(len(drugs))
@@ -176,7 +172,7 @@ def build_or_load_cache(ms_dir: Path, biosnap_dir: Path, cache_dir: Path, cfg: d
         graphs.append(g)
 
     # Chem features: exact 2,223-d layer with BioSNAP warm reference.
-    bio_drugs = drugs.iloc[:n_bio]
+    drugs.iloc[:n_bio]
     warm_set_indices = sorted(int(i) for i in range(n_bio) if i not in set(int(x) for x in biosnap_pairs.get("cold_drugs", [])))
     warm_reference_smiles = [canonical_smiles[i] for i in warm_set_indices if canonical_smiles[i]]
     # Build smi list with '' and set missing to '' to avoid RDKit errors
@@ -299,10 +295,10 @@ def prepare_ablation_data(ms_dir: Path, biosnap_dir: Path, cfg: dict[str, Any], 
             edges.loc[edges["label"] == 1, "id2"].astype(int).tolist(),
         )
     )
-    deg_bio = positive_degrees((int(a), int(b)) for a, b in zip(pos_tr_t[:, 0].tolist(), pos_tr_t[:, 1].tolist()))
+    positive_degrees((int(a), int(b)) for a, b in zip(pos_tr_t[:, 0].tolist(), pos_tr_t[:, 1].tolist()))
     deg_db_train = positive_degrees(db_train_pos)
     all_nodes = np.arange(n_unified, dtype=np.int64)
-    bio_nodes = np.arange(n_bio, dtype=np.int64)
+    np.arange(n_bio, dtype=np.int64)
 
     # Exclude all evaluated BioSNAP val/test pairs from DrugBank negative sampling
     # so a held-out evaluation pair is never seen as a training negative.
@@ -331,7 +327,7 @@ def prepare_ablation_data(ms_dir: Path, biosnap_dir: Path, cfg: dict[str, Any], 
         seed=seed + 202,
     )
     # BioSNAP summary degree map for evals
-    deg_all_pos = positive_degrees((int(a), int(b)) for a, b in zip(edges.loc[edges["label"] == 1, "id1"].astype(int), edges.loc[edges["label"] == 1, "id2"].astype(int)))
+    positive_degrees((int(a), int(b)) for a, b in zip(edges.loc[edges["label"] == 1, "id1"].astype(int), edges.loc[edges["label"] == 1, "id2"].astype(int)))
 
     data = {
         "n_bio": n_bio,

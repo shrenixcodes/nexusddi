@@ -25,7 +25,6 @@ import math
 import random
 import sys
 import time
-from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -68,7 +67,6 @@ from scripts.suite_common import (
     save_json,
     split_3way,
 )
-from scripts.suite_common import make_xy
 from utils.rdkit_parser import smiles_to_graph
 
 PRETTY_SLICE = {
@@ -947,7 +945,6 @@ def main():
     args = parser.parse_args()
 
     t0 = time.time()
-    set_seed_local = None
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     dev = device()
 

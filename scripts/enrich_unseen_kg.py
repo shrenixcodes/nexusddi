@@ -36,7 +36,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import logging
 import os
 import re
 import socket
@@ -55,7 +54,6 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import numpy as np
 import pandas as pd
 import torch
 from rdkit import Chem
@@ -300,7 +298,7 @@ class JsonFetcher:
                     )
                     with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                         raw = resp.read()
-                        status = int(getattr(resp, "status", 200))
+                        int(getattr(resp, "status", 200))
                     data = json.loads(raw.decode("utf-8"))
                     self._stat("http_requests")
                     if self.sleep > 0:
@@ -564,20 +562,6 @@ def pubchem_edges_for_drug(
 # ---------------------------------------------------------------------------
 def _dedupe_edges(edges: list[dict[str, Any]]) -> list[dict[str, Any]]:
     agg: dict[tuple[str, str], dict[str, Any]] = {}
-    join_fields = {
-        "source": "|",
-        "chembl_id": "|",
-        "target_chembl_id": "|",
-        "target_pref_name": "|",
-        "target_type": "|",
-        "target_organism": "|",
-        "mechanism_of_action": "|",
-        "action_type": "|",
-        "evidence": "|",
-        "gene_symbol": "|",
-        "all_gene_symbols": "|",
-        "pubchem_title": "|",
-    }
     for e in edges:
         key = (str(e.get("protein_key")), str(e.get("edge_kind")))
         if key not in agg:
@@ -1180,7 +1164,6 @@ def main(argv=None) -> int:
     log_event(logger, "start", config={k: v for k, v in cfg.items() if k != "log_file"})
 
     drugs, data_stats = load_unseen_drugs(Path(cfg["external_csv"]), Path(cfg["drugs_parquet"]))
-    events = [{"event": "unseen_drugs_loaded", **data_stats}]
     log_event(logger, "unseen_drugs_loaded", **data_stats)
 
     max_drugs = int(cfg.get("max_drugs", 0) or 0)

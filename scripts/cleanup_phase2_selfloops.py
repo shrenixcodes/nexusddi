@@ -27,7 +27,6 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import pandas as pd
-import torch
 
 from utils.logging_utils import add_logging_args, log_event, setup_logging
 

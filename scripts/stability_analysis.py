@@ -30,7 +30,6 @@ from scripts.suite_common import (
     CKPT_DIR,
     OUT_DIR,
     SplitBundle,
-    all_predictions_for_embedding,
     compute_encoder_parts,
     device,
     load_models_from_checkpoint,

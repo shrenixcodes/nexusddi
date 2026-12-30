@@ -111,7 +111,7 @@ def lr_attribution():
     scale = scaler.scale_
     eff_sum = coef[:n_svd] / scale[:n_svd]
     orig_weight = eff_sum @ components  # [2221]
-    base_dim = int(art["base_dim"])
+    int(art["base_dim"])
 
     def bit_name(idx: int) -> str:
         if idx < 1024:
@@ -216,7 +216,7 @@ def structural_xai_for_pair(cid_a, cid_b, name, pair_label_note, drug_ids, smile
     idx_b = drug_ids.index(cid_b)
     smi_a, smi_b = smiles_map[cid_a], smiles_map[cid_b]
     mol_a, mol_b = Chem.MolFromSmiles(smi_a), Chem.MolFromSmiles(smi_b)
-    gen = rdFingerprintGenerator_GetMorgan()
+    rdFingerprintGenerator_GetMorgan()
 
     bit_info_a, bit_info_b = {}, {}
     fp_a = rdMolDescriptors.GetMorganFingerprintAsBitVect(mol_a, 2, nBits=2048, bitInfo=bit_info_a)

@@ -18,7 +18,7 @@ import logging
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -565,7 +565,7 @@ def build_multisource(
     _event(logger, "load_biosnap_done", **biosnap["stats"], n_drugs=biosnap["n_drugs"])
 
     biosnap_drugs = biosnap["drugs"]
-    biosnap_id_to_idx = {int(r.biosnap_index): int(r.unified_index) for r in biosnap_drugs.itertuples(index=False)}
+    {int(r.biosnap_index): int(r.unified_index) for r in biosnap_drugs.itertuples(index=False)}
     biosnap_dr_id_to_idx = {str(r.biosnap_drug_id): int(r.unified_index) for r in biosnap_drugs.itertuples(index=False)}
     biosnap_canon_to_idx: dict[str, int] = {}
     for r in biosnap_drugs.itertuples(index=False):
@@ -823,7 +823,6 @@ def build_multisource(
 
     # ---- unified edge aggregation (positive wins; real-severity mask only) --
     _event(logger, "aggregate_unified_edges_start", n_long_rows=len(long_edges))
-    group_cols = ["id1", "id2"]
     # Sort so positives and real severity come first, then groupby first/max.
     long_edges_sorted = long_edges.sort_values(
         ["id1", "id2", "label", "severity_loss_mask", "severity_label"],
@@ -839,7 +838,6 @@ def build_multisource(
     )
     n = len(keys)
     u_idx: list[int] = []
-    first_start: list[int] = []
     prev = None
     for i, k in enumerate(keys):
         if k != prev:

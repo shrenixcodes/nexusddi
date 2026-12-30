@@ -27,9 +27,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
-import math
 import sys
 import time
 from datetime import datetime, timezone
@@ -50,8 +48,6 @@ from rdkit.Chem import rdFingerprintGenerator
 from sklearn.metrics import average_precision_score, roc_auc_score
 from torch_geometric.data import Batch
 
-from models.gat_encoder import MolGATEncoder
-from models.pair_decoder import PairDecoder
 from models.rgcn_encoder import KGRGCNEncoder
 from scripts.cross_db_eval import (
     bootstrap_ci_binary,
@@ -59,18 +55,14 @@ from scripts.cross_db_eval import (
     rdkit_features_for_smiles,
 )
 from scripts.suite_common import (
-    CKPT_DIR,
     DEFAULT_ALERT_THRESHOLD,
     DRUG_DIM,
-    EXTRA_PAIR_DIM,
     FP4_BITS,
-    OUT_DIR,
-    SEV_BINS,
     SplitBundle,
     compute_encoder_parts,
     load_models_from_checkpoint,
 )
-from utils.calibration import apply_platt, apply_temperature, binary_metrics, logit_from_prob
+from utils.calibration import apply_platt, apply_temperature, logit_from_prob
 from utils.logging_utils import add_logging_args, log_event, setup_logging
 from utils.rdkit_parser import smiles_to_graph
 
@@ -598,7 +590,7 @@ def main(argv=None) -> int:
     )
 
     # ---- Enriched embeddings for external unique SMILES ----
-    enriched_mask_drugs = np.zeros(n_ext_unique, dtype=bool)  # first half (GAT)
+    np.zeros(n_ext_unique, dtype=bool)  # first half (GAT)
     enriched_kg_node_mask = np.zeros(n_ext_unique, dtype=bool)
     emb_enriched = emb_unenriched.clone()
     for j, c in enumerate(ext_canon):

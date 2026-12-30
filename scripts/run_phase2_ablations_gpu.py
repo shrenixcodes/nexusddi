@@ -37,8 +37,6 @@ import argparse
 import copy
 import hashlib
 import json
-import math
-import random
 import sys
 import time
 from contextlib import nullcontext
@@ -85,7 +83,6 @@ from utils.calibration import (
     bootstrap_ci,
     fit_platt,
     fit_temperature,
-    logit_from_prob,
     raw_threshold_equivalent,
 )
 from utils.logging_utils import add_logging_args, log_event, setup_logging
@@ -235,7 +232,7 @@ def build_or_load_cache(ms_dir: Path, biosnap_dir: Path, cache_dir: Path, cfg: d
     t0 = time.time()
     drugs = pd.read_parquet(ms_dir / "drugs.parquet")
     kg = torch.load(ms_dir / "kg_unified.pt", map_location="cpu", weights_only=False)
-    biosnap_graphs = torch.load(biosnap_dir / "drug_graphs.pt", map_location="cpu", weights_only=False)
+    torch.load(biosnap_dir / "drug_graphs.pt", map_location="cpu", weights_only=False)
     biosnap_pairs = torch.load(biosnap_dir / "pairs.pt", map_location="cpu", weights_only=False)
     n_bio = int(kg["n_biosnap_drugs"])
     n_drugs = int(len(drugs))
@@ -273,7 +270,7 @@ def build_or_load_cache(ms_dir: Path, biosnap_dir: Path, cache_dir: Path, cfg: d
             g.smiles = smi
         graphs.append(g)
 
-    bio_drugs = drugs.iloc[:n_bio]
+    drugs.iloc[:n_bio]
     warm_set_indices = sorted(
         int(i) for i in range(n_bio) if i not in set(int(x) for x in biosnap_pairs.get("cold_drugs", []))
     )
@@ -366,7 +363,7 @@ def prepare_ablation_data(ms_dir: Path, biosnap_dir: Path, cfg: dict[str, Any], 
             dtype=torch.long,
         )
 
-    pos_tr_t = torch.tensor(pos_tr, dtype=torch.long).reshape(-1, 2)
+    torch.tensor(pos_tr, dtype=torch.long).reshape(-1, 2)
     sev_pos_tr = bio_sev(pos_tr)
     train_sev_bio = torch.cat([sev_pos_tr, torch.full((len(neg_tr),), -100, dtype=torch.long)])
     train_sev_mask_bio = train_sev_bio >= 0

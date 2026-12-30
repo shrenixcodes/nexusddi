@@ -55,7 +55,6 @@ from scripts.suite_common import (
     DEFAULT_ALERT_THRESHOLD,
     SplitBundle,
     all_predictions_for_embedding,
-    compute_encoder_parts,
     device,
     get_embeddings_for_mode,
     load_models_from_checkpoint,
@@ -70,7 +69,7 @@ from utils.calibration import (
     raw_threshold_equivalent,
 )
 from utils.logging_utils import add_logging_args, log_event, setup_logging
-from utils.pair_utils import canonical_pair, positive_degrees, sample_degree_matched_hard_negatives
+from utils.pair_utils import positive_degrees, sample_degree_matched_hard_negatives
 from utils.splits import (
     cold_start_split_drugs,
     leave_one_source_out_splits,
@@ -901,7 +900,7 @@ class FrozenZeroShotScorer:
         self.emb_bio = get_embeddings_for_mode(self.mol_enc, self.kg_enc, bundle, dev, "hybrid_fusion")
         self.half = self.emb_bio.shape[1] // 2
         from rdkit import Chem
-        from rdkit.Chem import Descriptors, DataStructs, MACCSkeys, rdFingerprintGenerator
+        from rdkit.Chem import rdFingerprintGenerator
         from scripts.cross_db_eval import get_biosnap_desc_stats, rdkit_features_for_smiles
 
         self._Chem = Chem
@@ -963,7 +962,7 @@ class FrozenZeroShotScorer:
                 uni = w_sum + fp4[i].sum() - inter
                 sims = np.divide(inter, np.maximum(uni, 1e-8))
                 maxw[i] = float(sims.max())
-                k = min(5, len(sims))
+                min(5, len(sims))
                 top5[i] = float(np.sort(sims)[-5 if len(sims) >= 5 else -len(sims):].mean())
                 full[i, -2] = maxw[i]
                 full[i, -1] = top5[i]
@@ -1210,7 +1209,7 @@ def evaluate_frozen_and_calibration(
         for r in drugs.itertuples(index=False)
         if str(r.canonical_smiles)
     }
-    biosnap_known_smiles = {
+    {
         int(r.unified_index): str(r.canonical_smiles)
         for r in drugs[drugs["in_biosnap"].astype(bool)].itertuples(index=False)
         if str(r.canonical_smiles)

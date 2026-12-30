@@ -87,12 +87,12 @@ def main():
     sp = comp["split"]
     lines.append(f"- Drugs: **{sp['n_drugs']}** | Cold-start drugs: **{sp['n_cold_drugs']}** "
                  f"(val-cold {sp['cold_val_drugs']}, test-cold {sp['cold_test_drugs']})")
-    lines.append(f"- Balanced pairs total: **126,946** (63,473 positive + 63,473 negative)")
+    lines.append("- Balanced pairs total: **126,946** (63,473 positive + 63,473 negative)")
     npairs = sp["n_pairs"]
     lines.append(f"- Split pair counts: train **{npairs['train']:,}**, cold_val **{npairs['cold_val']:,}**, "
                  f"cold_test **{npairs['cold_test']:,}**, warm_val **{npairs['warm_val']:,}**, "
                  f"warm_test **{npairs['warm_test']:,}**")
-    lines.append(f"- KG: 4,293 nodes, 37,380 edges, 3 relations; chemistry dim: 2,223")
+    lines.append("- KG: 4,293 nodes, 37,380 edges, 3 relations; chemistry dim: 2,223")
     lines.append("")
 
     lines.append("## 1–2. Baseline vs GNN Ablation & SOTA Comparison")
@@ -529,7 +529,7 @@ def main():
                     lines.append("- DeLong z/p are reported for AUROC only (DeLong's test targets the AUC); "
                                  "AUPRC is tested with the paired stratified bootstrap. A bootstrap p shown as "
                                  "`0/B resamples` means no resample crossed zero at that resolution "
-                                 f"(p < 1/B); see `blind_paired_tests.csv` for exact values.")
+                                 "(p < 1/B); see `blind_paired_tests.csv` for exact values.")
                     lines.append("")
                     raw_au = (paired.get("raw_all_external") or {}).get("auroc") or {}
                     lines.append(f"- Interpretation: GAT-only is slightly higher on raw blind AUROC "
@@ -666,9 +666,9 @@ def main():
                 if not b:
                     continue
                 p50 = b.get("at_0.50") or {}
-                p36 = b.get("at_0.36") or {}
+                b.get("at_0.36") or {}
                 pt = b.get("at_val_tuned") or {}
-                po = b.get("pr_optimal_f1_oracle_diagnostic") or {}
+                b.get("pr_optimal_f1_oracle_diagnostic") or {}
                 arows.append({
                     "Subset": slabel,
                     "n": int(b.get("n", 0)),

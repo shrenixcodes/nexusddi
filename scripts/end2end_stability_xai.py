@@ -38,11 +38,9 @@ from torch_geometric.data import Batch, Data
 
 from scripts.phase2_common import (
     SIR_DIR,
-    encode_all_drugs,
     load_ablation_data,
     load_cache,
     load_variant_bundle,
-    predict_pairs,
     sample_stratified_indices,
 )
 

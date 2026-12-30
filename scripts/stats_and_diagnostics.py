@@ -30,7 +30,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import scipy.stats as st
-from scipy.stats import kruskal, pearsonr, probplot, skew, ttest_rel
+from scipy.stats import kruskal, probplot, skew, ttest_rel
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import StratifiedKFold
