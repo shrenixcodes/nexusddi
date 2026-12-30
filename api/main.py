@@ -1011,6 +1011,13 @@ def _load_phase2_runtime(variant_id: str) -> InferenceRuntime:
         ]
     else:
         runtime.catalog_drug_names = [None] * n_drugs
+    base_names = load_drug_names()
+    runtime.names = {}
+    for idx, did in enumerate(runtime.drug_ids):
+        if did in base_names:
+            runtime.names[did] = base_names[did]
+        elif runtime.catalog_drug_names[idx]:
+            runtime.names[did] = {"name": runtime.catalog_drug_names[idx] or did}
 
     pairs = torch.load(PROC / "pairs.pt", map_location="cpu", weights_only=False)
     val_cold, test_cold, all_cold = _cold_split_from_pairs(pairs, seed=0)
@@ -1504,7 +1511,8 @@ def predict_regimen(
     req: PredictRegimenRequest,
     variant: str | None = Query(default=None, description="Optional variant query override"),
 ) -> dict[str, Any]:
-    requested_variant = req.variant or variant or DEFAULT_VARIANT
+    query_variant = variant if isinstance(variant, str) else None
+    requested_variant = req.variant or query_variant or DEFAULT_VARIANT
     runtime, requested, served, fallback_applied, fallback_reason = _resolve_runtime(requested_variant)
     if runtime.decoder is None or runtime.embeddings is None:
         raise HTTPException(status_code=503, detail="Model not ready.")

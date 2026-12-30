@@ -154,3 +154,86 @@ def test_metrics_come_from_the_checkpoint_that_is_serving(client):
     assert run["overall"]["auc"] == STATE.metrics.get("test_cold_auc")
     assert {s["name"] for s in run["slices"]} == set(STATE.metrics.get("test_slices", {}))
     assert run["overall"]["n"] == sum(s["n"] for s in run["slices"])
+
+
+def test_variants_endpoint_lists_review1_and_phase2_options(client):
+    body = client.get("/api/v1/variants").json()
+
+    assert body["default_variant"] == "review1_anchor"
+    assert body["fallback_variant"] == "review1_anchor"
+    ids = [v["id"] for v in body["variants"]]
+    assert ids == ["review1_anchor", "phase2_a", "phase2_b", "phase2_c"]
+    anchor = next(v for v in body["variants"] if v["id"] == "review1_anchor")
+    assert anchor["available"] is True
+
+
+def test_prediction_includes_review_status_modality_and_explanation(client, network):
+    a, b = network["interactions"][0]
+    drug_a = network["drugs"][a]["drug_id"]
+    drug_b = network["drugs"][b]["drug_id"]
+
+    body = client.post(
+        "/api/v1/interactions/predict",
+        json={"drug_a": drug_a, "drug_b": drug_b, "variant": "phase2_c"},
+    ).json()
+
+    assert body["status"] == "ok"
+    assert body["review_status"] in {
+        "alert_high_confidence",
+        "abstain_manual_review",
+        "below_threshold",
+    }
+    assert len(body["abstention_band"]) == 2
+    assert body["drug_a_info"]["drug_id"] == drug_a
+    assert body["explanation"]["top_embedding_dims"]
+    if body["served_variant"] == "review1_anchor":
+        assert body["requested_variant"] == "phase2_c"
+
+
+def test_unseen_smiles_can_be_scored_with_catalog_drug(client, network):
+    known = network["drugs"][0]["drug_id"]
+    body = client.post(
+        "/api/v1/interactions/predict",
+        json={
+            "drug_a": known,
+            "drug_b_smiles": "CC(=O)Oc1ccccc1C(=O)O",
+            "drug_b_label": "Aspirin test",
+        },
+    ).json()
+
+    assert body["status"] == "ok"
+    assert 0.0 <= body["risk_score"] <= 1.0
+    assert body["recorded"] is False
+    assert body["drug_b_info"]["source"] == "unseen_smiles_rdkit"
+    assert body["drug_b_info"]["is_cold_drug"] is True
+    assert "unseen_smiles_ood" in body["domain_shift_flags"]
+
+
+def test_molecule_profile_and_pair_compare_return_2d_3d_and_alerts(client, network):
+    drug_a = network["drugs"][0]["drug_id"]
+    drug_b = network["drugs"][1]["drug_id"]
+
+    profile = client.get(f"/api/v1/molecules/profile?drug_id={drug_a}").json()
+    assert profile["valid"] is True
+    assert "<svg" in (profile["svg_2d"] or "")
+    assert "V2000" in (profile["molblock_3d"] or "")
+    assert profile["descriptors"]["MolWt"] > 0
+
+    compared = client.post(
+        "/api/v1/molecules/pair-compare",
+        json={"drug_a": drug_a, "drug_b": drug_b},
+    ).json()
+    assert compared["shared_r2_bits"] >= 0
+    assert "<svg" in (compared["svg_2d_a"] or "")
+    assert "<svg" in (compared["svg_2d_b"] or "")
+
+
+def test_model_benchmarks_exposes_phase2_ablations_and_sota(client):
+    body = client.get("/api/v1/model/benchmarks").json()
+
+    assert len(body["review1_ablations"]) >= 8
+    assert [v["short_variant"] for v in body["phase2_ablations"]] == ["a", "b", "c"]
+    assert len(body["sota_comparison"]) >= 4
+    assert body["dataset_cleanup"]["unified_drugs"] == 4800
+    assert body["dataset_cleanup"]["self_loops_removed"] == 11
+    assert body["cross_db_enrichment"]["unseen_drugs_enriched"] == 989
